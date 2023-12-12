@@ -1,0 +1,11 @@
+# @package _global_
+
+model:
+  cfg:
+    env:
+      _target_: lightning_rl.make
+      id: ConnectFour-v3
+    val_env:
+      _target_: lightning_rl.make
+      id: ConnectFour-v3
+      val: True

@@ -1,0 +1,23 @@
+defaults:
+  - _self_
+  - env: lunar_lander
+  - model: dqn
+
+model:
+  _target_: ???  # taken from model
+  _recursive_: False
+  cfg:
+    seed: 123
+    val_env_seed: 10000
+
+trainer:
+  _target_: lightning.Trainer
+  log_every_n_steps: 100
+  max_epochs: 100
+  logger:
+    _target_: lightning.pytorch.loggers.mlflow.MLFlowLogger
+    log_model: True
+    tags: ${tags}
+  callbacks:
+  - _target_: lightning.pytorch.callbacks.ModelCheckpoint
+    dirpath: outputs/models

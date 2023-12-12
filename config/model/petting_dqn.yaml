@@ -1,0 +1,16 @@
+# @package _global_
+
+model:
+  _target_: lightning_rl.algo.dqn.petting_model.PettingDQN
+  cfg:
+    _target_: lightning_rl.algo.dqn.config_schema.ModelConfigSchema
+    lr: 1e-4
+    gamma: 0.99
+    warm_start_steps: 1e4
+    hidden_size: 64
+    n_hidden_layers: 2
+    epsilon: 0.1
+    buffer:
+      _target_: lightning_rl.algo.dqn.config_schema.BufferSchema
+      batch_size: 32
+      max_size: 1e6
