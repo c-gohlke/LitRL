@@ -1,0 +1,6 @@
+defaults:
+ - sac
+ - _self_
+
+cfg:
+  update_opponent_score: 0.2

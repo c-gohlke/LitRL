@@ -7,7 +7,7 @@ from lightning.pytorch.loggers.mlflow import MLFlowLogger
 from loguru import logger
 from omegaconf import OmegaConf
 
-from lightning_rl.algo.dqn.config_schema import DQNConfigSchema
+from lightning_rl.algo.rainbow.config_schema import DQNConfigSchema
 from lightning_rl.algo.sac.config_schema import SACConfigSchema
 
 cs = ConfigStore.instance()

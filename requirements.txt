@@ -37,3 +37,4 @@ ujson
 urllib3
 uvicorn
 uvloop
+ipywidgets

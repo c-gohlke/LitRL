@@ -1,6 +1,6 @@
 defaults:
   - _self_
-  - env: lunar_lander
+  - env: default
   - model: dqn
 
 model:

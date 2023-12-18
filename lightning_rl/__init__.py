@@ -1,1 +1,3 @@
-from lightning_rl.make_env import make
+from lightning_rl.env.make import make
+
+__all__ = ["make"]

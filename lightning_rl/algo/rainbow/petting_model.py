@@ -6,10 +6,10 @@ import torch
 from loguru import logger
 from pettingzoo import AECEnv
 
-from lightning_rl.algo.dqn.model import DQN
+from lightning_rl.algo.rainbow.model import DQN
 
 if TYPE_CHECKING:
-    from lightning_rl.algo.dqn.config_schema import ModelConfigSchema
+    from lightning_rl.algo.rainbow.config_schema import ModelConfigSchema
 
 ObsType = dict
 ActionType = np.int64

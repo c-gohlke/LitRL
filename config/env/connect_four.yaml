@@ -1,11 +1,7 @@
-# @package _global_
+# @package model.cfg
 
-model:
-  cfg:
-    env:
-      _target_: lightning_rl.make
-      id: ConnectFour-v3
-    val_env:
-      _target_: lightning_rl.make
-      id: ConnectFour-v3
-      val: True
+defaults:
+  - _self_
+  - default
+
+id: ConnectFour-v3

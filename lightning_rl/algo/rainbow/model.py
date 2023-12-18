@@ -16,7 +16,7 @@ from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm
 
 if TYPE_CHECKING:
-    from lightning_rl.algo.dqn.config_schema import ModelConfigSchema
+    from lightning_rl.algo.rainbow.config_schema import ModelConfigSchema
 
 ObsType = npt.NDArray[np.float64]
 Mask = npt.NDArray[np.int8] | None
