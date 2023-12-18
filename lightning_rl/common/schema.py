@@ -56,7 +56,7 @@ class TrainerSchema:
 
 
 @pydantic_dataclass
-class SACConfigSchema:
+class ConfigSchema:
     model: ModelSchema
     trainer: TrainerSchema
     tags: dict[str, str]

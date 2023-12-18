@@ -26,7 +26,7 @@ from tqdm.auto import tqdm
 from torchmetrics.aggregation import RunningMean
 
 if TYPE_CHECKING:
-    from lightning_rl.algo.sac.config_schema import ModelConfigSchema
+    from lightning_rl.common.schema import ModelConfigSchema
     from lightning_rl.wrappers import OpponentWrapper
 
 ObsType = npt.NDArray[np.float64]

@@ -4,4 +4,4 @@ defaults:
   - _self_
   - default
 
-id: LunarLander-v2
+env_id: LunarLander-v2

@@ -1,11 +1,11 @@
 # @package model.cfg
 
-id: ???
+env_id: ???
 
 env:
   _target_: lightning_rl.make
-  id: ${model.cfg.id}
+  id: ${model.cfg.env_id}
 val_env:
   _target_: lightning_rl.make
-  id: ${model.cfg.id}
+  id: ${model.cfg.env_id}
   val: True

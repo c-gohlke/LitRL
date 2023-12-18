@@ -3,6 +3,10 @@ defaults:
   - env: default
   - model: dqn
 
+tags:
+  model: ${model._target_}
+  env: ${model.cfg.env_id}
+
 model:
   _target_: ???  # taken from model
   _recursive_: False

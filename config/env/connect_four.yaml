@@ -4,4 +4,4 @@ defaults:
   - _self_
   - default
 
-id: ConnectFour-v3
+env_id: ConnectFour-v3

@@ -4,4 +4,4 @@ defaults:
   - _self_
   - default
 
-id: CartPole-v1
+env_id: CartPole-v1

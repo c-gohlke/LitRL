@@ -4,7 +4,7 @@ from lightning.pytorch.utilities.types import STEP_OUTPUT
 from .model import SAC
 from loguru import logger
 from lightning_rl.wrappers import OpponentWrapper
-from .config_schema import ModelConfigSchema
+from lightning_rl.common.schema import ModelConfigSchema
 
 class MultiagentConfigSchema(ModelConfigSchema):
     update_opponent_score: float
