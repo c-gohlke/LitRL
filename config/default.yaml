@@ -2,6 +2,13 @@ defaults:
   - _self_
   - env: default
   - model: dqn
+  - override hydra/hydra_logging: disabled  
+  - override hydra/job_logging: disabled  
+
+hydra:  
+  output_subdir: null  
+  run:  
+    dir: .
 
 tags:
   model: ${model._target_}
@@ -16,12 +23,12 @@ model:
 
 trainer:
   _target_: lightning.Trainer
-  log_every_n_steps: 100
+  log_every_n_steps: 500
   max_epochs: 100
+  limit_train_batches: 500
   logger:
     _target_: lightning.pytorch.loggers.mlflow.MLFlowLogger
     log_model: True
     tags: ${tags}
   callbacks:
   - _target_: lightning.pytorch.callbacks.ModelCheckpoint
-    dirpath: outputs/models

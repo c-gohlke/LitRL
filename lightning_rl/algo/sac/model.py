@@ -1,29 +1,30 @@
 import random
-from torch.optim import Optimizer
-from loguru import logger
-from pathlib import Path
-import warnings
-from typing import Generic, TypeVar
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any, Generator
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
+
 import gymnasium as gym
-import lightning as L
 import hydra
+import lightning as L
 import numpy as np
 import numpy.typing as npt
 import torch
 import torch.nn.functional as F
 from gymnasium.spaces import Box, Discrete
 from lightning.pytorch.utilities.types import STEP_OUTPUT
+from loguru import logger
 from tensordict import tensorclass
 from torch import nn
 from torch.distributions.categorical import Categorical
-from torch.utils.data import DataLoader, Dataset
+from torch.optim import Optimizer
 from torchmetrics import MeanSquaredError
+from torchmetrics.aggregation import RunningMean
 from torchrl.data import LazyTensorStorage, TensorDictReplayBuffer
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm
-from torchmetrics.aggregation import RunningMean
+
+from lightning_rl.common.constants import ILLEGAL_LOGIT
+from lightning_rl.common.dummy_loader import DummyLoader
 
 if TYPE_CHECKING:
     from lightning_rl.common.schema import ModelConfigSchema
@@ -34,34 +35,26 @@ Mask = npt.NDArray[np.int8] | None
 ProcessedObsType = torch.Tensor
 ActionType = np.int64
 InfoType = dict
-ILLEGAL_LOGIT = -1e5
 
 EnvType = TypeVar("EnvType", gym.Env, "OpponentWrapper")
 
-class DummyDataset(Dataset):
-    def __getitem__(self, index: int) -> Generator[None, None, None]:
-        yield None
-
-    def __len__(self) -> int:
-        return 1
-
 
 class Critic(nn.Module):
-    def __init__(self, obs_features: int, n_actions: int) -> None:
+    def __init__(self, obs_features: int, n_actions: int, hidden_size: int) -> None:
         super().__init__()
         self.q1 = nn.Sequential(
-            nn.Linear(obs_features, 64),
+            nn.Linear(obs_features, hidden_size),
             nn.ReLU(),
-            nn.Linear(64, 64),
+            nn.Linear(hidden_size, hidden_size),
             nn.ReLU(),
-            nn.Linear(64, n_actions),
+            nn.Linear(hidden_size, n_actions),
         )
         self.q2 = nn.Sequential(
-            nn.Linear(obs_features, 64),
+            nn.Linear(obs_features, hidden_size),
             nn.ReLU(),
-            nn.Linear(64, 64),
+            nn.Linear(hidden_size, hidden_size),
             nn.ReLU(),
-            nn.Linear(64, n_actions),
+            nn.Linear(hidden_size, n_actions),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -69,18 +62,25 @@ class Critic(nn.Module):
 
 
 class Actor(nn.Module):
-    def __init__(self, obs_features: int, n_actions: int) -> None:
+    def __init__(self, obs_features: int, n_actions: int, hidden_size: int) -> None:
         super().__init__()
         self.net = nn.Sequential(
-            nn.Linear(obs_features, 64),
+            nn.Linear(obs_features, hidden_size),
             nn.ReLU(),
-            nn.Linear(64, 64),
+            nn.Linear(hidden_size, hidden_size),
             nn.ReLU(),
-            nn.Linear(64, n_actions),
+            nn.Linear(hidden_size, n_actions),
         )
 
-    def forward(self, x: torch.Tensor)->torch.Tensor:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net(x)
+
+    def get_action(self, obs: torch.Tensor, mask: torch.Tensor) -> int:
+        logits = self.forward(obs).flatten()
+        logits[~mask.astype(bool)] = ILLEGAL_LOGIT
+        policy_dist = Categorical(logits=logits)
+        action = policy_dist.sample()
+        return action.item()
 
 
 @tensorclass
@@ -93,7 +93,9 @@ class Experience:
     terminated: torch.Tensor
     truncated: torch.Tensor
 
+
 ConfigType = TypeVar("ConfigType", bound="ModelConfigSchema")
+
 
 class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
     def __init__(self, cfg: ConfigType) -> None:
@@ -122,12 +124,14 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         self.val_env.close()
         super().teardown(stage)
 
-    def seed_all(self)->None:
+    def seed_all(self) -> None:
         random.seed(self.cfg.seed)
         np.random.seed(self.cfg.seed)
         torch.manual_seed(self.cfg.seed)
         self.env.reset(seed=self.cfg.seed)
-        self.val_env.reset(seed=self.cfg.seed+1)  # seeds should be different for train and val
+        self.val_env.reset(
+            seed=self.cfg.seed + 1,
+        )  # seeds should be different for train and val
 
     @property
     def alpha(self) -> float:
@@ -140,14 +144,12 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
             obs_features *= dim
         logger.debug(f"obs_features: {obs_features}, n_actions: {n_actions}")
 
-        self.actor = Actor(obs_features, n_actions)
-        self.critic = Critic(obs_features, n_actions)
+        self.actor = Actor(obs_features, n_actions, self.cfg.hidden_size)
+        self.critic = Critic(obs_features, n_actions, self.cfg.hidden_size)
         self.critic_target = deepcopy(self.critic)
 
     def experience_step(self, action: ActionType) -> torch.Tensor | None:
-        next_obs, reward, terminated, truncated, info = self.env_step(
-            self.env, action
-        )
+        next_obs, reward, terminated, truncated, info = self.env_step(self.env, action)
         experience = Experience(
             obs=self.obs,
             mask=torch.tensor(self.mask).unsqueeze(0)
@@ -171,43 +173,41 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         return episode_reward
 
     def env_step(
-        self, env: gym.Env, action: ActionType
+        self, env: EnvType, action: ActionType,
     ) -> tuple[ProcessedObsType, float, bool, bool, InfoType]:
         obs, reward, terminated, truncated, info = env.step(action)
         return self.process_obs(obs), reward, terminated, truncated, info
 
     def get_shapes(self) -> tuple[int, tuple[int, ...]]:
         if not isinstance(self.env.action_space, Discrete):
-            raise ValueError(
-                self.env.action_space, "env action_space is not Discrete"
-            )
+            raise ValueError(self.env.action_space, "env action_space is not Discrete")
         if not isinstance(self.env.observation_space, Box):
-            raise ValueError(f"{self.env.observation_space} env observation space is not a Box")
+            raise ValueError(
+                f"{self.env.observation_space} env observation space is not a Box",
+            )
         action_shape = self.env.action_space.n
         observation_shape = self.env.observation_space.shape
         return action_shape, observation_shape
 
     def get_action(
-        self, obs: ProcessedObsType, mask: Mask, random_p: float = 0
+        self, obs: ProcessedObsType, mask: Mask, random_p: float = 0,
     ) -> np.int64:
         if random.random() < random_p:
             return self.random_action(mask)
-        logits = self.actor.forward(obs).flatten()
-        logits[~mask.astype(bool)] = ILLEGAL_LOGIT
-        policy_dist = Categorical(logits=logits)
-        action = policy_dist.sample()
-        return action.item()
+        return self.actor.get_action(obs, mask)
 
     def acquire_experience(self) -> None:
         episode_reward = self.experience_step(
-            self.get_action(self.obs, self.mask, random_p=self.cfg.epsilon)
+            self.get_action(self.obs, self.mask, random_p=self.cfg.epsilon),
         )
-        if episode_reward is not  None:
+        if episode_reward is not None:
             self.train_reward_metric.update(episode_reward)
-            self.log("episode_reward", self.train_reward_metric.compute(), prog_bar=True)
+            self.log(
+                "episode_reward", self.train_reward_metric.compute(), prog_bar=True,
+            )
 
     def training_step(self, batch, _):
-        optimizers: tuple[Optimizer, Optimizer, Optimizer] = self.optimizers()
+        optimizers: tuple[Optimizer, ...] = self.optimizers()
         actor_optimizer, critic_optimizer, alpha_optimizer = optimizers
         self.acquire_experience()
 
@@ -230,7 +230,9 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         q2: torch.Tensor = self.critic.q2(batch["obs"])
         q2 = q2.gather(1, batch["action"].unsqueeze(1)).squeeze(1)
 
-        critic_loss = self.critic_criterion(q1, q_target) + self.critic_criterion(q2, q_target)
+        critic_loss = self.critic_criterion(q1, q_target) + self.critic_criterion(
+            q2, q_target,
+        )
         critic_optimizer.zero_grad()
         self.manual_backward(critic_loss)
         critic_optimizer.step()
@@ -257,9 +259,7 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
 
     def configure_optimizers(self):
         actor_optimizer = torch.optim.Adam(self.actor.parameters(), lr=self.cfg.lr)
-        critic_optimizer = torch.optim.Adam(
-            self.critic.parameters(), lr=self.cfg.lr
-        )
+        critic_optimizer = torch.optim.Adam(self.critic.parameters(), lr=self.cfg.lr)
         alpha_optimizer = torch.optim.Adam([self.log_alpha], lr=self.cfg.lr)
         return actor_optimizer, critic_optimizer, alpha_optimizer
 
@@ -267,7 +267,7 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         self.log("buffer_size", torch.tensor(float(len(self.buffer))))
         return super().on_train_epoch_end()
 
-    def reset(self, env: gym.Env) -> tuple[ProcessedObsType, InfoType]:
+    def reset(self, env: EnvType) -> tuple[ProcessedObsType, InfoType]:
         obs, info = env.reset()
         return self.process_obs(obs), info
 
@@ -278,16 +278,15 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         terminated, truncated = False, False
         while not (terminated or truncated):
             action = self.get_action(obs, info.get("action_mask"))
-            obs, _, terminated, truncated, info = self.env_step(
-                self.val_env, action
-            )
-            
+            obs, _, terminated, truncated, info = self.env_step(self.val_env, action)
+
         return torch.tensor(info["episode"]["r"].item())
 
     def random_action(self, mask: Mask) -> ActionType:
         return self.env.action_space.sample(mask)
 
     def train_dataloader(self):
+        # TODO load this from previous checkpoint when resuming training
         for _ in (pbar := tqdm(range(int(self.cfg.warm_start_steps)))):
             pbar.set_description("Warm start, collecting experience with random policy")
             action = self.random_action(self.mask)
@@ -296,31 +295,40 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
 
     def val_dataloader(self):
         """Return a dummy dataset that will be ignored"""
-        warnings.filterwarnings("ignore", message=".*does not have many workers.*")
-        return DataLoader(DummyDataset(), collate_fn=lambda x: x)
+        return DummyLoader()
 
     @staticmethod
     def process_obs(obs: ObsType) -> ProcessedObsType:
         return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 
     def polyak_update(
-        self, source: torch.nn.Module, target: torch.nn.Module, tau: float
+        self, source: torch.nn.Module, target: torch.nn.Module, tau: float,
     ) -> None:
         for source_param, target_param in zip(source.parameters(), target.parameters()):
             target_param.data.copy_(
-                tau * source_param.data + (1 - tau) * target_param.data
+                tau * source_param.data + (1 - tau) * target_param.data,
             )
 
-    def export(self, path: Path)->None:
-        torch.onnx.export(self.actor, self.obs, path, input_names=["input"], output_names=["output"])
+    def to_hub(self, path: Path) -> None:
+        torch.onnx.export(
+            self.actor, self.obs, path, input_names=["input"], output_names=["output"],
+        )
+        # model card
+        # readme
+        # .mp4
+        # configs
+        # mlflow
+        # TODO in teardown, ModelCheckpoint callback
 
     def on_train_batch_end(
-        self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int
+        self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int,
     ) -> None:
         self.polyak_update(self.critic, self.critic_target, self.cfg.tau)
         return super().on_train_batch_end(outputs, batch, batch_idx)
-    
-    def on_validation_batch_end(self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int, dataloader_idx: int = 0) -> None:
+
+    def on_validation_batch_end(
+        self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int, dataloader_idx: int = 0,
+    ) -> None:
         self.val_metric.update(outputs)
         running_mean = self.val_metric.compute()
         self.log(
@@ -329,4 +337,6 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
             prog_bar=True,
             batch_size=1,
         )
-        return super().on_validation_batch_end(outputs, batch, batch_idx, dataloader_idx)
+        return super().on_validation_batch_end(
+            outputs, batch, batch_idx, dataloader_idx,
+        )

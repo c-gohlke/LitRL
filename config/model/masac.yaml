@@ -2,5 +2,6 @@ defaults:
  - sac
  - _self_
 
+_target_: lightning_rl.algo.sac.multiagent.MASAC
 cfg:
-  update_opponent_score: 0.2
+  update_opponent_score: 0.25

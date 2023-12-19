@@ -1,0 +1,6 @@
+select = ["ALL"]
+unfixable = ["B", "ERA001"]
+exclude=[".venv"]
+ignore = ["D10", "TD", "ANN101", "ANN401", "G003", "G004", "S", "FA102", "N812", "FIX002", "D203", "D213"]
+dummy-variable-rgx = "^(args|kwargs|_)$"
+pydocstyle.convention = "numpy"

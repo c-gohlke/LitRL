@@ -9,5 +9,5 @@ cfg:
   tau: 0.005
   target_entropy: -2 # - n_actions, or - dimensions of continuous action space  # TODO None
   buffer:
-    batch_size: 32
+    batch_size: 256
     max_size: 1e6

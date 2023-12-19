@@ -1,6 +1,7 @@
-from typing import Literal
+
 from pydantic import validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
+
 
 @pydantic_dataclass
 class EnvType:

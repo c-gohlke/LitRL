@@ -9,3 +9,4 @@ val_env:
   _target_: lightning_rl.make
   id: ${model.cfg.env_id}
   val: True
+  render_each_n_episodes: 1

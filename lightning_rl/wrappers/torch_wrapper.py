@@ -1,5 +1,6 @@
-from gymnasium import ObservationWrapper
 import torch
+from gymnasium import ObservationWrapper
+
 
 class TorchWrapper(ObservationWrapper):
     def __init__(self, env):
