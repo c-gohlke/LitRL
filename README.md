@@ -42,8 +42,6 @@ pypi
 
 Implement Rainbow, ODT
 
-work with tensorclass, not tensordict
-
 add unit tests
 
 Rust MCTS

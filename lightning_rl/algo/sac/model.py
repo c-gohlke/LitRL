@@ -1,8 +1,8 @@
 import random
 from copy import deepcopy
+import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
-
 import gymnasium as gym
 import hydra
 import lightning as L
@@ -19,7 +19,7 @@ from torch.distributions.categorical import Categorical
 from torch.optim import Optimizer
 from torchmetrics import MeanSquaredError
 from torchmetrics.aggregation import RunningMean
-from torchrl.data import LazyTensorStorage, TensorDictReplayBuffer
+from torchrl.data import TensorDictReplayBuffer, LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm
 
@@ -109,10 +109,12 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         self.mask = info.get("action_mask")
         self.build_network()
         self.buffer = TensorDictReplayBuffer(
-            storage=LazyTensorStorage(max_size=self.cfg.buffer.max_size),
+            storage=LazyMemmapStorage(max_size=self.cfg.buffer.max_size),
             batch_size=self.cfg.buffer.batch_size,
         )
         self.critic_criterion = MeanSquaredError()
+        # fake warning in torchmetrics 1.2.1
+        warnings.filterwarnings("ignore", message=".*The ``compute`` method of metric MeanMetric was*")
         self.train_reward_metric = RunningMean(window=100)
         self.val_metric = RunningMean(window=5)
         self.net: torch.nn.Module
@@ -162,7 +164,7 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
             truncated=torch.tensor(truncated, dtype=torch.int8).unsqueeze(0),
             batch_size=(1,),
         )
-        self.buffer.extend(experience.to_tensordict())  # pylint: disable=no-member
+        self.buffer.extend(experience)  # pylint: disable=no-member
         if terminated or truncated:
             episode_reward = torch.tensor(info["episode"]["r"].item())
             next_obs, info = self.reset(self.env)
@@ -206,29 +208,29 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
                 "episode_reward", self.train_reward_metric.compute(), prog_bar=True,
             )
 
-    def training_step(self, batch, _):
+    def training_step(self, batch: Experience, _):
         optimizers: tuple[Optimizer, ...] = self.optimizers()
         actor_optimizer, critic_optimizer, alpha_optimizer = optimizers
         self.acquire_experience()
 
         # CRITIC training
         with torch.no_grad():
-            logits = self.actor(batch["next_obs"])
-            next_q = self.critic_target(batch["next_obs"])
+            logits = self.actor(batch.next_obs)
+            next_q = self.critic_target(batch.next_obs)
             log_prob = F.log_softmax(logits, dim=1)
             action_probs = Categorical(logits=logits).probs
             action_values = next_q - self.alpha * log_prob
             next_q_target = (action_probs * action_values).sum(1)  # weighted averaging
             q_target = (
-                batch["reward"]
-                + (1 - batch["terminated"]) * self.cfg.gamma * next_q_target
+                batch.reward
+                + (1 - batch.terminated) * self.cfg.gamma * next_q_target
             )
 
-        q1: torch.Tensor = self.critic.q1(batch["obs"])
-        q1 = q1.gather(1, batch["action"].unsqueeze(1)).squeeze(1)
+        q1: torch.Tensor = self.critic.q1(batch.obs)
+        q1 = q1.gather(1, batch.action.unsqueeze(1)).squeeze(1)
 
-        q2: torch.Tensor = self.critic.q2(batch["obs"])
-        q2 = q2.gather(1, batch["action"].unsqueeze(1)).squeeze(1)
+        q2: torch.Tensor = self.critic.q2(batch.obs)
+        q2 = q2.gather(1, batch.action.unsqueeze(1)).squeeze(1)
 
         critic_loss = self.critic_criterion(q1, q_target) + self.critic_criterion(
             q2, q_target,
@@ -238,11 +240,11 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         critic_optimizer.step()
 
         # ACTOR training
-        logits = self.actor(batch["obs"])
+        logits = self.actor(batch.obs)
         log_prob = F.log_softmax(logits, dim=1)
         action_probs: torch.Tensor = Categorical(logits=logits).probs
         with torch.no_grad():
-            q = self.critic(batch["obs"])
+            q = self.critic(batch.obs)
         actor_loss = (action_probs * ((self.alpha * log_prob) - q)).mean()
         actor_optimizer.zero_grad()
         self.manual_backward(actor_loss)
@@ -329,7 +331,8 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
     def on_validation_batch_end(
         self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int, dataloader_idx: int = 0,
     ) -> None:
-        self.val_metric.update(outputs)
+        logger.debug(outputs)
+        self.val_metric(outputs)
         running_mean = self.val_metric.compute()
         self.log(
             "val_reward",
