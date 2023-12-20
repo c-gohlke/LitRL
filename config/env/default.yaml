@@ -1,12 +1,13 @@
-# @package model.cfg
+# @package model
 
 env_id: ???
 
-env:
+env_fabric:
   _target_: lightning_rl.make
-  id: ${model.cfg.env_id}
-val_env:
+  id: ${model.env_id}
+
+val_env_fabric:
   _target_: lightning_rl.make
-  id: ${model.cfg.env_id}
+  id: ${model.env_id}
   val: True
   render_each_n_episodes: 1

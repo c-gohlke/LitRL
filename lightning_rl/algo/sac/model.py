@@ -1,7 +1,9 @@
 import random
 from copy import deepcopy
 import warnings
+from lightning_rl.common.agent import Agent
 from pathlib import Path
+from omegaconf import DictConfig
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
 import gymnasium as gym
 import hydra
@@ -22,13 +24,13 @@ from torchmetrics.aggregation import RunningMean
 from torchrl.data import TensorDictReplayBuffer, LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm
-
+from lightning_rl.algo.mcts.mcts import MCTS
 from lightning_rl.common.constants import ILLEGAL_LOGIT
 from lightning_rl.common.dummy_loader import DummyLoader
+from lightning_rl.common.schema import ModelConfigSchema, EnvSchema
 
 if TYPE_CHECKING:
-    from lightning_rl.common.schema import ModelConfigSchema
-    from lightning_rl.wrappers import OpponentWrapper
+    from lightning_rl.wrappers import StaticOpponentWrapper
 
 ObsType = npt.NDArray[np.float64]
 Mask = npt.NDArray[np.int8] | None
@@ -36,7 +38,7 @@ ProcessedObsType = torch.Tensor
 ActionType = np.int64
 InfoType = dict
 
-EnvType = TypeVar("EnvType", gym.Env, "OpponentWrapper")
+EnvType = TypeVar("EnvType", gym.Env, "StaticOpponentWrapper")
 
 
 class Critic(nn.Module):
@@ -96,14 +98,15 @@ class Experience:
 
 ConfigType = TypeVar("ConfigType", bound="ModelConfigSchema")
 
-
-class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
-    def __init__(self, cfg: ConfigType) -> None:
+class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
+    def __init__(self, cfg: ConfigType, env_fabric: EnvSchema, val_env_fabric: EnvSchema) -> None:
         super().__init__()
         self.cfg = cfg
         self.save_hyperparameters()
-        self.env: EnvType = hydra.utils.instantiate(cfg.env)
-        self.val_env: EnvType = hydra.utils.instantiate(cfg.val_env)
+        # self.env: EnvType = env_fabric.instantiate()  # TODO
+        # self.val_env: EnvType = val_env_fabric.instantiate()
+        self.env = hydra.utils.instantiate(env_fabric)
+        self.val_env = hydra.utils.instantiate(val_env_fabric)
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")
@@ -191,17 +194,12 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         observation_shape = self.env.observation_space.shape
         return action_shape, observation_shape
 
-    def get_action(
-        self, obs: ProcessedObsType, mask: Mask, random_p: float = 0,
-    ) -> np.int64:
-        if random.random() < random_p:
-            return self.random_action(mask)
-        return self.actor.get_action(obs, mask)
-
     def acquire_experience(self) -> None:
-        episode_reward = self.experience_step(
-            self.get_action(self.obs, self.mask, random_p=self.cfg.epsilon),
-        )
+        if random.random() < self.cfg.epsilon:
+            action = self.random_action(self.mask)
+        else:
+            action = self.actor.get_action(self.obs, self.mask)
+        episode_reward = self.experience_step(action)
         if episode_reward is not None:
             self.train_reward_metric.update(episode_reward)
             self.log(
@@ -265,9 +263,6 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         alpha_optimizer = torch.optim.Adam([self.log_alpha], lr=self.cfg.lr)
         return actor_optimizer, critic_optimizer, alpha_optimizer
 
-    def on_train_epoch_end(self) -> None:
-        self.log("buffer_size", torch.tensor(float(len(self.buffer))))
-        return super().on_train_epoch_end()
 
     def reset(self, env: EnvType) -> tuple[ProcessedObsType, InfoType]:
         obs, info = env.reset()
@@ -275,11 +270,12 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
 
     @torch.no_grad()
     def validation_step(self, batch: Any) -> None:
+        """Play against benchmark static opponent"""
         del batch
         obs, info = self.reset(self.val_env)
         terminated, truncated = False, False
         while not (terminated or truncated):
-            action = self.get_action(obs, info.get("action_mask"))
+            action = self.actor.get_action(obs, info["action_mask"])
             obs, _, terminated, truncated, info = self.env_step(self.val_env, action)
 
         return torch.tensor(info["episode"]["r"].item())
@@ -288,7 +284,7 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
         return self.env.action_space.sample(mask)
 
     def train_dataloader(self):
-        # TODO load this from previous checkpoint when resuming training
+        logger.warning("The dataloader is not loaded from a previous checkpoint")
         for _ in (pbar := tqdm(range(int(self.cfg.warm_start_steps)))):
             pbar.set_description("Warm start, collecting experience with random policy")
             action = self.random_action(self.mask)
@@ -311,17 +307,6 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
                 tau * source_param.data + (1 - tau) * target_param.data,
             )
 
-    def to_hub(self, path: Path) -> None:
-        torch.onnx.export(
-            self.actor, self.obs, path, input_names=["input"], output_names=["output"],
-        )
-        # model card
-        # readme
-        # .mp4
-        # configs
-        # mlflow
-        # TODO in teardown, ModelCheckpoint callback
-
     def on_train_batch_end(
         self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int,
     ) -> None:
@@ -331,7 +316,6 @@ class SAC(L.LightningModule, Generic[EnvType, ConfigType]):
     def on_validation_batch_end(
         self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int, dataloader_idx: int = 0,
     ) -> None:
-        logger.debug(outputs)
         self.val_metric(outputs)
         running_mean = self.val_metric.compute()
         self.log(

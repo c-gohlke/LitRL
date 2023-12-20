@@ -1,4 +1,5 @@
-_target_: lightning_rl.algo.sac.model.SAC
+_target_: lightning_rl.algo.sac.model.Sac
+
 cfg:
   lr: 1e-4
   gamma: 0.99

@@ -1,0 +1,1 @@
+.venv/bin/python -m lightning_rl.algo.mcts --no-prompt-action

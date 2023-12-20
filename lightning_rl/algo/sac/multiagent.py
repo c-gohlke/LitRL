@@ -1,32 +1,67 @@
 from copy import deepcopy
-from typing import Any
-
-from lightning.pytorch.utilities.types import STEP_OUTPUT
 from loguru import logger
+from lightning_rl.common.schema import ModelConfigSchema, EnvSchema
+from lightning_rl.wrappers import StaticOpponentWrapper, ValidationWrapper
+from lightning_rl.algo.sac.model import Sac
+from lightning_rl.algo.sac.agent import SacAgent, SacStochasticAgent
+from lightning_rl.common.agent import RandomAgent, Agent
 
-from lightning_rl.common.schema import ModelConfigSchema
-from lightning_rl.wrappers import OpponentWrapper
-
-from .model import SAC
-
+REWARD_UPDATE_METRIC = 0.5
 
 class MultiagentConfigSchema(ModelConfigSchema):
     update_opponent_score: float
 
+EnvType = ValidationWrapper|StaticOpponentWrapper
 
-class MASAC(SAC[OpponentWrapper, MultiagentConfigSchema]):
-    def __init__(self, cfg: MultiagentConfigSchema):
-        super().__init__(cfg)
-        self.env.opponent = deepcopy(self.actor)
+class MaSac(Sac[EnvType, MultiagentConfigSchema]):
+    def __init__(self, cfg: MultiagentConfigSchema, env_fabric: EnvSchema, val_env_fabric: EnvSchema):
+        logger.info(env_fabric)
+        super().__init__(cfg, env_fabric, val_env_fabric)
 
-    def on_validation_batch_end(
-        self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int, dataloader_idx: int = 0,
-    ) -> None:
-        super().on_validation_batch_end(outputs, batch, batch_idx, dataloader_idx)
-        score = self.val_metric.compute()
-        if score > self.cfg.update_opponent_score and self.val_metric._num_vals_seen >= self.val_metric.window:
+    def get_opponent(self, env: EnvType) -> Agent:
+        return env.get_wrapper_attr('opponent')
+
+    def is_self_play(self, env: EnvType)->bool:
+        return isinstance(self.get_opponent(env), SacAgent)
+
+    def is_random_opponent(self, env: EnvType)->bool:
+        return isinstance(self.get_opponent(env), RandomAgent)
+
+    def update_actor(self, env: EnvType)->None:
+        if self.is_random_opponent(env):
+            logger.info("updating random opponent to SAC agent")
+            env.get_wrapper_attr('set_opponent')(SacStochasticAgent(self.actor))
+        elif self.is_self_play(env):
+            logger.info("Updating the opponent")
+            self.get_opponent(env).update(deepcopy(self.actor))
+
+    def update_train_opponent_if_good_training_performance(self)->None:
+        score = self.train_reward_metric.compute()
+        if score > REWARD_UPDATE_METRIC and self.train_reward_metric._num_vals_seen >= self.train_reward_metric.window:
             logger.debug(
-                f"Running mean {score} > {self.cfg.update_opponent_score}, updating opponent",
+                f"Running training {score} > {REWARD_UPDATE_METRIC}, updating training opponent",
             )
-            self.env.opponent = deepcopy(self.actor)
-            self.val_metric.reset()
+            self.update_actor(self.env)
+            self.train_reward_metric.reset()
+          
+    def update_train_opponent_if_good_val_performance(self)->None:
+        """
+        This allows to update the self-play opponent if certain ELO level is reached.
+        Similar to concepts of Curriculum Learning.
+        """
+        if not self.is_self_play(self.val_env) and self.is_self_play(self.env):
+            score = self.val_metric.compute()
+            if score > self.cfg.update_opponent_score and self.val_metric._num_vals_seen >= self.val_metric.window:
+                logger.debug(
+                    f"Running validation {score} > {self.cfg.update_opponent_score}, updating training opponent",
+                )
+                self.update_actor(self.env)
+                self.val_metric.reset()
+            
+    def on_train_epoch_end(self) -> None:
+        self.update_train_opponent_if_good_training_performance()
+        super().on_train_epoch_end()
+        
+    def on_validation_epoch_end(self) -> None:
+        super().on_validation_epoch_end()
+        # self.update_train_opponent_if_good_val_performance()

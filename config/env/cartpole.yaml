@@ -1,4 +1,4 @@
-# @package model.cfg
+# @package model
 
 defaults:
   - _self_

@@ -5,11 +5,11 @@ from dateutil import tz
 from gymnasium.core import Wrapper
 from gymnasium.wrappers import RecordEpisodeStatistics, RecordVideo
 
-from lightning_rl.wrappers.opponent_wrapper import OpponentWrapper
+from lightning_rl.wrappers.static_opponent_wrapper import StaticOpponentWrapper
 
 
 class ValidationWrapper(Wrapper):
-    def __init__(self, env: gym.Env | OpponentWrapper, render_each_n_episodes: int):
+    def __init__(self, env: gym.Env | StaticOpponentWrapper, render_each_n_episodes: int):
         self.render_each_n_episodes = render_each_n_episodes
 
         def episode_trigger(episode: int) -> bool:

@@ -5,7 +5,14 @@ from mlflow.entities import ViewType
 from loguru import logger
 import pandas as pd
 
-def get_load_path(tags: dict[str, str])->Path|None:
+def get_load_path(tags: dict[str, str], load: str | None)->Path|None:
+    if load is None:
+        return None
+    elif load != "latest":
+        return load
+    return get_latest_path(tags)
+
+def get_latest_path(tags: dict[str, str])->Path | None:
     filter_string = ""
     for i, (key, value) in enumerate(tags.items()):
         if i > 0:
@@ -40,4 +47,9 @@ def get_load_path_from_dir(checkpoint_dir: Path)->Path|None:
         return None
     elif len(checkpoint_files) > 1:
         logger.warning("More than one checkpoint found")
-    return checkpoint_files[0]
+    load_path = checkpoint_files[0]
+    if not load_path.exists():
+        logger.warning(f"Checkpoint file {load_path} does not exist")
+        return None
+    logger.debug(f"checkpoint to use at {load_path}")
+    return load_path

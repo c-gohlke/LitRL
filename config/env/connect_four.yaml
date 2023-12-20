@@ -1,7 +1,18 @@
-# @package model.cfg
+# @package model
 
 defaults:
-  - _self_
   - default
+  - _self_
+
+env_fabric:
+  opponent:
+    _target_: lightning_rl.common.agent.RandomAgent
+
+val_env_fabric:
+  opponent:
+    _target_: lightning_rl.algo.mcts.agent.MCTSAgent
+    cfg: 
+      _target_: lightning_rl.algo.mcts.mcts.MCTSConfig
+      simulations: 50
 
 env_id: ConnectFour-v3

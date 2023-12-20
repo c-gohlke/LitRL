@@ -43,7 +43,3 @@ pypi
 Implement Rainbow, ODT
 
 add unit tests
-
-Rust MCTS
-
-to_huggingface
