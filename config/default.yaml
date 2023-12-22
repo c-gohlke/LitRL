@@ -12,7 +12,7 @@ hydra:
 
 tags:
   model: ${model._target_}
-  env: ${model.env_id}
+  env: ${model.cfg.env_id}
 
 load: latest
 

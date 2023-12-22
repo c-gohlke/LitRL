@@ -10,8 +10,8 @@ def main(omegaconf_cfg: DictConfig):
     cfg = omegaconf_to_schema(omegaconf_cfg)
     load_path = get_load_path(cfg.tags, cfg.load)
     model = cfg.model.instantiate()
-    # trainer = cfg.trainer.instantiate()
-    # trainer.fit(model, ckpt_path=load_path)
+    trainer = cfg.trainer.instantiate()
+    trainer.fit(model, ckpt_path=load_path)
 
 
 if __name__ == "__main__":

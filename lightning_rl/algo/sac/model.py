@@ -99,14 +99,14 @@ ConfigType = TypeVar("ConfigType", bound="ModelConfigSchema")
 
 class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
     def __init__(
-        self, cfg: ConfigType, env_fabric: EnvSchema, val_env_fabric: EnvSchema,
+        self, cfg: ConfigType,
     ) -> None:
         logger.info(f"Initializing {self.__class__.__name__} model")
         super().__init__()
         self.cfg = cfg
         self.save_hyperparameters()
-        self.env = env_fabric.instantiate()
-        self.val_env = val_env_fabric.instantiate()
+        self.env = cfg.env_fabric.instantiate()
+        self.val_env = cfg.val_env_fabric.instantiate()
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")

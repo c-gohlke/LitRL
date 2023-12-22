@@ -22,10 +22,8 @@ class MaSac(Sac[EnvType, MultiagentConfigSchema]):
     def __init__(
         self,
         cfg: MultiagentConfigSchema,
-        env_fabric: EnvSchema,
-        val_env_fabric: EnvSchema,
     ):
-        super().__init__(cfg, env_fabric, val_env_fabric)
+        super().__init__(cfg)
 
     def get_opponent(self, env: EnvType) -> Agent:
         return env.get_wrapper_attr("opponent")
