@@ -2,7 +2,7 @@
 
 Implementation of Reinforcement Learning algorithms using Lighting, torchrl and mlflow.
 
-This code was largely influenced by the implementations in [CleanRL](https://github.com/vwxyzjn/cleanrl/tree/master) and [Lizhi](https://github.com/Lizhi-sjtu/DRL-code-pytorch).
+This code was largely influenced by the implementations in [CleanRL](https://github.com/vwxyzjn/cleanrl/tree/master) and [Lizhi](https://github.com/Lizhi-sjtu/DRL-code-pytorch), as well as partially [lightning_bolts].
 
 The SAC implementation was also influenced by [Haarnooja SAC](https://github.com/haarnoja/sac), the Online Decision Transformer implementation was influenced by [ODT](https://github.com/facebookresearch/online-dt)
 
@@ -40,6 +40,23 @@ bash scripts/train/sac_connect4.sh
 
 pypi
 
-Implement Rainbow, ODT
+hydra instantiate with schema...
+
+list of validation opponents (MCTS50, MCTS500, MCTS5000)
+
+Clean up Huggingface
+    add informations to README.md etc.
+
+lint everything
 
 add unit tests
+
+code coverage
+
+val run n times instead of rolling window
+
+## Future features
+
+Implement Rainbow
+
+Implement ODT

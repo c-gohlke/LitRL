@@ -1,14 +1,17 @@
 from copy import deepcopy
+
 from pettingzoo import AECEnv
-from pettingzoo.utils.env import AgentID
-from pettingzoo.utils import BaseWrapper
 from pettingzoo.classic.connect_four_v3 import raw_env as connect_four_raw
+from pettingzoo.utils import BaseWrapper
+from pettingzoo.utils.env import AgentID
+
 
 class CopyWrapper(BaseWrapper):
     """
-    Deepcopy has a very weird behaviour with wrapped pettinzoo environments. 
+    Deepcopy has a very weird behaviour with wrapped pettinzoo environments.
     This wrapper serves as an alternative
     """
+
     def __init__(self, env: AECEnv):
         if not type(env.unwrapped) == connect_four_raw:
             raise ValueError(env.unwrapped)
@@ -29,5 +32,5 @@ class CopyWrapper(BaseWrapper):
         return self.env.last()
 
     @property
-    def agent_selection(self)->AgentID:
+    def agent_selection(self) -> AgentID:
         return self.env.agent_selection

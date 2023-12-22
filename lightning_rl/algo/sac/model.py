@@ -1,10 +1,8 @@
 import random
-from copy import deepcopy
 import warnings
-from lightning_rl.common.agent import Agent
-from pathlib import Path
-from omegaconf import DictConfig
+from copy import deepcopy
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
+
 import gymnasium as gym
 import hydra
 import lightning as L
@@ -21,13 +19,13 @@ from torch.distributions.categorical import Categorical
 from torch.optim import Optimizer
 from torchmetrics import MeanSquaredError
 from torchmetrics.aggregation import RunningMean
-from torchrl.data import TensorDictReplayBuffer, LazyMemmapStorage
+from torchrl.data import LazyMemmapStorage, TensorDictReplayBuffer
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm
-from lightning_rl.algo.mcts.mcts import MCTS
+
 from lightning_rl.common.constants import ILLEGAL_LOGIT
 from lightning_rl.common.dummy_loader import DummyLoader
-from lightning_rl.common.schema import ModelConfigSchema, EnvSchema
+from lightning_rl.common.schema import EnvSchema, ModelConfigSchema
 
 if TYPE_CHECKING:
     from lightning_rl.wrappers import StaticOpponentWrapper
@@ -98,15 +96,17 @@ class Experience:
 
 ConfigType = TypeVar("ConfigType", bound="ModelConfigSchema")
 
+
 class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
-    def __init__(self, cfg: ConfigType, env_fabric: EnvSchema, val_env_fabric: EnvSchema) -> None:
+    def __init__(
+        self, cfg: ConfigType, env_fabric: EnvSchema, val_env_fabric: EnvSchema,
+    ) -> None:
+        logger.info(f"Initializing {self.__class__.__name__} model")
         super().__init__()
         self.cfg = cfg
         self.save_hyperparameters()
-        # self.env: EnvType = env_fabric.instantiate()  # TODO
-        # self.val_env: EnvType = val_env_fabric.instantiate()
-        self.env = hydra.utils.instantiate(env_fabric)
-        self.val_env = hydra.utils.instantiate(val_env_fabric)
+        self.env = env_fabric.instantiate()
+        self.val_env = val_env_fabric.instantiate()
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")
@@ -117,7 +117,9 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         )
         self.critic_criterion = MeanSquaredError()
         # fake warning in torchmetrics 1.2.1
-        warnings.filterwarnings("ignore", message=".*The ``compute`` method of metric MeanMetric was*")
+        warnings.filterwarnings(
+            "ignore", message=".*The ``compute`` method of metric MeanMetric was*",
+        )
         self.train_reward_metric = RunningMean(window=100)
         self.val_metric = RunningMean(window=5)
         self.net: torch.nn.Module
@@ -178,7 +180,9 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         return episode_reward
 
     def env_step(
-        self, env: EnvType, action: ActionType,
+        self,
+        env: EnvType,
+        action: ActionType,
     ) -> tuple[ProcessedObsType, float, bool, bool, InfoType]:
         obs, reward, terminated, truncated, info = env.step(action)
         return self.process_obs(obs), reward, terminated, truncated, info
@@ -203,7 +207,9 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         if episode_reward is not None:
             self.train_reward_metric.update(episode_reward)
             self.log(
-                "episode_reward", self.train_reward_metric.compute(), prog_bar=True,
+                "episode_reward",
+                self.train_reward_metric.compute(),
+                prog_bar=True,
             )
 
     def training_step(self, batch: Experience, _):
@@ -220,8 +226,7 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
             action_values = next_q - self.alpha * log_prob
             next_q_target = (action_probs * action_values).sum(1)  # weighted averaging
             q_target = (
-                batch.reward
-                + (1 - batch.terminated) * self.cfg.gamma * next_q_target
+                batch.reward + (1 - batch.terminated) * self.cfg.gamma * next_q_target
             )
 
         q1: torch.Tensor = self.critic.q1(batch.obs)
@@ -231,7 +236,8 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         q2 = q2.gather(1, batch.action.unsqueeze(1)).squeeze(1)
 
         critic_loss = self.critic_criterion(q1, q_target) + self.critic_criterion(
-            q2, q_target,
+            q2,
+            q_target,
         )
         critic_optimizer.zero_grad()
         self.manual_backward(critic_loss)
@@ -262,7 +268,6 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         critic_optimizer = torch.optim.Adam(self.critic.parameters(), lr=self.cfg.lr)
         alpha_optimizer = torch.optim.Adam([self.log_alpha], lr=self.cfg.lr)
         return actor_optimizer, critic_optimizer, alpha_optimizer
-
 
     def reset(self, env: EnvType) -> tuple[ProcessedObsType, InfoType]:
         obs, info = env.reset()
@@ -300,7 +305,10 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 
     def polyak_update(
-        self, source: torch.nn.Module, target: torch.nn.Module, tau: float,
+        self,
+        source: torch.nn.Module,
+        target: torch.nn.Module,
+        tau: float,
     ) -> None:
         for source_param, target_param in zip(source.parameters(), target.parameters()):
             target_param.data.copy_(
@@ -308,13 +316,20 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
             )
 
     def on_train_batch_end(
-        self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int,
+        self,
+        outputs: STEP_OUTPUT,
+        batch: Any,
+        batch_idx: int,
     ) -> None:
         self.polyak_update(self.critic, self.critic_target, self.cfg.tau)
         return super().on_train_batch_end(outputs, batch, batch_idx)
 
     def on_validation_batch_end(
-        self, outputs: STEP_OUTPUT, batch: Any, batch_idx: int, dataloader_idx: int = 0,
+        self,
+        outputs: STEP_OUTPUT,
+        batch: Any,
+        batch_idx: int,
+        dataloader_idx: int = 0,
     ) -> None:
         self.val_metric(outputs)
         running_mean = self.val_metric.compute()
@@ -325,5 +340,8 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
             batch_size=1,
         )
         return super().on_validation_batch_end(
-            outputs, batch, batch_idx, dataloader_idx,
+            outputs,
+            batch,
+            batch_idx,
+            dataloader_idx,
         )

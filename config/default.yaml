@@ -25,8 +25,8 @@ model:
 trainer:
   _target_: lightning.Trainer
   log_every_n_steps: 500
-  max_epochs: 100
-  limit_train_batches: 500
+  max_epochs: 500
+  limit_train_batches: 5000
   logger:
     _target_: lightning.pytorch.loggers.mlflow.MLFlowLogger
     log_model: True

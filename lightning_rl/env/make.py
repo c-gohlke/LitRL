@@ -3,7 +3,11 @@ from gymnasium.wrappers import RecordEpisodeStatistics
 from loguru import logger
 from pettingzoo.classic.connect_four_v3 import env as connect_four
 
-from lightning_rl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
+from lightning_rl.wrappers import (
+    ClipRewardWrapper,
+    StaticOpponentWrapper,
+    ValidationWrapper,
+)
 
 
 def make(id: str, *, val: bool = False, **kwargs) -> gym.Env:
@@ -16,7 +20,8 @@ def make(id: str, *, val: bool = False, **kwargs) -> gym.Env:
         case "ConnectFour-v3":
             opponent = kwargs.pop("opponent", None)
             env = StaticOpponentWrapper(
-                connect_four(render_mode=render_mode, **kwargs), opponent=opponent,
+                connect_four(render_mode=render_mode, **kwargs),
+                opponent=opponent,
             )
         case "LunarLander-v2":
             env = ClipRewardWrapper(
