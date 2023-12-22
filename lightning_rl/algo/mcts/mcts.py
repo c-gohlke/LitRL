@@ -7,9 +7,6 @@ from lightning_rl.algo.mcts.node import Node, Root
 from lightning_rl.wrappers import StaticOpponentWrapper
 from lightning_rl.wrappers.copy_wrapper import CopyWrapper
 
-INFINITY = float("inf")
-
-
 @dataclass
 class MCTSConfig:
     simulations: int = 50

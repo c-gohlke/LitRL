@@ -41,7 +41,9 @@ def get_checkpoint_dir(recent_run: pd.DataFrame) -> Path | None:
     info = recent_run.loc[0]
     tracking_uri = mlflow.get_tracking_uri().replace("file://", "")
     model_path = Path(tracking_uri).joinpath(
-        info["experiment_id"], info["run_id"], "checkpoints",
+        info["experiment_id"],
+        info["run_id"],
+        "checkpoints",
     )
     return model_path
 

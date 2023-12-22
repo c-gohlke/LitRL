@@ -10,7 +10,9 @@ from lightning_rl.wrappers.static_opponent_wrapper import StaticOpponentWrapper
 
 class ValidationWrapper(Wrapper):
     def __init__(
-        self, env: gym.Env | StaticOpponentWrapper, render_each_n_episodes: int,
+        self,
+        env: gym.Env | StaticOpponentWrapper,
+        render_each_n_episodes: int,
     ):
         self.render_each_n_episodes = render_each_n_episodes
 

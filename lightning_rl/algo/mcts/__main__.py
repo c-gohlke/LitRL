@@ -13,7 +13,9 @@ if __name__ == "__main__":
     parser.add_argument("--n-simulations", default=500, type=int)
     parser.add_argument("--wait-time", default=1, type=int)
     parser.add_argument(
-        "--prompt-action", default=True, action=argparse.BooleanOptionalAction,
+        "--prompt-action",
+        default=True,
+        action=argparse.BooleanOptionalAction,
     )
     args = parser.parse_args()
 

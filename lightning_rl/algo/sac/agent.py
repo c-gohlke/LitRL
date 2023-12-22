@@ -24,5 +24,6 @@ class SacStochasticAgent(SacAgent):
     def get_action(self, env: AECEnv) -> int:
         obs = env.observe(env.agent_selection)
         return self._actor.get_action(
-            process_obs(obs["observation"]), obs["action_mask"],
+            process_obs(obs["observation"]),
+            obs["action_mask"],
         )

@@ -1,7 +1,8 @@
 import hydra
 from omegaconf import DictConfig
-from lightning_rl.common.mlflow import get_load_path
+
 from lightning_rl.common.hydra import omegaconf_to_schema
+from lightning_rl.common.mlflow import get_load_path
 
 
 @hydra.main(config_path="../config", config_name="default", version_base="1.3.2")

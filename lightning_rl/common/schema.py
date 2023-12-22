@@ -1,17 +1,16 @@
 import inspect
 from pathlib import Path
-from loguru import logger
-from typing import Generic, Literal, TypeVar
+from typing import Any, Generic, Literal, TypeVar
+
 import hydra
-from typing import Any
-from lightning.pytorch.callbacks import Callback as LightningCallback
 from gymnasium import Env
 from lightning import LightningModule, Trainer
+from lightning.pytorch.callbacks import Callback as LightningCallback
 from lightning.pytorch.loggers import Logger as LightningLogger
+from loguru import logger
 from pydantic import RootModel, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic.dataclasses import is_pydantic_dataclass
-from collections.abc import Iterable
 
 InstanceClass = TypeVar("InstanceClass")
 
@@ -19,19 +18,26 @@ InstanceClass = TypeVar("InstanceClass")
 @pydantic_dataclass(frozen=True)
 class InstantiatorClass(Generic[InstanceClass]):
     _target_: str
-    
+
     @classmethod
-    def is_instantiable(cls, obj: type)->bool:
+    def is_instantiable(cls, obj: type) -> bool:
         if obj == InstantiatorClass or (
             inspect.isclass(obj) and issubclass(obj, InstantiatorClass)
         ):
             return True
-        
+
     @classmethod
-    def process_dict(cls, key_type: type, key: str, val: Any, info_dict: dict[str, Any], *, instantiate_children: bool)->None:
+    def process_dict(
+        cls,
+        key_type: type,
+        key: str,
+        val: Any,
+        info_dict: dict[str, Any],
+        *,
+        instantiate_children: bool,
+    ) -> None:
         if key_type == list and instantiate_children:
             for list_item in val:
-                    
                 logger.info(f"instantiating list item {list_item}")
         if cls.is_instantiable(key_type):
             schema: InstantiatorClass = key_type(**info_dict[key])
@@ -40,16 +46,23 @@ class InstantiatorClass(Generic[InstanceClass]):
             info_dict[key] = schema
         elif is_pydantic_dataclass(key_type):
             sub_info_dict = info_dict[key]
-            cls.cast_type(RootModel(val), sub_info_dict, instantiate_children=instantiate_children)
+            cls.cast_type(
+                RootModel(val), sub_info_dict, instantiate_children=instantiate_children,
+            )
             info_dict[key] = key_type(**sub_info_dict)
-    
+
     @classmethod
-    def cast_type(cls, pydantic: RootModel, info_dict: dict[str, Any], *, instantiate_children: bool):
+    def cast_type(
+        cls,
+        pydantic: RootModel,
+        info_dict: dict[str, Any],
+        *,
+        instantiate_children: bool,
+    ):
         for key in info_dict:
             val = pydantic.root.__getattribute__(key)
             key_type = type(val)
             if key_type == list:
-                logger.info(f"instantiating {val}")
                 objs = []
                 for list_item in val:
                     if cls.is_instantiable(type(list_item)):
@@ -58,8 +71,14 @@ class InstantiatorClass(Generic[InstanceClass]):
                         objs.append(list_item)
                 info_dict[key] = objs
             else:
-                cls.process_dict(key_type, key, val, info_dict, instantiate_children=instantiate_children)
-    
+                cls.process_dict(
+                    key_type,
+                    key,
+                    val,
+                    info_dict,
+                    instantiate_children=instantiate_children,
+                )
+
     def instantiate(self, *, _recursive_: bool | None = None) -> InstanceClass:
         pydantic_model = RootModel(self)
         info_dict = pydantic_model.model_dump(exclude="_target_")
@@ -90,6 +109,7 @@ class EnvSchema(InstantiatorClass[Env]):
     id: str
     opponent: None | AgentSchema | MCTSAgentSchema = None
     val: bool | None = None
+
 
 @pydantic_dataclass
 class BufferSchema:
@@ -132,9 +152,11 @@ class LoggerSchema(InstantiatorClass[LightningLogger]):
     log_model: bool
     tags: dict[str, str]
 
+
 @pydantic_dataclass(frozen=True)
 class CallbackSchema(InstantiatorClass[LightningCallback]):
     _target_: str
+
 
 @pydantic_dataclass(frozen=True)
 class TrainerSchema(InstantiatorClass[Trainer]):

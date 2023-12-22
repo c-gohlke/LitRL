@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "litrl"
+version = "0.0.6"
+authors = [
+  { name="Clement Gohlke"},
+]
+description = "Implementation of RL algorithms in PyTorch Lightning"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/c-gohlke/LightningRL"
+
+[tool.setuptools.packages.find]
+include = ["lightning_rl*"]

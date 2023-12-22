@@ -5,7 +5,7 @@ from loguru import logger
 from lightning_rl.algo.sac.agent import SacAgent, SacStochasticAgent
 from lightning_rl.algo.sac.model import Sac
 from lightning_rl.common.agent import Agent, RandomAgent
-from lightning_rl.common.schema import EnvSchema, ModelConfigSchema
+from lightning_rl.common.schema import ModelConfigSchema
 from lightning_rl.wrappers import StaticOpponentWrapper, ValidationWrapper
 
 REWARD_UPDATE_METRIC = 0.5

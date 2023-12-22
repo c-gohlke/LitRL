@@ -40,8 +40,6 @@ bash scripts/train/sac_connect4.sh
 
 pypi
 
-hydra instantiate with schema...
-
 list of validation opponents (MCTS50, MCTS500, MCTS5000)
 
 Clean up Huggingface
@@ -55,8 +53,14 @@ code coverage
 
 val run n times instead of rolling window
 
+githab hook
+    check requirements.txt up-to-date
+    run pytest
+
 ## Future features
 
 Implement Rainbow
-
 Implement ODT
+AlphaGoOffline
+AlphaZero
+MuZero

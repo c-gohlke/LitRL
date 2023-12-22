@@ -4,7 +4,6 @@ from copy import deepcopy
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 import gymnasium as gym
-import hydra
 import lightning as L
 import numpy as np
 import numpy.typing as npt
@@ -25,7 +24,7 @@ from tqdm.auto import tqdm
 
 from lightning_rl.common.constants import ILLEGAL_LOGIT
 from lightning_rl.common.dummy_loader import DummyLoader
-from lightning_rl.common.schema import EnvSchema, ModelConfigSchema
+from lightning_rl.common.schema import ModelConfigSchema
 
 if TYPE_CHECKING:
     from lightning_rl.wrappers import StaticOpponentWrapper
@@ -99,7 +98,8 @@ ConfigType = TypeVar("ConfigType", bound="ModelConfigSchema")
 
 class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
     def __init__(
-        self, cfg: ConfigType,
+        self,
+        cfg: ConfigType,
     ) -> None:
         logger.info(f"Initializing {self.__class__.__name__} model")
         super().__init__()
@@ -118,7 +118,8 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         self.critic_criterion = MeanSquaredError()
         # fake warning in torchmetrics 1.2.1
         warnings.filterwarnings(
-            "ignore", message=".*The ``compute`` method of metric MeanMetric was*",
+            "ignore",
+            message=".*The ``compute`` method of metric MeanMetric was*",
         )
         self.train_reward_metric = RunningMean(window=100)
         self.val_metric = RunningMean(window=5)
