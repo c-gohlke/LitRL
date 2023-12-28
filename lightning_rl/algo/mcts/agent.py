@@ -3,7 +3,6 @@ from pettingzoo.utils.env import AECEnv
 from lightning_rl.algo.mcts.mcts import MCTS, MCTSConfig
 from lightning_rl.common.agent import Agent
 
-
 class MCTSAgent(Agent):
     def __init__(self, cfg: MCTSConfig = MCTSConfig(), *, prompt_action: bool = False):
         super().__init__()
@@ -16,3 +15,6 @@ class MCTSAgent(Agent):
         if self._prompt_action:
             input("Opponent's turn, press enter to continue")
         return action
+
+    def __str__(self) -> str:
+        return self.__class__.__name__ + "|" + str(self._cfg)

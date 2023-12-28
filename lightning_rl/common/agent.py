@@ -8,6 +8,8 @@ class Agent(ABC):
     def get_action(self, env: AECEnv) -> int:
         raise NotImplementedError
 
+    def __str__(self) -> str:
+        return self.__class__.__name__
 
 class RandomAgent(Agent):
     def get_action(self, env: AECEnv):

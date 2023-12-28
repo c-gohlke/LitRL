@@ -38,11 +38,10 @@ bash scripts/train/sac_connect4.sh
 
 ## TODO
 
-pypi
-
 list of validation opponents (MCTS50, MCTS500, MCTS5000)
 
 Clean up Huggingface
+    huggingface "no model to upload" problem
     add informations to README.md etc.
 
 lint everything

@@ -16,7 +16,11 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
-dependencies = []
+dependencies = [
+  "lightning~=2.1.2",
+  "torchrl~=0.2.1",
+  "hydra-core~=1.3.2",
+]
 
 [project.optional-dependencies]
 test = ["pytest"]
