@@ -25,36 +25,3 @@ class ConnectFourFixtures(BoardFixtures):  # type: ignore[misc]
             set_state(env=connect_four, board=board)
         yield connect_four
         connect_four.reset(seed=123)
-
-    # @pytest.fixture()
-    # def connect4_34_p0(
-    #     self,
-    #     connect_four: ConnectFour,
-    #     board34_p0: Board,
-    # ) -> Generator[ConnectFour, None, None]:
-    #     set_state(connect_four, board34_p0)
-    #     assert connect_four.unwrapped.agent_selection == "player_0"
-    #     yield connect_four
-    #     set_state(connect_four, board34_p0)
-
-    # @pytest.fixture()
-    # def connect4_34_full0(
-    #     self,
-    #     connect_four: ConnectFour,
-    #     board34_p0: Board,
-    # ) -> Generator[ConnectFour, None, None]:
-    #     set_state(connect_four, board34_p0)
-    #     assert connect_four.unwrapped.agent_selection == "player_0"
-    #     yield connect_four
-    #     set_state(connect_four, board34_p0)
-
-    # @pytest.fixture()
-    # def connect4_34_p1(
-    #     self,
-    #     connect_four: ConnectFour,
-    #     board34_p1: Board,
-    # ) -> Generator[ConnectFour, None, None]:
-    #     set_state(connect_four, board34_p1)
-    #     assert connect_four.unwrapped.agent_selection == "player_1"
-    #     yield connect_four
-    #     set_state(connect_four, board34_p1)

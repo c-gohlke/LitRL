@@ -62,6 +62,7 @@ line-length = 120
 "tests/*.py" = [
     "INP001", # no __init__ in tests folders
     "PLR2004", # assert allowed in tests
+    "SLF001", # check private attributes allowed in tests
 ]
 
 ## PYLINT
