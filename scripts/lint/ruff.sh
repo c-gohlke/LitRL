@@ -1,0 +1,1 @@
+.venv/bin/ruff litrl tests --fix

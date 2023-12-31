@@ -1,2 +1,2 @@
-echo "${TEST_PYPY_TOKEN}"
-python3 -m twine upload --repository testpypi dist/* --username __token__ --password "${TEST_PYPY_TOKEN}"
+source .env
+.venv/bin/python3 -m twine upload --repository pypi dist/* --username __token__ --password "${PYPY_TOKEN}"

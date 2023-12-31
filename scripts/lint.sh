@@ -1,5 +1,5 @@
-.venv/bin/black lightning_rl
-.venv/bin/isort lightning_rl
-.venv/bin/mypy lightning_rl
-.venv/bin/ruff lightning_rl --fix
-.venv/bin/pylint --disable=C,W,R0903 lightning_rl
+bash scripts/lint/black.sh
+bash scripts/lint/isort.sh
+bash scripts/lint/mypy.sh
+bash scripts/lint/ruff.sh
+bash scripts/lint/pylint.sh

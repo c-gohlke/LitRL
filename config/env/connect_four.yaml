@@ -6,11 +6,11 @@ defaults:
 
 env_fabric:
   opponent:
-    _target_: lightning_rl.common.agent.RandomAgent
+    _target_: litrl.common.agent.RandomAgent
 val_env_fabric:
   opponent:
-    _target_: lightning_rl.algo.mcts.agent.MCTSAgent
+    _target_: litrl.algo.mcts.agent.MCTSAgent
     cfg:
-      _target_: lightning_rl.algo.mcts.mcts.MCTSConfig
+      _target_: litrl.algo.mcts.mcts.MCTSConfig
       simulations: 500
 env_id: ConnectFour-v3

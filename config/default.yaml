@@ -32,7 +32,7 @@ trainer:
     log_model: True
     tags: ${tags}
   callbacks:
-  - _target_: lightning_rl.common.huggingface.HuggingfaceCallback
+  - _target_: litrl.common.huggingface.HuggingfaceCallback
     mode: max
     monitor: val_reward
     filename: '{val_reward:.2f}-{step}'

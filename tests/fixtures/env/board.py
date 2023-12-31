@@ -1,0 +1,73 @@
+import pytest
+
+from litrl.env.connect_four import Board
+
+
+class BoardFixtures:
+    @pytest.fixture()
+    def board34_p0(self) -> Board:
+        """Player 0 must place at column 3 to win."""
+        return [
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 1, 2, 0, 0],
+            [0, 0, 0, 1, 2, 0, 0],
+            [0, 0, 0, 1, 2, 0, 0],
+        ]
+
+    @pytest.fixture()
+    def board34_p1(self) -> Board:
+        """Player 1 must place at column 4 to block player 0 from winning."""
+        return [
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 1, 2, 0, 0],
+            [0, 0, 0, 1, 2, 0, 0],
+            [1, 0, 0, 1, 2, 0, 0],
+        ]
+
+    @pytest.fixture()
+    def board_fork_23_p0(self) -> Board:
+        return [
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [2, 0, 1, 1, 0, 0, 2],
+        ]
+
+    @pytest.fixture()
+    def board_fork_23_p1(self) -> Board:
+        return [
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 1, 0, 0, 0],
+            [1, 0, 2, 2, 0, 0, 0],
+        ]
+
+    @pytest.fixture()
+    def full_board0_p0(self) -> Board:
+        return [
+            [2, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0],
+            [2, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0],
+            [2, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0],
+        ]
+
+    @pytest.fixture()
+    def full_board0_p1(self) -> Board:
+        return [
+            [2, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0],
+            [2, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0],
+            [2, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 1],
+        ]

@@ -4,7 +4,7 @@ Implementation of Reinforcement Learning algorithms using Lighting, torchrl and 
 
 This code was largely influenced by the implementations in [CleanRL](https://github.com/vwxyzjn/cleanrl/tree/master) and [Lizhi](https://github.com/Lizhi-sjtu/DRL-code-pytorch), as well as partially [lightning_bolts].
 
-The SAC implementation was also influenced by [Haarnooja SAC](https://github.com/haarnoja/sac), the Online Decision Transformer implementation was influenced by [ODT](https://github.com/facebookresearch/online-dt)
+The SAC implementation was also influenced by [Haarnooja SAC](https://github.com/haarnoja/sac), the Online Decision Transformer implementation was influenced by [ODT](https://github.com/facebookresearch/online-dt), Xzero from [werner muzero]
 
 ## Get Started
 
@@ -44,17 +44,9 @@ Clean up Huggingface
     huggingface "no model to upload" problem
     add informations to README.md etc.
 
-lint everything
-
-add unit tests
-
 code coverage
 
 val run n times instead of rolling window
-
-githab hook
-    check requirements.txt up-to-date
-    run pytest
 
 ## Future features
 

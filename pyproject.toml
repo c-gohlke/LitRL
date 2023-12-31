@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.6"
+version = "0.0.7"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -20,6 +20,7 @@ dependencies = [
   "lightning~=2.1.2",
   "torchrl~=0.2.1",
   "hydra-core~=1.3.2",
+  "nptyping~=2.5.0"
 ]
 
 [project.optional-dependencies]
@@ -29,4 +30,42 @@ test = ["pytest"]
 Homepage = "https://github.com/c-gohlke/LightningRL"
 
 [tool.setuptools.packages.find]
-include = ["lightning_rl*"]
+include = ["litrl*"]
+
+# LINTING
+## PYTEST
+
+[tool.pytest]
+addopts = "--exitfirst"
+[tool.pytest.ini_options]
+pythonpath = [
+  "."
+]
+
+## MYPY
+
+[tool.mypy]
+strict = true
+exclude = ["build"]
+
+## RUFF
+
+[tool.ruff]
+select = ["ALL"]
+unfixable = ["B", "ERA001"]
+exclude=[".venv"]
+ignore = ["D10", "TD", "ANN101", "ANN401", "G003", "G004", "S", "FA102", "N812", "FIX002", "D203", "D213"]
+dummy-variable-rgx = "^(args|kwargs|_)$"
+pydocstyle.convention = "numpy"
+line-length = 120
+[tool.ruff.per-file-ignores]
+"tests/*.py" = [
+    "INP001", # no __init__ in tests folders
+    "PLR2004", # assert allowed in tests
+]
+
+## PYLINT
+
+[tool.pylint.'MESSAGES CONTROL']
+max-line-length = 120
+disable = "C,W,R0903"

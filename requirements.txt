@@ -120,7 +120,6 @@ packaging==23.2
 pandas==2.1.3
 parso==0.8.3
 pathspec==0.12.0
-Pearl @ file:///Users/clementgohlke/projects/LightningRL/Pearl
 pep517==0.13.1
 pettingzoo==1.24.2
 pexpect==4.9.0
