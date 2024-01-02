@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.7"
+version = "0.0.8"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -18,13 +18,22 @@ classifiers = [
 ]
 dependencies = [
   "lightning~=2.1.2",
-  "torchrl~=0.2.1",
   "hydra-core~=1.3.2",
-  "nptyping~=2.5.0"
+  "nptyping~=2.5.0",
+  "gymnasium==0.29.1",
+  "loguru==0.7.2",
+  "pettingzoo==1.24.2",
+  "pygame==2.5.2",
+  "python-dateutil==2.8.2",
+  "onnxruntime==1.16.3",
+  "scipy==1.11.4",
+  "huggingface-hub==0.19.4"
 ]
-
 [project.optional-dependencies]
 test = ["pytest"]
+all = [
+  "torchrl~=0.2.1",
+]
 
 [project.urls]
 Homepage = "https://github.com/c-gohlke/LightningRL"

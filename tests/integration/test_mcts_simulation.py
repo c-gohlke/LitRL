@@ -57,7 +57,9 @@ class TestMCTS(NodeFixtures):
         assert mcts._root.reward_sum == 0
 
     def test_run_n_simulations(
-        self, connect_four: ConnectFour, simulations: int = 3,
+        self,
+        connect_four: ConnectFour,
+        simulations: int = 3,
     ) -> None:
         mcts_config = MCTSConfig(
             simulations=simulations,

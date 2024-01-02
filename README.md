@@ -8,6 +8,21 @@ The SAC implementation was also influenced by [Haarnooja SAC](https://github.com
 
 ## Get Started
 
+Torchrl is still a bit immature and may be difficult to install. pip install litrl will, by default, not attempt to install it unless you pass the [all] option. Alternatives are to download directly from source:
+
+```bash
+pip install 'tensordict @ git+https://github.com/pytorch/tensordict.git@c3caa7612275306ce72697a82d5252681ddae0ab'
+pip install 'torchrl @ git+https://github.com/pytorch/rl.git@1bb192e0f3ad9e7b8c6fa769bfa3bb9d82ca4f29'
+```
+
+Download all the dependencies
+
+```bash
+pip install litrl[all]
+```
+
+## Developing
+
 :exclamation: Some of the dependencies don't support python 3.12 yet
 
 Ensure you're using python3.11:
@@ -37,6 +52,8 @@ bash scripts/train/sac_connect4.sh
 ```
 
 ## TODO
+
+citizen commit bump
 
 list of validation opponents (MCTS50, MCTS500, MCTS5000)
 
