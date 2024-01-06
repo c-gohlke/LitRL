@@ -5,11 +5,24 @@ import pandas as pd
 from loguru import logger
 
 
+def get_mlflow_run_id(run_id: str | None = None) -> str:
+    if run_id is not None:
+        run = mlflow.get_run(run_id)
+        return run.info.run_id  # type: ignore[no-any-return]
+
+    active_run = mlflow.active_run()
+    if active_run is not None:
+        return active_run.info.run_id
+
+    run = mlflow.start_run()
+    return run.info.run_id
+
+
 def get_load_path(tags: dict[str, str], load: str | None) -> Path | None:
     if load is None:
         return None
-    elif load != "latest":
-        return load
+    if load != "latest":
+        return Path(load)
     return get_latest_path(tags)
 
 

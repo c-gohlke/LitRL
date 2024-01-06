@@ -52,7 +52,7 @@ class BoardFixtures:
 
     @pytest.fixture()
     def board_block_fork_23_p0(self) -> Board:
-        """Column 4 is winning for player 1."""
+        """Column 4 is winning for player 2."""
         return [
             [0, 0, 0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0, 0, 0],
@@ -64,7 +64,7 @@ class BoardFixtures:
 
     @pytest.fixture()
     def board_block_fork_23_p1(self) -> Board:
-        """Column 4 is winning for player 0."""
+        """Column 4 is winning for player 1."""
         return [
             [0, 0, 0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0, 0, 0],

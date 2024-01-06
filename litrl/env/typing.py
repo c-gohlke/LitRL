@@ -1,9 +1,9 @@
 import warnings
 from abc import ABC
-from typing import Generic, Self, TypedDict, TypeVar
+from typing import Generic, Literal, Protocol, Self, TypedDict, TypeVar, runtime_checkable
 
 with warnings.catch_warnings():
-    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    warnings.filterwarnings(action="ignore", category=DeprecationWarning)
     from nptyping import Shape
 
 from typing import Any
@@ -11,6 +11,9 @@ from typing import Any
 from gymnasium.spaces import Space
 from pettingzoo.utils import agent_selector  # type: ignore[import-untyped]
 
+SingleAgentId = Literal["CartPole-v1", "LunarLander-v2"]
+MultiAgentId = Literal["ConnectFour-v3"]
+EnvId = SingleAgentId | MultiAgentId
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
 MaskType = TypeVar("MaskType")
@@ -28,6 +31,35 @@ class MaskedObs(TypedDict, Generic[ObsType, MaskType]):
 
 class MaskedInfo(TypedDict, Generic[MaskType]):
     action_mask: MaskType  # NDArray[MaskShape, Int64]
+
+
+@runtime_checkable
+class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
+    """Gym environments interface.
+
+    We use this class to facilitate typing consistency within the LitRL codebase.
+    The API remains the same as in OpenAI Gym.
+    """
+
+    @property
+    def action_space(self) -> Space[ActType]:
+        ...
+
+    def __init__(self, env_id: EnvId, **kwargs: Any) -> None:
+        ...
+
+    def step(
+        self,
+        action: ActType,
+    ) -> tuple[ObsType_co, float, bool, bool, dict[str, Any]]:
+        ...
+
+    def reset(
+        self,
+        seed: int | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> tuple[ObsType_co, dict[str, Any]]:
+        ...
 
 
 class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):

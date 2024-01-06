@@ -1,5 +1,5 @@
 from copy import deepcopy
-from typing import Any, Literal
+from typing import Any
 
 import gymnasium as gym
 from gymnasium.core import ActType, ObsType
@@ -8,13 +8,12 @@ from loguru import logger
 
 from litrl.algo.mcts.typing import MctsEnv
 from litrl.env.connect_four import ConnectFour
+from litrl.env.typing import EnvId, MultiAgentId
 from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
-
-EnvId = Literal["CartPole-v1", "ConnectFour-v3", "LunarLander-v2"]
 
 
 def make_multiagent(
-    id: Literal["ConnectFour-v3"],
+    id: MultiAgentId,  # noqa: A002
     **kwargs: Any,
 ) -> ConnectFour:
     del id
@@ -30,11 +29,11 @@ def make(
     logger.debug(f"Creating environment: {id}")
     render_mode = "rgb_array" if val else kwargs.pop("render_mode", None)
     render_each_n_episodes = kwargs.pop("render_each_n_episodes", 1)
+    opponent = kwargs.pop("opponent", None)
     match id:
         case "CartPole-v1":
             env = gym.make(id="CartPole-v1", render_mode=render_mode, **kwargs)
         case "ConnectFour-v3":
-            opponent = kwargs.pop("opponent", None)
             env = StaticOpponentWrapper(
                 ConnectFour(render_mode=render_mode, **kwargs),
                 opponent=opponent,
@@ -47,10 +46,9 @@ def make(
         case _:
             message = f"Unsupported environment: {id}"
             raise ValueError(message)
+    env = RecordEpisodeStatistics(env=env)
     if val:
         env = ValidationWrapper(env=env, render_each_n_episodes=render_each_n_episodes)
-    else:
-        env = RecordEpisodeStatistics(env=env)
     return env
 
 

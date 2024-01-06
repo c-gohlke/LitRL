@@ -49,10 +49,10 @@ class TestPlayGoodActions(NodeFixtures):
         assert action == 4
 
     @pytest.mark.parametrize("connect_four", ["board_block_fork_23_p0"], indirect=True)
-    def test_block_losing_fork(
+    def test_block_losing_fork_p0(
         self,
         connect_four: ConnectFour,
-        simulations: int = 250,
+        simulations: int = 500,
     ) -> None:
         mcts_config = MCTSConfig(
             simulations=simulations,
@@ -62,10 +62,10 @@ class TestPlayGoodActions(NodeFixtures):
         assert action == 4
 
     @pytest.mark.parametrize("connect_four", ["board_block_fork_23_p1"], indirect=True)
-    def test_block_losing_fork(
+    def test_block_losing_fork_p1(
         self,
         connect_four: ConnectFour,
-        simulations: int = 90,
+        simulations: int = 500,
     ) -> None:
         mcts_config = MCTSConfig(
             simulations=simulations,

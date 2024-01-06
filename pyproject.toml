@@ -1,10 +1,12 @@
+# Project Metadata
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.8"
+version = "0.0.9"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -41,14 +43,14 @@ Homepage = "https://github.com/c-gohlke/LightningRL"
 [tool.setuptools.packages.find]
 include = ["litrl*"]
 
-# LINTING
+# Code Quality
 ## PYTEST
 
-[tool.pytest]
-addopts = "--exitfirst"
 [tool.pytest.ini_options]
-pythonpath = [
-  "."
+filterwarnings = [
+  "ignore:::.*mlflow",
+  "ignore::DeprecationWarning",
+  "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning"
 ]
 
 ## MYPY

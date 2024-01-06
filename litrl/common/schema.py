@@ -82,9 +82,12 @@ class InstantiatorClass(Generic[InstanceClass]):
                     instantiate_children=instantiate_children,
                 )
 
+    def to_dict(self, pydantic_model: RootModel[Any]) -> dict[str, Any]:
+        return pydantic_model.model_dump(exclude="_target_")
+
     def instantiate(self, *, _recursive_: bool | None = None) -> InstanceClass:
         pydantic_model = RootModel(root=self)
-        info_dict: dict[str, Any] = pydantic_model.model_dump(exclude="_target_")  # type: ignore[assignment]
+        info_dict = self.to_dict(pydantic_model)
         if _recursive_ is None:
             _recursive_ = cast(bool, info_dict.pop("_recursive_", True))
         self.cast_type(
@@ -116,12 +119,12 @@ class MCTSAgentSchema(InstantiatorClass[Env]):
 
 @pydantic_dataclass(frozen=True)
 class EnvSchema(InstantiatorClass[Env]):
-    id: str
+    id: str  # noqa: A003
     opponent: None | AgentSchema | MCTSAgentSchema = None
     val: bool | None = None
 
 
-@pydantic_dataclass
+@pydantic_dataclass(frozen=True)
 class BufferSchema:
     batch_size: int
     max_size: int
@@ -163,6 +166,8 @@ class LoggerSchema(InstantiatorClass[LightningLogger]):
     _target_: str
     log_model: bool
     tags: dict[str, str]
+    run_id: str
+    save_dir: str = "./temp/mlruns"
 
 
 @pydantic_dataclass(frozen=True)
@@ -186,6 +191,7 @@ class ConfigSchema:
     trainer: TrainerSchema
     tags: dict[str, str]
     load_path: None | str
+    run_id: str
     _recursive_: Literal[False] = False
 
     @field_validator("load_path")

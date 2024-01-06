@@ -4,7 +4,6 @@ from copy import deepcopy
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 import gymnasium as gym
-import lightning as L
 import numpy as np
 import numpy.typing as npt
 import torch
@@ -22,6 +21,7 @@ from torchrl.data import LazyMemmapStorage, TensorDictReplayBuffer
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm
 
+from litrl.algo.typing import LitRLModule
 from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
 from litrl.common.schema import ModelConfigSchema
@@ -74,15 +74,16 @@ class Actor(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net(x)
 
-    def get_action(self, obs: torch.Tensor, mask: torch.Tensor) -> int:
+    def get_action(self, obs: torch.Tensor, mask: torch.Tensor | None) -> int:
         logits = self.forward(obs).flatten()
-        logits[~mask.astype(bool)] = ILLEGAL_LOGIT
+        if mask is not None:
+            logits[~mask.astype(bool)] = ILLEGAL_LOGIT
         policy_dist = Categorical(logits=logits)
         action = policy_dist.sample()
         return action.item()
 
 
-@tensorclass
+@tensorclass  # type: ignore
 class Experience:
     obs: torch.Tensor
     mask: torch.Tensor | None
@@ -96,7 +97,7 @@ class Experience:
 ConfigType = TypeVar("ConfigType", bound="ModelConfigSchema")
 
 
-class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
+class Sac(LitRLModule, Generic[EnvType, ConfigType]):
     def __init__(
         self,
         cfg: ConfigType,
@@ -145,7 +146,7 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
     def alpha(self) -> float:
         return self.log_alpha.exp().item()
 
-    def build_network(self) -> torch.nn.Sequential:
+    def build_network(self) -> None:
         obs_features = 1
         n_actions, observation_shape = self.get_shapes()
         for dim in observation_shape:
@@ -281,7 +282,7 @@ class Sac(L.LightningModule, Generic[EnvType, ConfigType]):
         obs, info = self.reset(self.val_env)
         terminated, truncated = False, False
         while not (terminated or truncated):
-            action = self.actor.get_action(obs, info["action_mask"])
+            action = self.actor.get_action(obs, info.get("action_mask"))
             obs, _, terminated, truncated, info = self.env_step(self.val_env, action)
 
         return torch.tensor(info["episode"]["r"].item())

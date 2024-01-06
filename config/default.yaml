@@ -2,20 +2,22 @@ defaults:
   - _self_
   - env: default
   - model: dqn
-  - override hydra/hydra_logging: disabled  
+  - override hydra/hydra_logging: disabled
   - override hydra/job_logging: disabled  
 
-hydra:  
-  output_subdir: null  
+run_id: ${mlflow:null}
+
+hydra:
+  output_subdir: temp/hydra/${run_id}
   run:  
     dir: .
 
 tags:
   model: ${model._target_}
   env: ${model.cfg.env_id}
+  run_id: ${run_id}
 
-load: latest
-
+load_path: latest
 model:
   _target_: ???  # taken from model
   cfg:
@@ -28,12 +30,12 @@ trainer:
   max_epochs: 500
   limit_train_batches: 5000
   logger:
-    _target_: lightning.pytorch.loggers.mlflow.MLFlowLogger
+    _target_: litrl.common.logger.LitRLLogger
     log_model: True
     tags: ${tags}
+    run_id: ${run_id}
   callbacks:
   - _target_: litrl.common.huggingface.HuggingfaceCallback
     mode: max
     monitor: val_reward
     filename: '{val_reward:.2f}-{step}'
-    enable_version_counter: True

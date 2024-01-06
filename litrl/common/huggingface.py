@@ -1,36 +1,281 @@
 import os
 import uuid
+import warnings
 from pathlib import Path
+from typing import Any, Literal
 
+import git
 import torch
-from huggingface_hub import CommitOperationAdd, HfApi, login, metadata_eval_result
-from huggingface_hub.repocard import metadata_save
-from lightning import LightningModule, Trainer
+import yaml
+from huggingface_hub import CommitOperationAdd, HfApi, login, metadata_eval_result  # type: ignore[import]
+from huggingface_hub.repocard import metadata_save  # type: ignore[import]
+from huggingface_hub.utils._errors import RepositoryNotFoundError  # type: ignore[import]
+from hydra.core.hydra_config import HydraConfig
+from lightning import Trainer
 from lightning.pytorch.callbacks import ModelCheckpoint
+from lightning.pytorch.loggers import MLFlowLogger
 from loguru import logger
 from pydantic import RootModel
 from requests.exceptions import ConnectionError
 
-from litrl.common.schema import ConfigSchema
+from litrl import __version__ as litrl_version
+from litrl.algo.typing import LitRLModule
+
+MODEL_REPO = "c-gohlke/litrl"
+DATASET_REPO = "c-gohlke/litrl-dataset"
+MODEL_REPO_TYPE = "model"
+DATASET_REPO_TYPE = "dataset"
+
+
+class DummyInputNotFoundWarning(Warning):
+    pass
+
+
+class ModelNotFoundWarning(Warning):
+    pass
+
+
+class NoBufferFoundWarning(Warning):
+    pass
 
 
 class HuggingfaceCallback(ModelCheckpoint):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(  # noqa: PLR0913
+        self,
+        mode: Literal["min", "max"] = "max",
+        monitor: Literal["val_reward"] = "val_reward",
+        filename: str = "{val_reward:.2f}-{step}",
+        model_name: str = "actor",
+        threshold: float = 0,
+        local_path: Path | None = None,
+        *,
+        upload_model: bool = True,
+        upload_dataset: bool = True,
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(mode=mode, monitor=monitor, filename=filename, **kwargs)
+        self.model_name = model_name
+        self.threshold = threshold
+        self.hf_model_dir: str
+        self.model_operations: list[CommitOperationAdd] = []
+        self.dataset_operations: list[CommitOperationAdd] = []
+        self.upload_model = upload_model
+        self.upload_dataset = upload_dataset
+        self.local_path = local_path
+
+        self.run_id: str
+        self.best_model_path: str
+        self.hf_api: HfApi
+        self.model: torch.nn.Module | None
+        self.dummy_input: torch.Tensor | None
+        self.tempdir: Path
+        self.mp4_dir: Path | None
+
+    def get_run_id(self, trainer: Trainer) -> str:
+        if isinstance(trainer.logger, MLFlowLogger):
+            if trainer.logger.run_id is None:
+                msg = "MLFlowLogger has no run_id"
+                raise ValueError(msg)
+            return trainer.logger.run_id
+        return uuid.uuid4().hex
+
+    def on_train_start(self, trainer: Trainer, pl_module: LitRLModule) -> None:  # type: ignore[override]
+        super().on_train_start(trainer=trainer, pl_module=pl_module)
+        self.cfg = pl_module.cfg
+        self.run_id = self.get_run_id(trainer)
+        env_identifier = self.cfg.env_fabric.id
+        model_identifier = pl_module.__class__.__name__
+        self.hf_model_dir: str = (
+            f"models/{env_identifier}/{model_identifier}/{self.run_id}"
+        )
+        self.hf_data_dir: str = (
+            f"datasets/{env_identifier}/{model_identifier}/{self.run_id}"
+        )
+        self.tempdir = (
+            Path.cwd().joinpath("temp", "huggingface", self.run_id)
+            if self.local_path is None
+            else self.local_path
+        )
+        self.tempdir.mkdir(parents=True, exist_ok=True)
         try:
-            login(
+            self.mp4_dir = Path(pl_module.val_env.video_folder)
+        except AttributeError:
+            self.mp4_dir = None
+
+        try:
+            self.model = getattr(pl_module, self.model_name)
+        except AttributeError:
+            warnings.warn(ModelNotFoundWarning(), stacklevel=1)
+            self.model = None
+        try:
+            self.dummy_input = pl_module.obs
+        except AttributeError:
+            warnings.warn(DummyInputNotFoundWarning(), stacklevel=1)
+            self.dummy_input = None
+        try:
+            self.buffer = pl_module.buffer
+        except AttributeError:
+            warnings.warn(NoBufferFoundWarning(), stacklevel=1)
+            self.buffer = None
+
+    def teardown(
+        self,
+        trainer: Trainer,
+        pl_module: LitRLModule,  # type: ignore[override]
+        stage: str,
+    ) -> None:
+        if self.best_model_score is None or self.best_model_score < self.threshold:
+            logger.debug(f"No model to upload: {self.best_model_score}")
+            return None
+
+        try:
+            login(  # type: ignore[no-untyped-call]
                 token=os.environ.get("HUGGINGFACE_TOKEN"),
                 add_to_git_credential=True,
                 new_session=False,
             )
         except ConnectionError as e:
             logger.error(f"Can't connect to huggingface! {e}")
-        self.threshold = kwargs.pop("threshold", -1.1)
-        self.hf_api = HfApi()
-        self.model_id = uuid.uuid4().hex  # TODO match with runid mlflow
+            return None
 
-    def add_metadata(self, readme_path: Path) -> Path:
-        metadata = metadata_eval_result(
+        # TODO mlflow save dir
+
+        self.hf_api = HfApi()
+        if self.upload_model:
+            self._update_onnx_model()
+            self._update_model()
+            self._update_readme()
+            self._update_cfg()
+            self._update_hydra()
+            self._update_mp4()
+            try:
+                files = self.hf_api.list_repo_files(MODEL_REPO)
+                del files  # TODO read eval in env and check against
+            except RepositoryNotFoundError:
+                self.hf_api.create_repo(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+
+            try:
+                self.hf_api.create_commit(
+                    repo_id=MODEL_REPO,
+                    repo_type=MODEL_REPO_TYPE,
+                    operations=self.model_operations,
+                    commit_message="Upload new model run",
+                )
+            except RuntimeError as e:
+                logger.error(f"Can't upload model to huggingface! {e}")
+
+        if self.upload_dataset:
+            try:
+                files = self.hf_api.list_repo_files(
+                    DATASET_REPO, repo_type=DATASET_REPO_TYPE,
+                )
+                del files  # TODO read eval in env and check against
+            except RepositoryNotFoundError:
+                self.hf_api.create_repo(DATASET_REPO, repo_type=DATASET_REPO_TYPE)
+
+            self._update_dataset()
+            try:
+                self.hf_api.create_commit(
+                    repo_id=DATASET_REPO,
+                    repo_type=DATASET_REPO_TYPE,
+                    operations=self.dataset_operations,
+                    commit_message="Upload dataset",
+                )
+            except RuntimeError as e:
+                logger.error(f"Can't upload dataset to huggingface! {e}")
+        return super().teardown(trainer=trainer, pl_module=pl_module, stage=stage)
+
+    def _update_mp4(self) -> None:
+        if self.mp4_dir is None:
+            logger.error("mp4_dir is None")
+            return
+        if not self.mp4_dir.exists():
+            logger.error(f"mp4_dir not found {self.mp4_dir}")
+            return
+        mp4_files = sorted(self.mp4_dir.iterdir())
+        demo_mp4_file = mp4_files[-1]
+        if demo_mp4_file.suffix != ".mp4":
+            logger.error(f"mp4 file is {demo_mp4_file}")
+            return
+        hf_mp4_path = f"{self.hf_model_dir}/demo.mp4"
+        mp4_commit = CommitOperationAdd(
+            path_in_repo=hf_mp4_path,
+            path_or_fileobj=str(demo_mp4_file),
+        )
+        self.model_operations.append(mp4_commit)
+
+    def _update_onnx_model(self) -> None:
+        onnx_path = self._export_onnx_model()
+        if onnx_path is None:
+            logger.error("onnx path is None")
+            return
+        hf_onnx_path = f"{self.hf_model_dir}/model.onnx"
+        onnx_commit = CommitOperationAdd(
+            path_in_repo=hf_onnx_path,
+            path_or_fileobj=str(onnx_path),
+        )
+        self.model_operations.append(onnx_commit)
+
+    def _update_model(self) -> None:
+        hf_checkpoint_path = f"{self.hf_model_dir}/model.pt"
+        logger.info(f"best model path is {self.best_model_path}")
+        self.model_operations.append(
+            CommitOperationAdd(
+                path_in_repo=hf_checkpoint_path,
+                path_or_fileobj=self.best_model_path,
+            ),
+        )
+
+    def _update_cfg(self) -> None:
+        hf_config_path = f"{self.hf_model_dir}/model_config.yaml"
+        temp_config_path = self.tempdir.joinpath("model_config.yaml")
+
+        with temp_config_path.open(mode="w", encoding="utf-8") as file:
+            yaml.dump(dict(RootModel(self.cfg)), file)
+
+        self.model_operations.append(
+            CommitOperationAdd(
+                path_in_repo=hf_config_path,
+                path_or_fileobj=temp_config_path,
+            ),
+        )
+
+    def _update_hydra(self) -> None:
+        hydra_dir = Path(HydraConfig.get().output_subdir)
+        hydra_config_path = hydra_dir.joinpath("config.yaml")
+        if hydra_config_path.exists():
+            hf_hydra_config_path = f"{self.hf_model_dir}/config.yaml"
+            self.model_operations.append(
+                CommitOperationAdd(
+                    path_in_repo=hf_hydra_config_path,
+                    path_or_fileobj=hydra_config_path,
+                ),
+            )
+
+        hydra_overrides_path = hydra_dir.joinpath("overrides.yaml")
+        if hydra_overrides_path.exists():
+            hf_hydra_overrides_path = f"{self.hf_model_dir}/overrides.yaml"
+            self.model_operations.append(
+                CommitOperationAdd(
+                    path_in_repo=hf_hydra_overrides_path,
+                    path_or_fileobj=hydra_overrides_path,
+                ),
+            )
+
+    def _update_readme(self) -> None:
+        hf_readme_path = f"{self.hf_model_dir}/README.md"
+        temp_readme_path = self.tempdir.joinpath("README.md")
+
+        self._add_readme_metadata(readme_path=temp_readme_path)
+        self.model_operations.append(
+            CommitOperationAdd(
+                path_in_repo=hf_readme_path,
+                path_or_fileobj=temp_readme_path,
+            ),
+        )
+
+    def _add_readme_metadata(self, readme_path: Path) -> None:
+        metadata: dict[str, str | list[str] | dict[str, Any]] = metadata_eval_result(
             model_pretty_name="mock",
             task_pretty_name="reinforcement-learning",
             task_id="reinforcement-learning",
@@ -47,83 +292,41 @@ class HuggingfaceCallback(ModelCheckpoint):
             "custom-implementation",
             "generic",
         ]
-        metadata_save(readme_path, metadata)
+        repo = git.Repo(search_parent_directories=True)
+        metadata["run_info"] = {
+            "litrl": {
+                "version": litrl_version,
+                "repo_url": repo.remotes.origin.url,
+                "commit_hash": repo.head.object.hexsha,
+            },
+        }
+        metadata_save(local_path=readme_path, data=metadata)
 
-    def write_readme(self, readme_path: Path, cfg: ConfigSchema):
-        readme = RootModel(cfg)
-        with readme_path.open("w", encoding="utf-8") as f:
-            f.write(readme)
-
-    def update_model(self, trainer: Trainer, pl_module: LightningModule) -> None:
-        if self.best_model_score is None or self.best_model_score < self.threshold:
-            logger.debug(f"No model to upload: {self.best_model_score}")
-            return
-
-        onnx_path = Path().joinpath("temp", "model.onnx")
+    def _export_onnx_model(
+        self,
+    ) -> Path | None:
+        if self.model is None or self.dummy_input is None:
+            return None
+        onnx_path = self.tempdir.joinpath("model.onnx")
         torch.onnx.export(
-            pl_module.actor,
-            pl_module.obs,
-            onnx_path,
+            model=self.model,
+            args=self.dummy_input,
+            f=str(onnx_path),
             input_names=["input"],
             output_names=["output"],
         )
-        # TODO readme, mp4, plot
-        # TODO upload config and commit hash
-        hf_checkpoint_path = f"models/{self.model_id}/{Path(self.best_model_path).name}"
-        hf_onnx_path = f"models/{self.model_id}/model.onnx"
-        readme_path = Path().joinpath("temp", f"{uuid.uuid4()}-README.md")
-        self.write_readme(readme_path, pl_module.cfg)
-        self.add_metadata(readme_path)
-        hf_readme_path = f"models/{self.model_id}/README.md"
-        logger.info(f"uploading checkpoint to huggingface at {hf_checkpoint_path}")
-        logger.info(f"uploading onnx model to huggingface at {hf_onnx_path}")
-        operations = [
-            CommitOperationAdd(
-                path_in_repo=hf_checkpoint_path,
-                path_or_fileobj=self.best_model_path,
-            ),
-            CommitOperationAdd(
-                path_in_repo=hf_onnx_path,
-                path_or_fileobj=onnx_path,
-            ),
-            CommitOperationAdd(
-                path_in_repo=hf_readme_path,
-                path_or_fileobj=readme_path,
-            ),
-        ]
-        self.hf_api.create_commit(
-            repo_id="c-gohlke/connect4SAC",
-            repo_type="model",
-            operations=operations,
-            commit_message="Upload my model weights and license",
-        )
+        return onnx_path
 
-    def update_dataset(self, trainer: Trainer, pl_module: LightningModule) -> None:
-        dataset_path = Path().joinpath("temp", "buffer.pt")
-        torch.save(pl_module.buffer, dataset_path)
-        hf_dataset_path = (
-            f"datasets/{self.model_id}/{Path(self.best_model_path).stem}_buffer.pt"
-        )
+    def _update_dataset(self) -> None:
+        if self.buffer is None:
+            return
+        dataset_path = self.tempdir.joinpath("buffer.pt")
+        torch.save(obj=self.buffer, f=dataset_path)  # type: ignore[untyped-call]
+        hf_dataset_path = f"{self.hf_data_dir}/buffer.pt"
         logger.info(f"uploading dataset to huggingface at {hf_dataset_path}")
-        operations = [
+        self.dataset_operations.append(
             CommitOperationAdd(
                 path_in_repo=hf_dataset_path,
                 path_or_fileobj=dataset_path,
             ),
-        ]
-        self.hf_api.create_commit(
-            repo_id="c-gohlke/Connect4SAC",
-            repo_type="dataset",
-            operations=operations,
-            commit_message="Upload dataset",
         )
-
-    def teardown(
-        self,
-        trainer: Trainer,
-        pl_module: LightningModule,
-        stage: str,
-    ) -> None:
-        self.update_model(trainer, pl_module)
-        self.update_dataset(trainer, pl_module)
-        return super().teardown(trainer, pl_module, stage)
