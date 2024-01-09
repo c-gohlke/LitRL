@@ -45,7 +45,7 @@ Homepage = "https://github.com/c-gohlke/LightningRL"
 include = ["litrl*"]
 
 [tool.commitizen]
-version = "0.0.9"
+version = "0.0.10"
 update_changelog_on_bump = true
 
 # Code Quality
