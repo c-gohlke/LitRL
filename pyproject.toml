@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.9"
+version = "0.0.10"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -47,6 +47,10 @@ include = ["litrl*"]
 [tool.commitizen]
 version = "0.0.10"
 update_changelog_on_bump = true
+version_files = [
+    "litrl/__version__.py",
+    "pyproject.toml:version"
+]
 
 # Code Quality
 ## PYTEST
