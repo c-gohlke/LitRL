@@ -5,7 +5,7 @@ from lightning.pytorch import Trainer
 from lightning.pytorch.loggers import MLFlowLogger
 
 from litrl.common.huggingface import HuggingfaceCallback
-
+from lightning.pytorch.callbacks.model_summary import ModelSummary
 
 class TestHugginfaceCallback(LightningFixtures):
     def test_logged_best_model(
@@ -91,3 +91,39 @@ class TestHugginfaceCallback(LightningFixtures):
         assert local_buffer_path.suffix == ".pt"
         hf_path = Path(commit.path_in_repo)
         assert hf_path.suffix == ".pt"
+
+    def test_env_results(
+        self,
+        post_training_huggingface_callback: HuggingfaceCallback,
+    ) -> None:
+        post_training_huggingface_callback._update_env_results()
+        assert len(post_training_huggingface_callback.model_operations) == 1
+        commit = post_training_huggingface_callback.model_operations[0]
+        local_buffer_path = Path(commit.path_or_fileobj)
+        assert local_buffer_path.exists()
+        assert local_buffer_path.suffix == ".yaml"
+
+    def test_model_results(
+        self,
+        post_training_huggingface_callback: HuggingfaceCallback,
+    ) -> None:
+        post_training_huggingface_callback._update_model_results()
+        assert len(post_training_huggingface_callback.model_operations) == 1
+        commit = post_training_huggingface_callback.model_operations[0]
+        local_buffer_path = Path(commit.path_or_fileobj)
+        assert local_buffer_path.exists()
+        assert local_buffer_path.suffix == ".yaml"
+
+    def test_logs(
+        self,
+        mlflow_post_training_trainer: Trainer,
+    ) -> None:
+        assert len(mlflow_post_training_trainer.callbacks) == 2
+        hf_callback = None
+        for callback in mlflow_post_training_trainer.callbacks:
+            if isinstance(callback, HuggingfaceCallback):
+                hf_callback = callback
+            else:
+                assert isinstance(callback, ModelSummary)
+        del hf_callback
+        # don't call update_logs, it will upload to hf because GitCommitAdd operation doesn't accept folders

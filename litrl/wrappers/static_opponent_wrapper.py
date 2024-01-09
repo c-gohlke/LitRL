@@ -89,7 +89,7 @@ class StaticOpponentWrapper(
         )
 
     def _opponent_step(self) -> None:
-        action = self._opponent.get_action(self.env)
+        action = self._opponent.get_action(self.unwrapped)
         super().step(action)
         if self.render_mode is not None:
             self.render()

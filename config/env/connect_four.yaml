@@ -6,7 +6,7 @@ defaults:
 
 env_fabric:
   opponent:
-    _target_: litrl.common.agent.RandomAgent
+    _target_: litrl.common.agent.RandomMultiAgent
 val_env_fabric:
   opponent:
     _target_: litrl.algo.mcts.agent.MCTSAgent

@@ -3,7 +3,8 @@ import uuid
 import warnings
 from pathlib import Path
 from typing import Any, Literal
-
+from moviepy.editor import VideoFileClip
+from huggingface_hub import hf_hub_download
 import git
 import torch
 import yaml
@@ -11,21 +12,20 @@ from huggingface_hub import CommitOperationAdd, HfApi, login, metadata_eval_resu
 from huggingface_hub.repocard import metadata_save  # type: ignore[import]
 from huggingface_hub.utils._errors import RepositoryNotFoundError  # type: ignore[import]
 from hydra.core.hydra_config import HydraConfig
-from lightning import Trainer
+from lightning import LightningModule, Trainer
 from lightning.pytorch.callbacks import ModelCheckpoint
 from lightning.pytorch.loggers import MLFlowLogger
 from loguru import logger
 from pydantic import RootModel
 from requests.exceptions import ConnectionError
-
 from litrl import __version__ as litrl_version
 from litrl.algo.typing import LitRLModule
 
 MODEL_REPO = "c-gohlke/litrl"
-DATASET_REPO = "c-gohlke/litrl-dataset"
+DATASET_REPO = "c-gohlke/litrl"
+
 MODEL_REPO_TYPE = "model"
 DATASET_REPO_TYPE = "dataset"
-
 
 class DummyInputNotFoundWarning(Warning):
     pass
@@ -46,21 +46,22 @@ class HuggingfaceCallback(ModelCheckpoint):
         monitor: Literal["val_reward"] = "val_reward",
         filename: str = "{val_reward:.2f}-{step}",
         model_name: str = "actor",
-        threshold: float = 0,
         local_path: Path | None = None,
         *,
         upload_model: bool = True,
         upload_dataset: bool = True,
+        upload_space: bool = True,
         **kwargs: Any,
     ) -> None:
         super().__init__(mode=mode, monitor=monitor, filename=filename, **kwargs)
         self.model_name = model_name
-        self.threshold = threshold
-        self.hf_model_dir: str
+        self.hf_model_run_dir: str
         self.model_operations: list[CommitOperationAdd] = []
         self.dataset_operations: list[CommitOperationAdd] = []
+        self.space_operations: list[CommitOperationAdd] = []
         self.upload_model = upload_model
         self.upload_dataset = upload_dataset
+        self.upload_space = upload_space
         self.local_path = local_path
 
         self.run_id: str
@@ -83,13 +84,15 @@ class HuggingfaceCallback(ModelCheckpoint):
         super().on_train_start(trainer=trainer, pl_module=pl_module)
         self.cfg = pl_module.cfg
         self.run_id = self.get_run_id(trainer)
-        env_identifier = self.cfg.env_fabric.id
-        model_identifier = pl_module.__class__.__name__
-        self.hf_model_dir: str = (
-            f"models/{env_identifier}/{model_identifier}/{self.run_id}"
-        )
+        self.env_identifier = self.cfg.env_fabric.id
+        self.model_identifier = pl_module.__class__.__name__
+        self.hf_env_dir: str = f"models/{self.env_identifier}"
+        self.hf_model_dir: str = self.hf_env_dir + f"/{self.model_identifier}"
+        self.hf_model_run_dir: str = self.hf_model_dir + f"/{self.run_id}"
+        self.log_dir = Path(trainer.logger.save_dir)
+
         self.hf_data_dir: str = (
-            f"datasets/{env_identifier}/{model_identifier}/{self.run_id}"
+            f"datasets/{self.env_identifier}/{self.model_identifier}/{self.run_id}"
         )
         self.tempdir = (
             Path.cwd().joinpath("temp", "huggingface", self.run_id)
@@ -118,15 +121,18 @@ class HuggingfaceCallback(ModelCheckpoint):
             warnings.warn(NoBufferFoundWarning(), stacklevel=1)
             self.buffer = None
 
-    def teardown(
-        self,
-        trainer: Trainer,
-        pl_module: LitRLModule,  # type: ignore[override]
-        stage: str,
-    ) -> None:
-        if self.best_model_score is None or self.best_model_score < self.threshold:
+    def on_exception(self, trainer: Trainer, pl_module: LightningModule, exception: BaseException) -> None:
+        self._upload_run()
+        return super().on_exception(trainer, pl_module, exception)
+
+    def on_fit_end(self, trainer: Trainer, pl_module: LightningModule) -> None:
+        self._upload_run()
+        return super().on_fit_end(trainer, pl_module)
+
+    def _upload_run(self)->None:
+        if self.best_model_score is None:
             logger.debug(f"No model to upload: {self.best_model_score}")
-            return None
+            return
 
         try:
             login(  # type: ignore[no-untyped-call]
@@ -136,21 +142,22 @@ class HuggingfaceCallback(ModelCheckpoint):
             )
         except ConnectionError as e:
             logger.error(f"Can't connect to huggingface! {e}")
-            return None
-
-        # TODO mlflow save dir
+            return
 
         self.hf_api = HfApi()
         if self.upload_model:
+            self._update_env_results()
+            self._update_model_results()
             self._update_onnx_model()
             self._update_model()
             self._update_readme()
             self._update_cfg()
             self._update_hydra()
             self._update_mp4()
+            self._update_logs()
             try:
-                files = self.hf_api.list_repo_files(MODEL_REPO)
-                del files  # TODO read eval in env and check against
+                files = self.hf_api.list_repo_files(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+                del files
             except RepositoryNotFoundError:
                 self.hf_api.create_repo(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
 
@@ -169,7 +176,7 @@ class HuggingfaceCallback(ModelCheckpoint):
                 files = self.hf_api.list_repo_files(
                     DATASET_REPO, repo_type=DATASET_REPO_TYPE,
                 )
-                del files  # TODO read eval in env and check against
+                del files
             except RepositoryNotFoundError:
                 self.hf_api.create_repo(DATASET_REPO, repo_type=DATASET_REPO_TYPE)
 
@@ -183,7 +190,63 @@ class HuggingfaceCallback(ModelCheckpoint):
                 )
             except RuntimeError as e:
                 logger.error(f"Can't upload dataset to huggingface! {e}")
-        return super().teardown(trainer=trainer, pl_module=pl_module, stage=stage)
+
+    def _update_logs(self) -> None:
+        if not self.log_dir.exists():
+            logger.error(f"log dir not found {self.log_dir}")
+            return
+
+        hf_log_path = f"{self.hf_model_run_dir}/mlruns"
+        self.experiment_id = 0  # TODO
+        local_log_path = self.log_dir.joinpath("mlruns", str(self.experiment_id), self.run_id)
+        self.hf_api.upload_folder(
+            repo_id=MODEL_REPO,
+            repo_type=MODEL_REPO_TYPE,
+            path_in_repo=hf_log_path,
+            folder_path=local_log_path,
+            commit_message="Upload mlruns",
+        )
+
+    def _update_env_results(self)->None:
+        files = self.hf_api.list_repo_files(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+        hf_env_results_path = f"{self.hf_env_dir}/results.yaml"
+        if hf_env_results_path in files:
+            local_env_results_path = hf_hub_download(repo_id=MODEL_REPO, repo_type=MODEL_REPO_TYPE, filename=hf_env_results_path)
+            with Path(local_env_results_path).open("r") as file:
+                results = yaml.load(file, Loader=yaml.FullLoader)
+            if self.model_identifier in results and results[self.model_identifier] > self.best_model_score:
+                logger.info(f"Trained model score {self.best_model_score} is less than best found {results[self.model_identifier]}")
+                return
+        else:
+            local_env_results_path = self.tempdir.joinpath("env_results.yaml")
+            results = {}
+        results[self.model_identifier] = float(self.best_model_score)
+        with Path(local_env_results_path).open("w") as file:
+            yaml.dump(results, file)
+        self.model_operations.append(
+            CommitOperationAdd(
+                path_in_repo=hf_env_results_path,
+                path_or_fileobj=local_env_results_path,
+            )
+        )
+
+    def _update_model_results(self)->None:
+        files = self.hf_api.list_repo_files(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+        hf_model_results_path = f"{self.hf_model_dir}/results.yaml"
+        if hf_model_results_path in files:
+            local_model_results_path = hf_hub_download(repo_id=MODEL_REPO, repo_type=MODEL_REPO_TYPE, filename=hf_model_results_path)
+            results = yaml.load(open(local_model_results_path, "r"), Loader=yaml.FullLoader)
+        else:
+            local_model_results_path = self.tempdir.joinpath("model_results.yaml")
+            results = {}
+        results[self.run_id] = float(self.best_model_score)
+        yaml.dump(results, open(local_model_results_path, "w"))
+        self.model_operations.append(
+            CommitOperationAdd(
+                path_in_repo=hf_model_results_path,
+                path_or_fileobj=local_model_results_path,
+            )
+        )
 
     def _update_mp4(self) -> None:
         if self.mp4_dir is None:
@@ -197,19 +260,33 @@ class HuggingfaceCallback(ModelCheckpoint):
         if demo_mp4_file.suffix != ".mp4":
             logger.error(f"mp4 file is {demo_mp4_file}")
             return
-        hf_mp4_path = f"{self.hf_model_dir}/demo.mp4"
+
+        hf_mp4_path = f"{self.hf_model_run_dir}/demo.mp4"
         mp4_commit = CommitOperationAdd(
             path_in_repo=hf_mp4_path,
             path_or_fileobj=str(demo_mp4_file),
         )
         self.model_operations.append(mp4_commit)
+        self._update_gif(demo_mp4_file)
+
+    def _update_gif(self, demo_mp4_file: Path) -> None:
+        video_clip = VideoFileClip(str(demo_mp4_file))
+        demo_gif_file = demo_mp4_file.with_suffix(".gif")
+        video_clip.write_gif(str(demo_gif_file))#, fps=30)  # TODO check fps
+
+        hf_gif_path = f"{self.hf_model_run_dir}/demo.gif"
+        gif_commit = CommitOperationAdd(
+            path_in_repo=hf_gif_path,
+            path_or_fileobj=str(demo_gif_file),
+        )
+        self.model_operations.append(gif_commit)
 
     def _update_onnx_model(self) -> None:
         onnx_path = self._export_onnx_model()
         if onnx_path is None:
             logger.error("onnx path is None")
             return
-        hf_onnx_path = f"{self.hf_model_dir}/model.onnx"
+        hf_onnx_path = f"{self.hf_model_run_dir}/model.onnx"
         onnx_commit = CommitOperationAdd(
             path_in_repo=hf_onnx_path,
             path_or_fileobj=str(onnx_path),
@@ -217,7 +294,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.model_operations.append(onnx_commit)
 
     def _update_model(self) -> None:
-        hf_checkpoint_path = f"{self.hf_model_dir}/model.pt"
+        hf_checkpoint_path = f"{self.hf_model_run_dir}/model.pt"
         logger.info(f"best model path is {self.best_model_path}")
         self.model_operations.append(
             CommitOperationAdd(
@@ -227,7 +304,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         )
 
     def _update_cfg(self) -> None:
-        hf_config_path = f"{self.hf_model_dir}/model_config.yaml"
+        hf_config_path = f"{self.hf_model_run_dir}/model_config.yaml"
         temp_config_path = self.tempdir.joinpath("model_config.yaml")
 
         with temp_config_path.open(mode="w", encoding="utf-8") as file:
@@ -244,7 +321,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         hydra_dir = Path(HydraConfig.get().output_subdir)
         hydra_config_path = hydra_dir.joinpath("config.yaml")
         if hydra_config_path.exists():
-            hf_hydra_config_path = f"{self.hf_model_dir}/config.yaml"
+            hf_hydra_config_path = f"{self.hf_model_run_dir}/config.yaml"
             self.model_operations.append(
                 CommitOperationAdd(
                     path_in_repo=hf_hydra_config_path,
@@ -254,7 +331,7 @@ class HuggingfaceCallback(ModelCheckpoint):
 
         hydra_overrides_path = hydra_dir.joinpath("overrides.yaml")
         if hydra_overrides_path.exists():
-            hf_hydra_overrides_path = f"{self.hf_model_dir}/overrides.yaml"
+            hf_hydra_overrides_path = f"{self.hf_model_run_dir}/overrides.yaml"
             self.model_operations.append(
                 CommitOperationAdd(
                     path_in_repo=hf_hydra_overrides_path,
@@ -263,7 +340,7 @@ class HuggingfaceCallback(ModelCheckpoint):
             )
 
     def _update_readme(self) -> None:
-        hf_readme_path = f"{self.hf_model_dir}/README.md"
+        hf_readme_path = f"{self.hf_model_run_dir}/README.md"
         temp_readme_path = self.tempdir.joinpath("README.md")
 
         self._add_readme_metadata(readme_path=temp_readme_path)

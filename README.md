@@ -45,21 +45,23 @@ bash scripts/train/sac_connect4.sh
 
 ## TODO
 
-Add Pong environment for CNN processing
+reproducibility
+
+integration test with boring multiagent env
+
+repoduce.py on huggingface that makes dockerfile etc...
 
 throw errors if config in hydra not in schema
-
-Add demo for lunar_lander/cartpole .mp4
 
 commitizen bump
 
 list of validation opponents (MCTS50, MCTS500, MCTS5000)
 
-Huggingface track best model per environment (yaml files to update)
-
 code coverage
 
 val run n times instead of rolling window
+
+Add Pong environment for CNN processing
 
 ## Future features
 

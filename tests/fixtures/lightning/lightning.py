@@ -70,6 +70,16 @@ class LightningFixtures:
         )
 
     @pytest.fixture(scope="class")
+    def mlflow_post_training_trainer(
+        self,
+        mlflow_trainer: Trainer,
+        boring_model: BoringValRewardLoggingActor,
+    ) -> Trainer:
+        boring_model = deepcopy(boring_model)
+        mlflow_trainer.fit(boring_model)
+        return mlflow_trainer
+
+    @pytest.fixture(scope="class")
     def post_training_model(
         self,
         post_training: tuple[BoringValRewardLoggingActor, HuggingfaceCallback],

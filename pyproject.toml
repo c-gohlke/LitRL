@@ -35,6 +35,7 @@ dependencies = [
 test = ["pytest"]
 all = [
   "torchrl~=0.2.1",
+  "commitizen==3.13.0"
 ]
 
 [project.urls]
@@ -42,6 +43,10 @@ Homepage = "https://github.com/c-gohlke/LightningRL"
 
 [tool.setuptools.packages.find]
 include = ["litrl*"]
+
+[tool.commitizen]
+version = "0.0.9"
+update_changelog_on_bump = true
 
 # Code Quality
 ## PYTEST
