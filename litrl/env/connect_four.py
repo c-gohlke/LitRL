@@ -34,6 +34,9 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
         """Wrappers override this function to return the underlying raw environment."""
         return self
 
+    def step(self, action: int)->None:
+        return super().step(action)  # type: ignore[untyped-call]
+
     def reset(
         self,
         seed: int | None = None,

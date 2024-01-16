@@ -1,3 +1,9 @@
+## 0.0.11 (2024-01-09)
+
+### Fix
+
+- test upgrade pyproject.toml version
+
 ## 0.0.10 (2024-01-09)
 
 ### Fix

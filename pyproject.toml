@@ -48,7 +48,7 @@ include = ["litrl*"]
 version = "0.0.10"
 update_changelog_on_bump = true
 version_files = [
-    "litrl/__version__.py",
+    "litrl/__init__.py:__version__",
     "pyproject.toml:version"
 ]
 

@@ -15,6 +15,7 @@ from fixtures.env.board import BoardFixtures
 from fixtures.env.connect_four import ConnectFourFixtures
 from fixtures.lightning.boring import BoringValRewardLoggingActor
 from fixtures.lightning.lightning import LightningFixtures
+from fixtures.hydra.hydra_fixtures import HydraFixtures
 
 __all__ = [
     "MCTSFixtures",
@@ -23,4 +24,5 @@ __all__ = [
     "BoardFixtures",
     "BoringValRewardLoggingActor",
     "LightningFixtures",
+    "HydraFixtures"
 ]
