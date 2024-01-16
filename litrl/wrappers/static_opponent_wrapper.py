@@ -2,7 +2,7 @@ from typing import Any, Generic, TypeVar
 
 import numpy as np
 from gymnasium.spaces import Space
-from pettingzoo.utils.wrappers import BaseWrapper  # type: ignore[import-untyped]
+from pettingzoo.utils.wrappers import BaseWrapper
 
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.typing import ActType, MaskedInfo, MultiAgentEnv, ObsType
@@ -26,9 +26,7 @@ class StaticOpponentWrapper(
         opponent: AgentType | None = None,
     ) -> None:
         super().__init__(env=env)
-        self._opponent: AgentType = (
-            opponent if opponent is not None else RandomMultiAgent()
-        )
+        self._opponent: AgentType = opponent if opponent is not None else RandomMultiAgent()
         self._agent_started: bool
         self._np_random: np.random.Generator
 

@@ -9,16 +9,16 @@ with warnings.catch_warnings():
 from typing import Any
 
 from gymnasium.spaces import Space
-from pettingzoo.utils import agent_selector  # type: ignore[import-untyped]
+from pettingzoo.utils import agent_selector
 
-SingleAgentId = Literal["CartPole-v1", "LunarLander-v2"]
-MultiAgentId = Literal["ConnectFour-v3"]
+SingleAgentId = Literal["cartpole", "lunar_lander", "breakout"]
+MultiAgentId = Literal["connect_four"]
 EnvId = SingleAgentId | MultiAgentId
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
 MaskType = TypeVar("MaskType")
 ObsType_co = TypeVar("ObsType_co", covariant=True)
-EnvType = TypeVar("EnvType")
+
 ObsShape = TypeVar("ObsShape", bound=Shape)
 MaskShape = TypeVar("MaskShape")
 AgentID = TypeVar("AgentID")
@@ -41,6 +41,13 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
     The API remains the same as in OpenAI Gym.
     """
 
+    def get_wrapper_attr(self, attribute: str) -> Any:
+        raise NotImplementedError
+
+    @property
+    def observation_space(self) -> Space[ObsType_co]:
+        ...
+
     @property
     def action_space(self) -> Space[ActType]:
         ...
@@ -60,6 +67,17 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
         options: dict[str, Any] | None = None,
     ) -> tuple[ObsType_co, dict[str, Any]]:
         ...
+
+    def close(self) -> None:
+        ...
+
+
+class OpponentEnv(
+    SingleAgentEnv[ObsType_co, ActType],
+    Protocol,
+    Generic[ObsType_co, ActType],
+):
+    """Describes an SingleAgentEnv environment that was wrapped by the StaticOpponent wrapper."""
 
 
 class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
@@ -95,4 +113,7 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
         seed: int | None = None,
         options: dict[str, Any] | None = None,
     ) -> None:
+        raise NotImplementedError
+
+    def close(self) -> None:
         raise NotImplementedError

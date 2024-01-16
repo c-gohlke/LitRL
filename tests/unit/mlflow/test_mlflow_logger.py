@@ -8,7 +8,9 @@ from litrl.common.logger import LitRLLogger
 
 class TestMLFlow(LightningFixtures):
     def test_mlflow_logger(
-        self, mlflow_trainer: Trainer, boring_model: BoringValRewardLoggingActor,
+        self,
+        mlflow_trainer: Trainer,
+        boring_model: BoringValRewardLoggingActor,
     ) -> None:
         """Test that MLFlow logs to the correct directory."""
         assert mlflow_trainer.logger is not None

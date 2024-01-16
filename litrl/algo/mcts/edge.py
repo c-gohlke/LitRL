@@ -9,20 +9,20 @@ if TYPE_CHECKING:
 
 class Edge:
     def __init__(self, parent: "AnyNode") -> None:
-        self._parent = parent
+        self.parent = parent
         self.visits = 0
         self.reward_sum = 0.0
-        self._child: "ChildNode"
+        self.child: "ChildNode"
 
     @property
     def _uncertainty(self) -> float:
         if self.visits == 0:
             return float("inf")
-        return sqrt(log(self._parent.visits) / self.visits)
+        return sqrt(log(self.parent.visits) / self.visits)
 
     def update(self, reward: float) -> None:
         self.visits += 1
-        if not self._parent.root_player_turn:
+        if not self.parent.root_player_turn:
             reward = 1 - reward
         self.reward_sum += reward
 

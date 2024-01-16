@@ -31,8 +31,14 @@ dependencies = [
   "scipy==1.11.4",
   "huggingface-hub==0.19.4"
 ]
+
 [project.optional-dependencies]
-test = ["pytest"]
+test = [
+  "pytest==7.4.3",
+  "types-python-dateutil==2.8.19.20240106",
+  "types-PyYAML==6.0.12.12",
+  "types-requests==2.31.0.20240106"
+]
 all = [
   "torchrl~=0.2.1",
   "commitizen==3.13.0"
@@ -54,7 +60,6 @@ version_files = [
 
 # Code Quality
 ## PYTEST
-
 [tool.pytest.ini_options]
 filterwarnings = [
   "ignore:::.*mlflow",
@@ -63,13 +68,14 @@ filterwarnings = [
 ]
 
 ## MYPY
-
 [tool.mypy]
 strict = true
 exclude = ["build"]
+disallow_untyped_calls = false
+ignore_missing_imports = true
+
 
 ## RUFF
-
 [tool.ruff]
 select = ["ALL"]
 unfixable = ["B", "ERA001"]
@@ -85,8 +91,15 @@ line-length = 120
     "SLF001", # check private attributes allowed in tests
 ]
 
-## PYLINT
-
+## PYLINT  only used for duplicate code detection
 [tool.pylint.'MESSAGES CONTROL']
 max-line-length = 120
-disable = "C,W,R0903"
+disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
+
+## ISORT
+[tool.isort]
+line_length = 120
+
+## BLACK
+[tool.black]
+line_length = 120

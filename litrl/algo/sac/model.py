@@ -1,78 +1,107 @@
 import random
 import warnings
+from collections.abc import Generator
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import Any, Generic, TypeVar, cast
 
-import gymnasium as gym
 import numpy as np
 import numpy.typing as npt
 import torch
 import torch.nn.functional as F
 from gymnasium.spaces import Box, Discrete
+from lightning.pytorch.core.optimizer import LightningOptimizer
 from lightning.pytorch.utilities.types import STEP_OUTPUT
 from loguru import logger
 from tensordict import tensorclass
 from torch import nn
 from torch.distributions.categorical import Categorical
 from torch.optim import Optimizer
+from torch.utils.data import DataLoader
 from torchmetrics import MeanSquaredError
 from torchmetrics.aggregation import RunningMean
-from torchrl.data import LazyMemmapStorage, TensorDictReplayBuffer
+from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm
 
-from litrl.algo.typing import LitRLModule
+from litrl.algo.base_module import LitRLModule
 from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
-from litrl.common.schema import ModelConfigSchema
-
-if TYPE_CHECKING:
-    from litrl.wrappers import StaticOpponentWrapper
+from litrl.env.typing import SingleAgentEnv
+from litrl.schema.model import ModelConfigSchema
 
 ObsType = npt.NDArray[np.float64]
 Mask = npt.NDArray[np.int8] | None
 ProcessedObsType = torch.Tensor
 ActionType = np.int64
-InfoType = dict
+InfoType = dict[str, Any]
 
-EnvType = TypeVar("EnvType", gym.Env, "StaticOpponentWrapper")
+EnvType = SingleAgentEnv[Any, np.int64]
+ModelSchemaType = TypeVar("ModelSchemaType", bound=ModelConfigSchema[EnvType])
+
+
+def init_module(
+    observation_shape: tuple[int, ...],
+    hidden_size: int,
+    n_actions: np.int64,
+) -> nn.Sequential:
+    if len(observation_shape) == 1:
+        return nn.Sequential(
+            nn.Linear(observation_shape[0], hidden_size),
+            nn.ReLU(),
+            nn.Linear(hidden_size, hidden_size),
+            nn.ReLU(),
+            nn.Linear(hidden_size, int(n_actions)),
+        )
+
+    conv = nn.Sequential(
+        nn.Conv2d(observation_shape[0], 32, kernel_size=8, stride=4),
+        nn.ReLU(),
+        nn.Conv2d(32, 64, kernel_size=4, stride=2),
+        nn.ReLU(),
+        nn.Conv2d(64, 64, kernel_size=3, stride=1),
+        nn.Flatten(),
+    )
+    with torch.inference_mode():
+        output_dim = conv(torch.zeros(1, *observation_shape)).shape[1]
+
+    fc1 = nn.Linear(output_dim, 512)
+    fc_q = nn.Linear(512, int(n_actions))
+    return nn.Sequential(
+        conv,
+        nn.ReLU(),
+        fc1,
+        nn.ReLU(),
+        fc_q,
+    )
 
 
 class Critic(nn.Module):
-    def __init__(self, obs_features: int, n_actions: int, hidden_size: int) -> None:
+    def __init__(
+        self,
+        observation_shape: tuple[int, ...],
+        n_actions: np.int64,
+        hidden_size: int,
+    ) -> None:
         super().__init__()
-        self.q1 = nn.Sequential(
-            nn.Linear(obs_features, hidden_size),
-            nn.ReLU(),
-            nn.Linear(hidden_size, hidden_size),
-            nn.ReLU(),
-            nn.Linear(hidden_size, n_actions),
-        )
-        self.q2 = nn.Sequential(
-            nn.Linear(obs_features, hidden_size),
-            nn.ReLU(),
-            nn.Linear(hidden_size, hidden_size),
-            nn.ReLU(),
-            nn.Linear(hidden_size, n_actions),
-        )
+        self.q1 = init_module(observation_shape, hidden_size, n_actions)
+        self.q2 = init_module(observation_shape, hidden_size, n_actions)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return torch.min(self.q1(x), self.q2(x))
+        return torch.min(self.q1(x), self.q2(x))  # type: ignore[no-any-return]
 
 
 class Actor(nn.Module):
-    def __init__(self, obs_features: int, n_actions: int, hidden_size: int) -> None:
+    def __init__(
+        self,
+        observation_shape: tuple[int, ...],
+        n_actions: np.int64,
+        hidden_size: int,
+    ) -> None:
         super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(obs_features, hidden_size),
-            nn.ReLU(),
-            nn.Linear(hidden_size, hidden_size),
-            nn.ReLU(),
-            nn.Linear(hidden_size, n_actions),
-        )
+        self.net = init_module(observation_shape, hidden_size, n_actions)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
+        return self.net.forward(x)  # type: ignore[no-any-return]
 
     def get_action(self, obs: torch.Tensor, mask: torch.Tensor | None) -> int:
         logits = self.forward(obs).flatten()
@@ -80,10 +109,10 @@ class Actor(nn.Module):
             logits[~mask.astype(bool)] = ILLEGAL_LOGIT
         policy_dist = Categorical(logits=logits)
         action = policy_dist.sample()
-        return action.item()
+        return action.item()  # type: ignore[no-any-return]
 
 
-@tensorclass  # type: ignore
+@tensorclass
 class Experience:
     obs: torch.Tensor
     mask: torch.Tensor | None
@@ -94,13 +123,10 @@ class Experience:
     truncated: torch.Tensor
 
 
-ConfigType = TypeVar("ConfigType", bound="ModelConfigSchema")
-
-
-class Sac(LitRLModule, Generic[EnvType, ConfigType]):
+class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def __init__(
         self,
-        cfg: ConfigType,
+        cfg: ModelSchemaType,
     ) -> None:
         logger.info(f"Initializing {self.__class__.__name__} model")
         super().__init__()
@@ -121,6 +147,7 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
         warnings.filterwarnings(
             "ignore",
             message=".*The ``compute`` method of metric MeanMetric was*",
+            module="torchmetrics",
         )
         self.train_reward_metric = RunningMean(window=100)
         self.val_metric = RunningMean(window=5)
@@ -134,9 +161,8 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
         super().teardown(stage)
 
     def seed_all(self) -> None:
-        random.seed(self.cfg.seed)
-        np.random.seed(self.cfg.seed)
-        torch.manual_seed(self.cfg.seed)
+        self.np_random = np.random.default_rng(self.cfg.seed)
+        self.torch_random = torch.manual_seed(self.cfg.seed)
         self.env.reset(seed=self.cfg.seed)
         self.val_env.reset(
             seed=self.cfg.seed + 1,
@@ -144,26 +170,20 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
 
     @property
     def alpha(self) -> float:
-        return self.log_alpha.exp().item()
+        return self.log_alpha.exp().item()  # type: ignore[no-any-return]
 
     def build_network(self) -> None:
-        obs_features = 1
         n_actions, observation_shape = self.get_shapes()
-        for dim in observation_shape:
-            obs_features *= dim
-        logger.debug(f"obs_features: {obs_features}, n_actions: {n_actions}")
 
-        self.actor = Actor(obs_features, n_actions, self.cfg.hidden_size)
-        self.critic = Critic(obs_features, n_actions, self.cfg.hidden_size)
+        self.actor = Actor(observation_shape, n_actions, self.cfg.hidden_size)
+        self.critic = Critic(observation_shape, n_actions, self.cfg.hidden_size)
         self.critic_target = deepcopy(self.critic)
 
     def experience_step(self, action: ActionType) -> torch.Tensor | None:
         next_obs, reward, terminated, truncated, info = self.env_step(self.env, action)
-        experience = Experience(
+        experience = Experience(  # type: ignore[call-arg]
             obs=self.obs,
-            mask=torch.tensor(self.mask).unsqueeze(0)
-            if self.mask is not None
-            else None,
+            mask=torch.tensor(self.mask).unsqueeze(0) if self.mask is not None else None,
             action=torch.tensor(action, dtype=torch.int64).unsqueeze(0),
             next_obs=next_obs,
             reward=torch.tensor(reward, dtype=torch.float32).unsqueeze(0),
@@ -183,28 +203,29 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
 
     def env_step(
         self,
-        env: EnvType,
+        env: SingleAgentEnv[Any, Any],
         action: ActionType,
     ) -> tuple[ProcessedObsType, float, bool, bool, InfoType]:
         obs, reward, terminated, truncated, info = env.step(action)
         return self.process_obs(obs), reward, terminated, truncated, info
 
-    def get_shapes(self) -> tuple[int, tuple[int, ...]]:
+    def get_shapes(self) -> tuple[np.int64, tuple[int, ...]]:
         if not isinstance(self.env.action_space, Discrete):
-            raise ValueError(self.env.action_space, "env action_space is not Discrete")
+            raise TypeError(self.env.action_space, "env action_space is not Discrete")
         if not isinstance(self.env.observation_space, Box):
-            raise ValueError(
-                f"{self.env.observation_space} env observation space is not a Box",
+            msg = f"{self.env.observation_space} env observation space is not a Box"
+            raise TypeError(
+                msg,
             )
-        action_shape = self.env.action_space.n
+        n_actions = self.env.action_space.n
         observation_shape = self.env.observation_space.shape
-        return action_shape, observation_shape
+        return n_actions, observation_shape
 
     def acquire_experience(self) -> None:
         if random.random() < self.cfg.epsilon:
             action = self.random_action(self.mask)
         else:
-            action = self.actor.get_action(self.obs, self.mask)
+            action = np.int64(self.actor.get_action(self.obs, self.mask))
         episode_reward = self.experience_step(action)
         if episode_reward is not None:
             self.train_reward_metric.update(episode_reward)
@@ -214,8 +235,8 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
                 prog_bar=True,
             )
 
-    def training_step(self, batch: Experience, _):
-        optimizers: tuple[Optimizer, ...] = self.optimizers()
+    def training_step(self, batch: Experience, _: int) -> None:
+        optimizers = cast(list[LightningOptimizer], self.optimizers())
         actor_optimizer, critic_optimizer, alpha_optimizer = optimizers
         self.acquire_experience()
 
@@ -224,12 +245,10 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
             logits = self.actor(batch.next_obs)
             next_q = self.critic_target(batch.next_obs)
             log_prob = F.log_softmax(logits, dim=1)
-            action_probs = Categorical(logits=logits).probs
+            action_probs: torch.Tensor = Categorical(logits=logits).probs
             action_values = next_q - self.alpha * log_prob
             next_q_target = (action_probs * action_values).sum(1)  # weighted averaging
-            q_target = (
-                batch.reward + (1 - batch.terminated) * self.cfg.gamma * next_q_target
-            )
+            q_target = batch.reward + (1 - batch.terminated) * self.cfg.gamma * next_q_target
 
         q1: torch.Tensor = self.critic.q1(batch.obs)
         q1 = q1.gather(1, batch.action.unsqueeze(1)).squeeze(1)
@@ -248,7 +267,7 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
         # ACTOR training
         logits = self.actor(batch.obs)
         log_prob = F.log_softmax(logits, dim=1)
-        action_probs: torch.Tensor = Categorical(logits=logits).probs
+        action_probs = Categorical(logits=logits).probs
         with torch.no_grad():
             q = self.critic(batch.obs)
         actor_loss = (action_probs * ((self.alpha * log_prob) - q)).mean()
@@ -257,15 +276,14 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
         actor_optimizer.step()
 
         # ALPHA training
-        alpha_loss = (
-            action_probs.detach()
-            * (-self.log_alpha.exp() * (log_prob + self.cfg.target_entropy).detach())
-        ).mean()
+        action_p = action_probs.detach()
+        entropy_error = (log_prob + self.cfg.target_entropy).detach()  # type: ignore[attr-defined]
+        alpha_loss = (action_p * (-self.log_alpha.exp() * entropy_error)).mean()
         alpha_optimizer.zero_grad()
         self.manual_backward(alpha_loss)
         alpha_optimizer.step()
 
-    def configure_optimizers(self):
+    def configure_optimizers(self) -> tuple[Optimizer, ...]:
         actor_optimizer = torch.optim.Adam(self.actor.parameters(), lr=self.cfg.lr)
         critic_optimizer = torch.optim.Adam(self.critic.parameters(), lr=self.cfg.lr)
         alpha_optimizer = torch.optim.Adam([self.log_alpha], lr=self.cfg.lr)
@@ -276,35 +294,42 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
         return self.process_obs(obs), info
 
     @torch.no_grad()
-    def validation_step(self, batch: Any) -> None:
-        """Play against benchmark static opponent"""
+    def validation_step(self, batch: Any) -> torch.Tensor:
+        """Play against benchmark static opponent."""
         del batch
         obs, info = self.reset(self.val_env)
         terminated, truncated = False, False
         while not (terminated or truncated):
             action = self.actor.get_action(obs, info.get("action_mask"))
-            obs, _, terminated, truncated, info = self.env_step(self.val_env, action)
+            obs, _, terminated, truncated, info = self.env_step(
+                self.val_env,
+                np.int64(action),
+            )
 
         return torch.tensor(info["episode"]["r"].item())
 
     def random_action(self, mask: Mask) -> ActionType:
         return self.env.action_space.sample(mask)
 
-    def train_dataloader(self):
+    def train_dataloader(self) -> DataLoader[Experience]:
         logger.warning("The dataloader is not loaded from a previous checkpoint")
         for _ in (pbar := tqdm(range(int(self.cfg.warm_start_steps)))):
             pbar.set_description("Warm start, collecting experience with random policy")
             action = self.random_action(self.mask)
             self.experience_step(action)
-        return self.buffer
+        return self.buffer  # type: ignore[no-any-return]
 
-    def val_dataloader(self):
-        """Return a dummy dataset that will be ignored"""
+    def val_dataloader(self) -> DataLoader[Generator[None, None, None]]:
+        """Return a dummy dataset that will be ignored."""
         return DummyLoader()
 
     @staticmethod
     def process_obs(obs: ObsType) -> ProcessedObsType:
-        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
+        # for flat observation spaces
+        if len(obs.shape) == 1:
+            return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)  # type: ignore[no-any-return]
+        # for breakout
+        return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255  # type: ignore[no-any-return]
 
     def polyak_update(
         self,
@@ -312,7 +337,7 @@ class Sac(LitRLModule, Generic[EnvType, ConfigType]):
         target: torch.nn.Module,
         tau: float,
     ) -> None:
-        for source_param, target_param in zip(source.parameters(), target.parameters()):
+        for source_param, target_param in zip(source.parameters(), target.parameters(), strict=True):
             target_param.data.copy_(
                 tau * source_param.data + (1 - tau) * target_param.data,
             )

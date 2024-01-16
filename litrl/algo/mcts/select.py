@@ -2,19 +2,18 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
 from litrl.algo.mcts.expansion import VanillaExpansion
-from litrl.algo.mcts.typing import AnyNode, MctsEnv
+from litrl.algo.mcts.typing import AnyNode, MultiAgentMctsEnv
 
 
 class SelectionStrategy(ABC):
     @abstractmethod
-    def select_and_step(self, env: MctsEnv, node: AnyNode) -> AnyNode:
+    def select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
         ...
 
 
-def ucb_select_and_step(env: MctsEnv, node: AnyNode) -> AnyNode:
+def ucb_select_and_step(env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
     ucb_scores = {
-        action: edge.ucb(value_strategy=node._value_strategy, exploration_coef=1)
-        for action, edge in node._edges.items()
+        action: edge.ucb(value_strategy=node.value_strategy, exploration_coef=1) for action, edge in node.edges.items()
     }
     action = max(ucb_scores, key=lambda action: ucb_scores[action])
     child = node.children[action]
@@ -26,7 +25,7 @@ class VanillaOpponentSelection(SelectionStrategy):
     def __init__(self) -> None:
         super().__init__()
 
-    def select_and_step(self, env: MctsEnv, node: AnyNode) -> AnyNode:
+    def select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
         _, _, terminated, truncated, _ = env.last()
         if terminated or truncated or node.visits == 0:
             return node
@@ -39,13 +38,9 @@ class VanillaSelection(SelectionStrategy):
         opponent_selection: SelectionStrategy | None = None,
     ) -> None:
         super().__init__()
-        self.opponent_selection = (
-            opponent_selection
-            if opponent_selection is not None
-            else VanillaOpponentSelection()
-        )
+        self.opponent_selection = opponent_selection if opponent_selection is not None else VanillaOpponentSelection()
 
-    def select_and_step(self, env: MctsEnv, node: AnyNode) -> AnyNode:
+    def select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
         _, _, terminated, truncated, _ = env.last()
         # stop the recursion
         if terminated or truncated or node.n_children == 0:
@@ -63,7 +58,7 @@ class HardcodedSelectionStrategy(SelectionStrategy):
         self.actions = actions
         self.expansion = VanillaExpansion()
 
-    def select_and_step(self, env: MctsEnv, node: AnyNode) -> AnyNode:
+    def select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
         try:
             while True:
                 action = next(self.actions)

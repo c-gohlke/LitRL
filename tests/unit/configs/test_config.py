@@ -1,21 +1,28 @@
+from typing import Any, cast
 
-from typing import cast
+import pytest
+
 from litrl.algo.sac.model import Sac
-from litrl.common.schema import ConfigSchema
+from litrl.common.hydra import get_config
 from litrl.env.typing import SingleAgentEnv
-from conftest import HydraFixtures
+from litrl.schema.config import ConfigSchema
 
-class TestConfig(HydraFixtures):
-    def test_instantiate_env(self, config_schema: ConfigSchema) -> None:
+
+class TestConfig:
+    @pytest.fixture()
+    def config_schema(self) -> ConfigSchema[Any]:
+        return get_config("cartpole", "sac")
+
+    def test_instantiate_env(self, config_schema: ConfigSchema[Any]) -> None:
         env = config_schema.model.cfg.env_fabric.instantiate()
         val_env = config_schema.model.cfg.val_env_fabric.instantiate()
-        env = cast(SingleAgentEnv, env)
-        val_env = cast(SingleAgentEnv, val_env)
+        env = cast(SingleAgentEnv[Any, Any], env)
+        val_env = cast(SingleAgentEnv[Any, Any], val_env)
 
-    def test_instantiate_model(self, config_schema: ConfigSchema) -> None:
+    def test_instantiate_model(self, config_schema: ConfigSchema[Any]) -> None:
         model = config_schema.model.instantiate()
         assert isinstance(model, Sac)
 
-    def test_consistent_run_id(self, config_schema: ConfigSchema) -> None:
+    def test_consistent_run_id(self, config_schema: ConfigSchema[Any]) -> None:
         assert config_schema.run_id == config_schema.tags["run_id"]
         assert config_schema.run_id == config_schema.trainer.logger.run_id

@@ -12,10 +12,10 @@ def get_mlflow_run_id(run_id: str | None = None) -> str:
 
     active_run = mlflow.active_run()
     if active_run is not None:
-        return active_run.info.run_id
+        return active_run.info.run_id  # type: ignore[no-any-return]
 
     run = mlflow.start_run()
-    return run.info.run_id
+    return run.info.run_id  # type: ignore[no-any-return]
 
 
 def get_load_path(tags: dict[str, str], load: str | None) -> Path | None:
@@ -48,16 +48,16 @@ def get_latest_path(tags: dict[str, str]) -> Path | None:
 def get_checkpoint_dir(recent_run: pd.DataFrame) -> Path | None:
     if len(recent_run) == 0:
         return None
-    elif len(recent_run) > 1:
-        raise ValueError("More than one model found")
+    if len(recent_run) > 1:
+        msg = "More than one model found"
+        raise ValueError(msg)
     info = recent_run.loc[0]
     tracking_uri = mlflow.get_tracking_uri().replace("file://", "")
-    model_path = Path(tracking_uri).joinpath(
+    return Path(tracking_uri).joinpath(
         info["experiment_id"],
         info["run_id"],
         "checkpoints",
     )
-    return model_path
 
 
 def get_load_path_from_dir(checkpoint_dir: Path) -> Path | None:
@@ -66,7 +66,7 @@ def get_load_path_from_dir(checkpoint_dir: Path) -> Path | None:
     checkpoint_files = list(checkpoint_dir.glob("*.ckpt"))
     if len(checkpoint_files) == 0:
         return None
-    elif len(checkpoint_files) > 1:
+    if len(checkpoint_files) > 1:
         logger.warning("More than one checkpoint found")
     load_path = checkpoint_files[0]
     if not load_path.exists():

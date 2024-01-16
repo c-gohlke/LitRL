@@ -20,7 +20,7 @@ class LitRLLogger(MLFlowLogger):
             log_model=log_model,
             run_id=run_id,
         )
-        self._save_dir = save_dir  # type: ignore[attr-defined]
+        self._save_dir = save_dir
 
     @property
     def save_dir(self) -> str:

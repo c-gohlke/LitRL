@@ -1,0 +1,7 @@
+# @package algo.cfg
+
+defaults:
+  - _self_
+  - default
+
+env_id: BreakoutNoFrameskip-v4

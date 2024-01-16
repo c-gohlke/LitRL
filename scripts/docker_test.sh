@@ -1,1 +1,0 @@
-# TODO build docker image and run tests from there

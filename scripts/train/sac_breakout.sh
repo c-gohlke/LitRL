@@ -1,0 +1,1 @@
+.venv/bin/python -m litrl model=sac env=breakout trainer.max_epochs=250 model.cfg.seed=123 trainer.num_sanity_val_steps=0

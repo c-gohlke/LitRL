@@ -3,13 +3,13 @@ from conftest import NodeFixtures
 
 from litrl.algo.mcts.expansion import VanillaExpansion
 from litrl.algo.mcts.node import Root
-from litrl.algo.mcts.typing import MctsEnv
+from litrl.algo.mcts.typing import MultiAgentMctsEnv
 
 
-class TestMCTS(NodeFixtures):  # type:ignore[misc]
+class TestMCTS(NodeFixtures):
     def test_expand(
         self,
-        connect_four: MctsEnv,
+        connect_four: MultiAgentMctsEnv,
         root: Root,
         vanilla_expansion: VanillaExpansion,
     ) -> None:
@@ -25,7 +25,7 @@ class TestMCTS(NodeFixtures):  # type:ignore[misc]
     @pytest.mark.parametrize("connect_four", ["full_board0_p0"], indirect=True)
     def test_expand_illegal(
         self,
-        connect_four: MctsEnv,
+        connect_four: MultiAgentMctsEnv,
         root: Root,
         vanilla_expansion: VanillaExpansion,
     ) -> None:

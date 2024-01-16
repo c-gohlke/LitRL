@@ -1,8 +1,7 @@
 import numpy as np
 
 from litrl.algo.mcts.node import Root
-from litrl.algo.mcts.typing import MctsEnv
-from litrl.env.make import copy
+from litrl.algo.mcts.typing import MultiAgentMctsEnv
 
 from .mcts_config import MCTSConfig, MCTSConfigBuilder
 
@@ -10,19 +9,19 @@ from .mcts_config import MCTSConfig, MCTSConfigBuilder
 class MCTS:
     def __init__(
         self,
-        env: MctsEnv,
+        env: MultiAgentMctsEnv,
         cfg: MCTSConfig | None = None,
     ) -> None:
-        cfg = cfg if cfg is not None else MCTSConfigBuilder().vanilla()
+        cfg = cfg if cfg is not None else MCTSConfigBuilder().build()
         self._root = Root()
         self._root_env = env
         self._cfg = cfg
         self._np_random = np.random.default_rng(seed=cfg.seed)
-        self._simulation_env = copy(self._root_env)
+        self._simulation_env = self._root_env.copy()
         self._cfg.expansion_strategy.expand(self._simulation_env, self._root)
 
     def simulate(self) -> None:
-        self._simulation_env = copy(self._root_env)
+        self._simulation_env = self._root_env.copy()
         node = self._cfg.selection_strategy.select_and_step(
             self._simulation_env,
             self._root,

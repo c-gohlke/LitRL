@@ -1,0 +1,27 @@
+.grid-stack {
+  aspect-ratio: 632 / 594;
+  position: relative;
+  overflow: hidden;
+  margin: auto;
+  max-width: calc(100%);
+  max-height: calc(100% - 80px);
+}
+
+.board {
+  position: absolute;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+.black-board {
+  z-index: -1;
+  top: 10px;
+}
+
+/* .marker { */
+/* position: relative; */
+/* top: -40px; */
+/* width: 40px; */
+/* height: 40px; */
+/* } */

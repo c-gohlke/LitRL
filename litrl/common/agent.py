@@ -1,10 +1,16 @@
 from abc import ABC, abstractmethod
 from typing import Generic
 
-from litrl.env.typing import ActType, AgentID, EnvType, MaskedObs, MaskShape, MultiAgentEnv, ObsShape, SingleAgentEnv
+import numpy as np
+
+from litrl.env.type_vars import EnvType
+from litrl.env.typing import ActType, AgentID, MaskedObs, MaskShape, MultiAgentEnv, ObsShape, SingleAgentEnv
 
 
 class Agent(ABC, Generic[EnvType, ActType]):
+    def __init__(self, np_random: np.random.Generator | None = None) -> None:
+        self.np_random = np_random if np_random is not None else np.random.default_rng()
+
     @abstractmethod
     def get_action(self, env: EnvType) -> ActType:
         raise NotImplementedError
@@ -26,7 +32,7 @@ class RandomAgent(
 
 class RandomMultiAgent(
     Agent[MultiAgentEnv[MaskedObs[ObsShape, MaskShape], ActType, AgentID], ActType],
-    Generic[ObsShape, MaskShape, ActType, AgentID],
+    Generic[ActType, ObsShape, MaskShape, AgentID],
 ):
     def get_action(
         self,

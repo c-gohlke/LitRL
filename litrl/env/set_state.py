@@ -1,4 +1,5 @@
 from collections import Counter
+from typing import Any
 
 from litrl.env.connect_four import Board, ConnectFour, flatten_board
 
@@ -11,7 +12,7 @@ def set_state(env: ConnectFour, board: Board) -> None:
     counter = Counter(flat_board)
     if counter[1] > counter[2]:
         while env.unwrapped.agent_selection != "player_1":
-            env.unwrapped.agent_selection = env.unwrapped._agent_selector.next()
+            env.unwrapped.agent_selection = env.unwrapped._agent_selector.next()  # noqa:SLF001
 
 
 if __name__ == "__main__":
@@ -33,4 +34,5 @@ if __name__ == "__main__":
         env.render()
         action = int(input("Enter action: "))
         env.step(action)
+        _: Any
         _, reward, terminated, truncated, _ = env.last()

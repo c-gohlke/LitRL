@@ -19,19 +19,17 @@ class Winrate(ValueStrategy):
 
 
 class Minmax(ValueStrategy):
-    def __init__(self, value_strategy: ValueStrategy = Winrate()) -> None:
+    def __init__(self, value_strategy: ValueStrategy | None = None) -> None:
         super().__init__()
-        self.value_strategy = value_strategy
+        self.value_strategy = value_strategy if value_strategy is not None else Winrate()
 
     def value(self, edge: "Edge") -> float | None:
-        """Find the winrate based on the opponent's best play"""
-        child = edge._child
-        if len(child._edges) == 0:
+        """Find the winrate based on the opponent's best play."""
+        child = edge.child
+        if len(child.edges) == 0:
             return None
 
-        child_values_optional = [
-            self.value_strategy.value(edge) for edge in child._edges.values()
-        ]
+        child_values_optional = [self.value_strategy.value(edge) for edge in child.edges.values()]
         child_values = [cv for cv in child_values_optional if cv is not None]
         if len(child_values) == 0:
             return None

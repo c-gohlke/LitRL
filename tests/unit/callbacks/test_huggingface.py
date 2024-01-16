@@ -1,13 +1,16 @@
 from pathlib import Path
+from typing import cast
 
 from conftest import LightningFixtures
 from lightning.pytorch import Trainer
+from lightning.pytorch.callbacks import Callback
+from lightning.pytorch.callbacks.model_summary import ModelSummary
 from lightning.pytorch.loggers import MLFlowLogger
 
 from litrl.common.huggingface import HuggingfaceCallback
-from lightning.pytorch.callbacks.model_summary import ModelSummary
 
-class TestHugginfaceCallback(LightningFixtures):
+
+class TestHuggingfaceCallback(LightningFixtures):
     def test_logged_best_model(
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
@@ -99,6 +102,7 @@ class TestHugginfaceCallback(LightningFixtures):
         post_training_huggingface_callback._update_env_results()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
+        assert isinstance(commit.path_or_fileobj, str)
         local_buffer_path = Path(commit.path_or_fileobj)
         assert local_buffer_path.exists()
         assert local_buffer_path.suffix == ".yaml"
@@ -110,6 +114,7 @@ class TestHugginfaceCallback(LightningFixtures):
         post_training_huggingface_callback._update_model_results()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
+        assert isinstance(commit.path_or_fileobj, str)
         local_buffer_path = Path(commit.path_or_fileobj)
         assert local_buffer_path.exists()
         assert local_buffer_path.suffix == ".yaml"
@@ -118,9 +123,10 @@ class TestHugginfaceCallback(LightningFixtures):
         self,
         mlflow_post_training_trainer: Trainer,
     ) -> None:
-        assert len(mlflow_post_training_trainer.callbacks) == 2
+        callbacks = cast(list[Callback], mlflow_post_training_trainer.callbacks)  # type:ignore[attr-defined]
+        assert len(callbacks) == 2
         hf_callback = None
-        for callback in mlflow_post_training_trainer.callbacks:
+        for callback in callbacks:
             if isinstance(callback, HuggingfaceCallback):
                 hf_callback = callback
             else:

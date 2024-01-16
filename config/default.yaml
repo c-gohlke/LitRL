@@ -1,7 +1,7 @@
 defaults:
   - _self_
   - env: default
-  - model: dqn
+  - algo: dqn
   - override hydra/hydra_logging: disabled
   - override hydra/job_logging: disabled  
 
@@ -13,12 +13,12 @@ hydra:
     dir: .
 
 tags:
-  model: ${model._target_}
-  env: ${model.cfg.env_id}
+  algo: ${algo._target_}
+  env: ${algo.cfg.env_id}
   run_id: ${run_id}
 
 load_path: latest
-model:
+algo:
   _target_: ???  # taken from model
   cfg:
     seed: 123
@@ -27,6 +27,7 @@ model:
 trainer:
   _target_: lightning.Trainer
   log_every_n_steps: 500
+  num_sanity_val_steps: 2
   max_epochs: 500
   limit_train_batches: 5000
   logger:

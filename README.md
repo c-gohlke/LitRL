@@ -4,13 +4,13 @@ This repository implements Reinforcement Learning algorithms using **PyTorch Lig
 
 It is optimised for code readability, expandability, and provides a structure for Reinforcement Learning research.
 
-## Single Agent Demo
+## Demo
 
-![Single-Agent Demo](demo/single-agent.html)
+Trained models are available for the following environments, along with run results and reproduction instructions (TODO).
 
-## Play against the Bot
-
-![Multi-Agent Demo](demo/multi-agent.html)
+- [Cartpole](https://c-gohlke-litrl-demo.hf.space/folder/CartPole-v1)
+- [LunarLander](https://c-gohlke-litrl-demo.hf.space/folder/LunarLander-v2)
+- [Connect4](https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour)
 
 ## Get Started
 

@@ -1,7 +1,12 @@
-from conftest import HydraFixtures
-from litrl.common.schema import ConfigSchema
+from litrl.common.hydra import get_config
 from litrl.train import train
 
-class TestTraining(HydraFixtures):
-    def test_sac_lunar(self, config_schema: ConfigSchema)->None:
+
+class TestSmokeTraining:
+    def test_sac_lunar(self) -> None:
+        config_schema = get_config("lunar_lander", "sac", overrides=[])
         train(config_schema)
+
+    def test_sac_breakout(self) -> None:
+        config_schema_breakout = get_config("breakout", "sac", overrides=[])
+        train(config_schema_breakout)

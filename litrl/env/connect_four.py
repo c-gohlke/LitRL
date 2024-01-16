@@ -1,10 +1,14 @@
-from typing import Any, Literal, Self, TypeAlias
+from collections import Counter
+from copy import deepcopy
+from typing import TYPE_CHECKING, Any, Literal, Self, TypeAlias
 
 from nptyping import Shape
-from pettingzoo.classic.connect_four_v3 import raw_env as ConnectFourRaw  # type: ignore[import-untyped]
-from pettingzoo.utils import agent_selector  # type: ignore[import-untyped]
+from pettingzoo.classic.connect_four_v3 import raw_env as ConnectFourRaw
 
 from litrl.env.typing import MaskedObs, MultiAgentEnv
+
+if TYPE_CHECKING:
+    from pettingzoo.utils import agent_selector
 
 Board: TypeAlias = list[list[int]]
 FlatBoard: TypeAlias = list[int]
@@ -24,7 +28,7 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
 
     def __init__(self, render_mode: str | None = None, screen_scaling: int = 9) -> None:
         super().__init__(render_mode=render_mode, screen_scaling=screen_scaling)
-        self._agent_selector: agent_selector
+        self._agent_selector: "agent_selector"
         self.agent_selection: ConnectFourAgentID
         self.board: FlatBoard
         self.possible_agents: list[ConnectFourAgentID]
@@ -34,14 +38,26 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
         """Wrappers override this function to return the underlying raw environment."""
         return self
 
-    def step(self, action: int)->None:
-        return super().step(action)  # type: ignore[untyped-call]
+    def step(self, action: int) -> None:
+        return super().step(action)
+
+    def set_state(self, board: Board) -> None:
+        self.board = flatten_board(board)
+
+        # set the correct player turn
+        counter = Counter(self.board)
+        if counter[1] > counter[2]:
+            while self.agent_selection != "player_1":
+                self.agent_selection = self._agent_selector.next()
+
+    def copy(self) -> "ConnectFour":
+        return deepcopy(self.unwrapped)
 
     def reset(
         self,
         seed: int | None = None,
         options: dict[str, Any] | None = None,
     ) -> None:
-        super().reset(seed=seed, options=options)  # type: ignore[no-any-call]
+        super().reset(seed=seed, options=options)
         for agent_id in self.possible_agents:
-            self.action_space(agent=agent_id).seed(seed=seed)  # type: ignore[no-any-call]
+            self.action_space(agent=agent_id).seed(seed=seed)

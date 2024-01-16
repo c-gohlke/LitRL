@@ -9,7 +9,7 @@ class ClipRewardWrapper(TransformReward):
         env: gym.Env[ObsType, ActType],
         min_reward: float = -float("inf"),
         max_reward: float = float("inf"),
-    ):
+    ) -> None:
         def transform_reward(reward: float) -> float:
             return max(min(reward, max_reward), min_reward)
 

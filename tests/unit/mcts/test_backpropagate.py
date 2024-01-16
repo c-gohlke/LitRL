@@ -5,7 +5,7 @@ from litrl.algo.mcts.node import ChildNode
 
 
 class TestBackpropagate(
-    NodeFixtures,  # type:ignore[misc]
+    NodeFixtures,
 ):
     def test_backpropagate_child_win(
         self,
