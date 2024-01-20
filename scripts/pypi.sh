@@ -1,0 +1,2 @@
+bash scripts/pypi/build.sh
+bash scripts/pypi/twine.sh

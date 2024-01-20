@@ -1,2 +1,2 @@
-.venv/bin/python -m pytest litrl tests --html=reports/junit/report.html --junitxml=reports/junit/junit.xml --cov --cov-report=xml:reports/coverage/coverage.xml
+.venv/bin/python -m pytest litrl tests --html=reports/junit/report.html --junitxml=reports/junit/junit.xml --cov --cov-report=xml:reports/coverage/coverage.xml --cov-report=html:reports/coverage
 .venv/bin/python -m pytest --nbmake notebooks/example
