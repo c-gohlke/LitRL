@@ -15,16 +15,20 @@ def get_mp4_paths(environments: list[str]) -> dict[str, Path]:
 def get_best(env: str, filename: str = "demo.mp4") -> Path:
     hf_env_results_path = f"models/{env}/results.yaml"
     local_env_results_path = hf_hub_download(
-        repo_id=MODEL_REPO, repo_type=MODEL_REPO_TYPE, filename=hf_env_results_path
+        repo_id=MODEL_REPO,
+        repo_type=MODEL_REPO_TYPE,
+        filename=hf_env_results_path,
     )
-    with open(local_env_results_path, "r") as f:
+    with Path(local_env_results_path).open() as f:
         env_results = yaml.load(f, Loader=yaml.FullLoader)
     best_model_type = max(env_results, key=lambda model: env_results[model])
     model_results_path = f"models/{env}/{best_model_type}/results.yaml"
     local_model_results_path = hf_hub_download(
-        repo_id=MODEL_REPO, repo_type=MODEL_REPO_TYPE, filename=model_results_path
+        repo_id=MODEL_REPO,
+        repo_type=MODEL_REPO_TYPE,
+        filename=model_results_path,
     )
-    with open(local_model_results_path, "r") as f:
+    with Path(local_model_results_path).open() as f:
         model_results = yaml.load(f, Loader=yaml.FullLoader)
 
     best_model = max(model_results, key=lambda model: model_results[model])

@@ -1,5 +1,6 @@
+from collections.abc import Generator
 from pathlib import Path
-from typing import Annotated, Any, Generator
+from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -52,7 +53,7 @@ def create_app() -> FastAPI:
     app = FastAPI()
 
     @app.get("/")
-    async def to_docs() -> RedirectResponse:
+    async def redirect_to_docs() -> RedirectResponse:
         return RedirectResponse("/docs")
 
     @app.post(path="/connect_four/play", response_model=GridResponseType)
@@ -85,8 +86,8 @@ def create_app() -> FastAPI:
             if app_state.cpu_config.simulations is None:
                 raise ValueError
             return float(
-                app_state.agent.mcts._root.visits / app_state.cpu_config.simulations
-            )  # TODO why needed?  # noqa:SLF001
+                app_state.agent.mcts._root.visits / app_state.cpu_config.simulations,  # noqa: SLF001
+            )  # TODO why needed?
         return 1.0
 
     @app.get(path="/connect_four/reset", response_model=GridResponseType)

@@ -34,9 +34,6 @@ class AppState:
             cls._instance.setup()
         return cls._instance
 
-    def set_board(self, board: Board) -> None:
-        set_state(env=self.env, board=board)
-
     def set_config(self, cpu_config: CpuConfig) -> None:
         if cpu_config != self.cpu_config:
             self.cpu_config = cpu_config

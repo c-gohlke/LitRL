@@ -1,4 +1,4 @@
-if __name__ == "__main__":
+if __name__ == "__main__":  # noqa: INP001
     import argparse
 
     import uvicorn
