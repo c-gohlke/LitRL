@@ -2,11 +2,11 @@
 
 ## LitRL
 
+huggingface vars should come from env variables
+
 when using manual hydra load, export config.yaml and overrides.yaml by hand
 
 refactor type-vars
-
-read-the-docs, sphinx docs
 
 github workflow/actions
 
@@ -36,8 +36,6 @@ only login to hf once
 
 Connect to AWS database https://aws.amazon.com/rds/?p=ft&c=db&z=3
 using alembic and sqlmodel
-
-lint everything
 
 reload fix
 

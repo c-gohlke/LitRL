@@ -1,7 +1,6 @@
 import os
 
 from huggingface_hub import HfApi, login
-from loguru import logger
 
 from .get_environments import get_environments
 from .get_files import get_mp4_paths

@@ -9,15 +9,15 @@ from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from gymnasium.wrappers.record_video import RecordVideo
 from loguru import logger
 from pydantic import BaseModel
-from src.app_state import AppState
-from src.huggingface.huggingface_client import HuggingFaceClient
-from src.typing import CpuConfig
 
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.common.agent import RandomAgent
 from litrl.env.connect_four import ConnectFour
 from litrl.env.make import make
 from litrl.env.typing import GymId
+from src.app_state import AppState
+from src.huggingface.huggingface_client import HuggingFaceClient
+from src.typing import CpuConfig
 
 
 def stream_mp4(mp4_path: Path) -> StreamingResponse:
@@ -49,7 +49,7 @@ def observe(env: ConnectFour) -> GridResponseType:
     )
 
 
-def create_app() -> FastAPI:
+def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     app = FastAPI()
 
     @app.get("/")

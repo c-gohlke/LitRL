@@ -87,6 +87,7 @@ gymnasium==0.29.1
 h11==0.14.0
 httpcore==1.0.2
 httptools==0.6.1
+httpx==0.26.0
 huggingface-hub==0.19.4
 humanfriendly==10.0
 hydra-core==1.3.2
@@ -118,7 +119,7 @@ kiwisolver==1.4.5
 lightning==2.1.2
 lightning-utilities==0.10.0
 linkify-it-py==2.0.2
--e git+ssh://git@github.com/c-gohlke/LightningRL.git@6e1f0c426bdb7d509cb7a5fb0cb5de69bdc474cc#egg=litrl
+-e git+ssh://git@github.com/c-gohlke/LightningRL.git@817a82c2e90296102fbb700437954f23b7486dd8#egg=litrl
 litrl-api @ file:///Users/clementgohlke/projects/litrl/demo/backend
 loguru==0.7.2
 Mako==1.3.0

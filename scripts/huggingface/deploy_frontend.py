@@ -1,12 +1,17 @@
-from huggingface_hub import HfApi, CommitOperationAdd, login  # type: ignore[import]
-import os
+import os  # noqa: INP001
+from pathlib import Path
 
-def deploy_static(root, api: HfApi) -> None:
-    STATIC_SPACE_REPO = "c-gohlke/litrl"
-    STATIC_SPACE_REPO_TYPE = "space"
+from huggingface_hub import CommitOperationAdd, HfApi, login
 
+STATIC_SPACE_REPO = "c-gohlke/litrl"
+STATIC_SPACE_REPO_TYPE = "space"
+SERVER_SPACE_REPO = "c-gohlke/litrl-demo"
+SERVER_SPACE_REPO_TYPE = "space"
+
+
+def deploy_static(root: Path, api: HfApi) -> None:
     hf_readme_path = "README.md"
-    local_readme_path = "README.md"
+    local_readme_path = root.joinpath("demo", "frontend", "README.md")
     api.create_commit(
         repo_id=STATIC_SPACE_REPO,
         repo_type=STATIC_SPACE_REPO_TYPE,
@@ -14,7 +19,7 @@ def deploy_static(root, api: HfApi) -> None:
             CommitOperationAdd(
                 path_in_repo=hf_readme_path,
                 path_or_fileobj=local_readme_path,
-            )
+            ),
         ],
         commit_message="Update Space",
     )
@@ -27,19 +32,15 @@ def deploy_static(root, api: HfApi) -> None:
     )
 
 
-def deploy_server(root, api: HfApi) -> None:
-    SERVER_SPACE_REPO = "c-gohlke/litrl-demo"
-    SERVER_SPACE_REPO_TYPE = "space"
-
+def deploy_server(root: Path, api: HfApi) -> None:
     # # TODO tmpfile README.md
-    operations: list[CommitOperationAdd] = []
-    for file in ["Dockerfile", "package.json"]:
-        operations.append(
-            CommitOperationAdd(
-                path_in_repo=file,
-                path_or_fileobj=file,
-            )
+    operations: list[CommitOperationAdd] = [
+        CommitOperationAdd(
+            path_in_repo=file,
+            path_or_fileobj=root.joinpath("demo", "frontend", file),
         )
+        for file in ["Dockerfile", "package.json"]
+    ]
     api.create_commit(
         repo_id=SERVER_SPACE_REPO,
         repo_type=SERVER_SPACE_REPO_TYPE,
@@ -50,14 +51,14 @@ def deploy_server(root, api: HfApi) -> None:
         repo_id=SERVER_SPACE_REPO,
         repo_type=SERVER_SPACE_REPO_TYPE,
         path_in_repo="dist",
-        folder_path="dist",
+        folder_path=root.joinpath("demo", "frontend", "dist"),
     )
 
 
 if __name__ == "__main__":
-    import pyrootutils  # type: ignore[import]
+    import pyrootutils
 
-    root=  pyrootutils.setup_root(__file__)
+    root = pyrootutils.setup_root(__file__)
     login(token=os.environ.get("HUGGINGFACE_TOKEN"))
     api = HfApi()
     deploy_static(root, api)

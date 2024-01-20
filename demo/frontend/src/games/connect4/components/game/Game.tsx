@@ -37,7 +37,7 @@ const human_player = 1;
 const bot_player = 2;
 const apiUrl = import.meta.env.VITE_API_URL; // "https://c-gohlke-litrl-api.hf.space" or "http://0.0.0.0:7860"
 
-async function reset(setGrid: any, setDone: any, setPlayerTurn): Promise<void> {
+async function reset(setGrid: any, setDone: any, setPlayerTurn: any): Promise<void> {//TODO  remove any
   let res = await axios.get(apiUrl + "/connect_four/reset");
   console.log("response post action is", res);
   setGrid(res.data["grid"]);

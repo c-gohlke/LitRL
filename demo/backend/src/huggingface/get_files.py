@@ -2,6 +2,7 @@ from pathlib import Path
 
 import yaml
 from huggingface_hub import hf_hub_download
+
 from src.constants import MODEL_REPO, MODEL_REPO_TYPE
 
 

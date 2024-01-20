@@ -1,8 +1,10 @@
-if __name__ == "__main__":
+if __name__ == "__main__":  # noqa: INP001
     import os
+
     import pyrootutils
     from huggingface_hub import CommitOperationAdd, HfApi, login
     from huggingface_hub.utils._errors import RepositoryNotFoundError
+
     root = pyrootutils.setup_root(search_from=__file__)
     login(token=os.environ.get("HUGGINGFACE_TOKEN"))
     api = HfApi()
@@ -22,24 +24,13 @@ if __name__ == "__main__":
             space_secrets=[{"HUGGINGFACE_TOKEN", os.environ.get("HUGGINGFACE_TOKEN")}],
         )
 
-    operations = []
-    hf_dockerfile_path = "Dockerfile"
-    local_dockerfile_path = root.joinpath("demo", "backend", "Dockerfile")
-    operations.append(
+    operations = [
         CommitOperationAdd(
-            path_in_repo=hf_dockerfile_path,
-            path_or_fileobj=local_dockerfile_path,
+            path_in_repo=file,
+            path_or_fileobj=root.joinpath("demo", "backend", file),
         )
-    )
-
-    hf_readme_path = "README.md"
-    local_readme_path = root.joinpath("demo", "backend", "README.md")
-    operations.append(
-        CommitOperationAdd(
-            path_in_repo=hf_readme_path,
-            path_or_fileobj=local_readme_path,
-        )
-    )
+        for file in ["Dockerfile", "README.md", "run.py"]
+    ]
     api.create_commit(
         repo_id=SPACE_REPO,
         repo_type=SPACE_REPO_TYPE,

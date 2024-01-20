@@ -12,4 +12,4 @@ RUN mkdir -p /.cache/torchrl \
     && chmod -R 777 /.cache/huggingface
 
 # Runtime args
-CMD .venv/bin/python run.py
+CMD python run.py

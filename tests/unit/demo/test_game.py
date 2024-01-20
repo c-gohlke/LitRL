@@ -1,7 +1,11 @@
+from typing import TYPE_CHECKING
+
 from fastapi.testclient import TestClient
 
 from fixtures.fastapi import FastapiFixtures
-from litrl.env.typing import GymId
+
+if TYPE_CHECKING:
+    from litrl.env.typing import GymId
 
 
 class TestGame(FastapiFixtures):

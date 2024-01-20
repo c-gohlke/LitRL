@@ -1,16 +1,15 @@
 from typing import Any, Self
 
 from loguru import logger
-from src.typing import AgentType, CpuConfig, RolloutPolicy
 
 from litrl import make_multiagent
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
-from litrl.env.connect_four import Board, ConnectFour
-from litrl.env.set_state import set_state
+from litrl.env.connect_four import ConnectFour
 from litrl.model.sac.multi_agent import OnnxSacDeterministicMultiAgent
+from src.typing import AgentType, CpuConfig, RolloutPolicy
 
 
 class AppState:
