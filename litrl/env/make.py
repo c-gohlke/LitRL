@@ -10,12 +10,12 @@ from loguru import logger
 from stable_baselines3.common.atari_wrappers import ClipRewardEnv, EpisodicLifeEnv, MaxAndSkipEnv, NoopResetEnv
 
 from litrl.env.connect_four import ConnectFour
-from litrl.env.typing import GYM_IDS, MULTI_AGENT_IDS, GymId, MultiAgentId
+from litrl.env.typing import GYM_IDS, MULTI_AGENT_IDS, ConfigMultiAgentId, GymId
 from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
 
 
 def make_multiagent(
-    id: MultiAgentId,  # noqa: A002
+    id: ConfigMultiAgentId,  # noqa: A002
     **kwargs: Any,
 ) -> ConnectFour:
     if id not in MULTI_AGENT_IDS:

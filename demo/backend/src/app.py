@@ -6,17 +6,17 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from gymnasium.wrappers.record_video import RecordVideo
+from loguru import logger
+from pydantic import BaseModel
+from src.app_state import AppState
+from src.huggingface.huggingface_client import HuggingFaceClient
+from src.typing import CpuConfig
+
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.common.agent import RandomAgent
 from litrl.env.connect_four import ConnectFour
 from litrl.env.make import make
-from litrl.env.typing import SingleAgentId
-from loguru import logger
-from pydantic import BaseModel
-
-from src.app_state import AppState
-from src.huggingface.huggingface_client import HuggingFaceClient
-from src.typing import CpuConfig
+from litrl.env.typing import GymId
 
 
 def stream_mp4(mp4_path: Path) -> StreamingResponse:
@@ -42,15 +42,17 @@ def step(env: ConnectFour, action: int) -> GridResponseType:
 
 def observe(env: ConnectFour) -> GridResponseType:
     obs = env.observe("player_1")
-    done = env.terminations[env.agent_selection] or env.truncations[env.agent_selection]
-    return {"grid": obs["observation"].tolist(), "done": done}
+    return GridResponseType(
+        grid=obs["observation"].tolist(),
+        done=bool(env.terminations[env.agent_selection] or env.truncations[env.agent_selection]),  # TODO why needed?
+    )
 
 
 def create_app() -> FastAPI:
     app = FastAPI()
 
     @app.get("/")
-    async def to_docs():
+    async def to_docs() -> RedirectResponse:
         return RedirectResponse("/docs")
 
     @app.post(path="/connect_four/play", response_model=GridResponseType)
@@ -80,8 +82,12 @@ def create_app() -> FastAPI:
         app_state: Annotated[AppState, Depends(dependency=AppState)],
     ) -> float:
         if isinstance(app_state.agent, MCTSAgent):
-            return app_state.agent.mcts._root.visits / app_state.cpu_config.simulations
-        return 1
+            if app_state.cpu_config.simulations is None:
+                raise ValueError
+            return float(
+                app_state.agent.mcts._root.visits / app_state.cpu_config.simulations
+            )  # TODO why needed?  # noqa:SLF001
+        return 1.0
 
     @app.get(path="/connect_four/reset", response_model=GridResponseType)
     def endpoint_reset(
@@ -92,7 +98,7 @@ def create_app() -> FastAPI:
 
     @app.get(path="/get_huggingface_video")
     def endpoint_get_huggingface_video(
-        env_id: SingleAgentId,
+        env_id: GymId,
         hf_client: Annotated[HuggingFaceClient, Depends(dependency=HuggingFaceClient)],
     ) -> StreamingResponse:
         hf_client.mp4_paths[env_id]
@@ -100,7 +106,7 @@ def create_app() -> FastAPI:
 
     @app.get(path="/get_env_video")
     def endpoint_get_env_video(
-        env_id: SingleAgentId,
+        env_id: GymId,
     ) -> StreamingResponse:
         env = make(id=env_id, render_mode="rgb_array")
         env = RecordVideo(
@@ -108,29 +114,30 @@ def create_app() -> FastAPI:
             video_folder="tmp",
         )
         env.reset(seed=123)
+
+        if env.video_recorder is None:
+            msg = "env.video_recorder is None"
+            raise ValueError(msg)
+
         agent = RandomAgent[Any, Any]()
         terminated, truncated = False, False
         while not (terminated or truncated):
-            action = agent.get_action(env=env)
+            action = agent.get_action(env=env)  # type: ignore[arg-type]
             _, _, terminated, truncated, _ = env.step(action=action)
             env.render()
         env.video_recorder.close()
         return stream_mp4(mp4_path=Path(env.video_recorder.path))
 
     @app.exception_handler(exc_class_or_status_code=RequestValidationError)
-    async def validation_exception_handler(
-        request: Request, exc: RequestValidationError
-    ) -> JSONResponse:
+    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
         logger.debug(f"url: {request.url}")
         if hasattr(request, "_body"):
-            logger.debug(f"body: {request._body}")
+            logger.debug(f"body: {request._body.decode()}")  # noqa: SLF001
         logger.debug(f"header: {request.headers}")
         logger.error(f"{request}: {exc}")
-        exc_str = f"{exc}".replace("\n", " ").replace("   ", " ")
+        exc_str = str(exc).replace("\n", " ").replace("   ", " ")
         content = {"status_code": 10422, "message": exc_str, "data": None}
-        return JSONResponse(
-            content=content, status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
-        )
+        return JSONResponse(content=content, status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
 
     app.add_middleware(
         middleware_class=CORSMiddleware,
@@ -140,26 +147,3 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     return app
-
-
-if __name__ == "__main__":
-    import argparse
-
-    import uvicorn
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--host", type=str, default="0.0.0.0")
-    parser.add_argument("--port", type=int, default=7860)
-    parser.add_argument("--log", type=str, default="info")
-    parser.add_argument("--reload", action="store_true", help="Reload flag")
-    args = parser.parse_args()
-
-    config = uvicorn.Config(
-        app=create_app(),
-        host=args.host,
-        port=args.port,
-        log_level=args.log,
-        reload=args.reload,
-    )
-    server = uvicorn.Server(config=config)
-    server.run()

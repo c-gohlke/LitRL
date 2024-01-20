@@ -13,10 +13,22 @@ authors = [
 description = "Implementation of RL algorithms in PyTorch Lightning"
 readme = "README.md"
 requires-python = ">=3.11"
+keywords = [
+  "pytorch",
+  "reinforcement-learning",
+  "machine-learning",
+  "mypy",
+  "pytorch-lightning",
+  "huggingface",
+]
 classifiers = [
-    "Programming Language :: Python :: 3.11 :: Only",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
   "lightning~=2.1.2",
@@ -30,7 +42,8 @@ dependencies = [
   "onnxruntime==1.16.3",
   "scipy==1.11.4",
   "huggingface-hub==0.19.4",
-  "mlflow==2.9.2"
+  "mlflow==2.9.2",
+  "torchrl",  # no version specified because of crashes. Using 0.2.1 locally
 ]
 
 [project.optional-dependencies]
@@ -47,9 +60,12 @@ dev = [
   "sphinx==7.2.6",
   "myst-parser==2.0.0",
   "sphinx-rtd-theme==2.0.0",
+  "types-PyYAML==6.0.12.12"
 ]
-all = [
-  "torchrl~=0.2.1",
+demo = [
+  "fastapi==0.104.1",
+  "uvicorn==0.25.0",
+  "moviepy==1.0.3"
 ]
 
 [project.urls]

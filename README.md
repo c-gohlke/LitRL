@@ -40,6 +40,20 @@ source .venv/bin/activate
 bash scripts/train/sac_connect4.sh
 ```
 
+## Run demo locally
+
+```bash
+python demo/backend/run.py
+```
+
+In a separate terminal
+
+```bash
+cd demo/frontend
+npm install
+npm run dev
+```
+
 ## References
 
 The code structure was influenced by implementations in:

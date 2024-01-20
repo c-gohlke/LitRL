@@ -1,6 +1,6 @@
 import os
 
-from huggingface_hub import HfApi, login  # type: ignore[import]
+from huggingface_hub import HfApi, login
 from loguru import logger
 
 from .get_environments import get_environments
@@ -9,7 +9,7 @@ from .get_files import get_mp4_paths
 
 class HuggingFaceClient:
     def __init__(self) -> None:
-        login(  # type: ignore[no-untyped-call]
+        login(
             token=os.environ.get("HUGGINGFACE_TOKEN"),
             add_to_git_credential=True,
             new_session=False,

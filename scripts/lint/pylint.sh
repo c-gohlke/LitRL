@@ -1,1 +1,1 @@
-.venv/bin/pylint litrl tests
+.venv/bin/pylint litrl tests demo/backend

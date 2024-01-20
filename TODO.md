@@ -1,4 +1,3 @@
-
 # TODO
 
 ## LitRL
@@ -31,9 +30,22 @@ val run n times instead of rolling window
 
 ## Demo
 
+### Backend
+
+only login to hf once
+
+Connect to AWS database https://aws.amazon.com/rds/?p=ft&c=db&z=3
+using alembic and sqlmodel
+
 lint everything
 
+reload fix
+
+### Frontend
+
 superhuman default Connect4 opponent
+
+lint everything
 
 ## Future features
 

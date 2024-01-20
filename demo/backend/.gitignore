@@ -1,7 +1,0 @@
-tmp
-build
-*cache*
-.vscode
-gradio_app
-.venv
-*.egg-info

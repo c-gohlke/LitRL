@@ -1,6 +1,6 @@
 import warnings
 from abc import ABC
-from typing import Generic, Literal, Protocol, Self, TypeAlias, TypedDict, TypeVar, runtime_checkable
+from typing import Generic, Literal, Protocol, Self, TypedDict, TypeVar, runtime_checkable
 
 with warnings.catch_warnings():
     warnings.filterwarnings(action="ignore", category=DeprecationWarning)
@@ -11,12 +11,10 @@ from typing import Any, cast, get_args
 from gymnasium.spaces import Space
 from pettingzoo.utils import agent_selector
 
-SingleAgentId = Literal["cartpole", "lunar_lander", "breakout"]
-GYM_IDS = ["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
-MultiAgentId = Literal["connect_four"]
-MULTI_AGENT_IDS = cast(list[MultiAgentId], get_args(MultiAgentId))
-EnvId = SingleAgentId | MultiAgentId
-GymId: TypeAlias = str
+ConfigSingleAgentId = Literal["cartpole", "lunar_lander", "breakout"]
+ConfigMultiAgentId = Literal["connect_four"]
+ConfigEnvId = ConfigSingleAgentId | ConfigMultiAgentId
+GymId = Literal["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
 MaskType = TypeVar("MaskType")
@@ -25,10 +23,12 @@ ObsType_co = TypeVar("ObsType_co", covariant=True)
 ObsShape = TypeVar("ObsShape", bound=Shape)
 MaskShape = TypeVar("MaskShape")
 AgentID = TypeVar("AgentID")
+MULTI_AGENT_IDS = cast(list[ConfigMultiAgentId], get_args(ConfigMultiAgentId))
+GYM_IDS = cast(list[GymId], get_args(GymId))
 
 
 class MaskedObs(TypedDict, Generic[ObsType, MaskType]):
-    obs: ObsType  # NDArray[ObsShape, Float64]
+    observation: ObsType  # NDArray[ObsShape, Float64]
     action_mask: MaskType  # NDArray[Shape[MaskShape], Int64]
 
 
@@ -56,7 +56,7 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
     def action_space(self) -> Space[ActType]:
         ...
 
-    def __init__(self, env_id: EnvId, **kwargs: Any) -> None:
+    def __init__(self, env_id: ConfigEnvId, **kwargs: Any) -> None:
         del env_id, kwargs
         ...
 

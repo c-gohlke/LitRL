@@ -1,13 +1,14 @@
 from fastapi.testclient import TestClient
+from typing import Generator
 from fastapi import FastAPI
-from src.app import CpuConfig, create_app
+from demo.backend.src.app import create_app
+from demo.backend.src.typing import CpuConfig
 import pytest
 from typing import Any
 from litrl.common.agent import Agent
-from litrl.env.set_state import flatten_board
-from litrl.env.connect_four import Board
-from src.typing import AgentType
-from src.app_state import AppState
+from litrl.env.connect_four import Board, flatten_board
+from demo.backend.src.typing import AgentType
+from demo.backend.src.app_state import AppState
 
 class FastapiFixtures:
     @pytest.fixture()
@@ -39,7 +40,7 @@ class FastapiFixtures:
         }
 
     @pytest.fixture()
-    def app_state(self)->AppState:
+    def app_state(self)->Generator[AppState, None, None]:
         app_state = AppState()
         yield app_state
         app_state.env.reset()

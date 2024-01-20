@@ -1,1 +1,1 @@
-.venv/bin/vulture litrl vulture_whitelist.txt
+.venv/bin/vulture litrl demo/backend vulture_whitelist.txt 

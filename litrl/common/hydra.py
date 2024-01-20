@@ -9,7 +9,7 @@ from loguru import logger
 from omegaconf import DictConfig, OmegaConf
 
 from litrl.common.mlflow import get_mlflow_run_id
-from litrl.env.typing import EnvId
+from litrl.env.typing import ConfigEnvId
 from litrl.model.base_module import ModelId
 from litrl.schema.config import ConfigSchema
 
@@ -38,7 +38,7 @@ def omegaconf_to_schema(cfg: DictConfig) -> ConfigSchema[Any]:
 
 
 def get_config(
-    env: EnvId,
+    env: ConfigEnvId,
     model: ModelId,
     overrides: list[str] | None = None,
 ) -> ConfigSchema[Any]:

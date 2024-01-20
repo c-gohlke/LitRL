@@ -1,8 +1,7 @@
 from pathlib import Path
 
-import yaml  # type: ignore[import]
-from huggingface_hub import hf_hub_download  # type: ignore[import]
-
+import yaml
+from huggingface_hub import hf_hub_download
 from src.constants import MODEL_REPO, MODEL_REPO_TYPE
 
 
@@ -30,8 +29,4 @@ def get_best(env: str, filename: str = "demo.mp4") -> Path:
 
     best_model = max(model_results, key=lambda model: model_results[model])
     hf_gif_path = f"models/{env}/{best_model_type}/{best_model}/{filename}"
-    return Path(
-        hf_hub_download(
-            repo_id=MODEL_REPO, repo_type=MODEL_REPO_TYPE, filename=hf_gif_path
-        )
-    )
+    return Path(hf_hub_download(repo_id=MODEL_REPO, repo_type=MODEL_REPO_TYPE, filename=hf_gif_path))

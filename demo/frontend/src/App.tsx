@@ -37,7 +37,7 @@ const App: React.FC = () => {
           <Menu />
           <IonRouterOutlet id="main">
             <Route path="/" exact={true}>
-              <Redirect to="/folder/LunarLander-v2" />
+              <Redirect to="/folder/ConnectFour" />
             </Route>
             <Route path="/folder/:name" exact={true}>
               <Page />

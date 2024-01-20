@@ -1,8 +1,7 @@
 from huggingface_hub import HfApi, CommitOperationAdd, login  # type: ignore[import]
 import os
 
-
-def deploy_static(api: HfApi) -> None:
+def deploy_static(root, api: HfApi) -> None:
     STATIC_SPACE_REPO = "c-gohlke/litrl"
     STATIC_SPACE_REPO_TYPE = "space"
 
@@ -28,7 +27,7 @@ def deploy_static(api: HfApi) -> None:
     )
 
 
-def deploy_server(api: HfApi) -> None:
+def deploy_server(root, api: HfApi) -> None:
     SERVER_SPACE_REPO = "c-gohlke/litrl-demo"
     SERVER_SPACE_REPO_TYPE = "space"
 
@@ -58,9 +57,8 @@ def deploy_server(api: HfApi) -> None:
 if __name__ == "__main__":
     import pyrootutils  # type: ignore[import]
 
-    pyrootutils.setup_root(__file__, cwd=True)
+    root=  pyrootutils.setup_root(__file__)
     login(token=os.environ.get("HUGGINGFACE_TOKEN"))
     api = HfApi()
-    os.system("npm run build")
-    deploy_static(api)
-    deploy_server(api)
+    deploy_static(root, api)
+    deploy_server(root, api)

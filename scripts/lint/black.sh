@@ -1,1 +1,1 @@
-.venv/bin/black litrl tests
+.venv/bin/black litrl tests demo/backend

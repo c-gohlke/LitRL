@@ -1,1 +1,1 @@
-.venv/bin/isort litrl tests
+.venv/bin/isort litrl tests demo/backend

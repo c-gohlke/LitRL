@@ -1,11 +1,10 @@
 FROM python:3.11
 
-COPY ./Makefile /opt/Makefile
-COPY ./pyproject.toml /opt/pyproject.toml
 WORKDIR /opt
-RUN make .venv
+RUN pip install "litrl[demo]==0.0.11"
 
 COPY ./src /opt/src
+COPY ./run.py /opt/run.py
 
 RUN mkdir -p /.cache/torchrl \
     && mkdir -p /.cache/huggingface \
@@ -13,4 +12,4 @@ RUN mkdir -p /.cache/torchrl \
     && chmod -R 777 /.cache/huggingface
 
 # Runtime args
-CMD .venv/bin/python -m src.app
+CMD .venv/bin/python run.py

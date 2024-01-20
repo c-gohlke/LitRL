@@ -1,1 +1,1 @@
-.venv/bin/ruff litrl tests --fix
+.venv/bin/ruff litrl tests demo/backend --fix
