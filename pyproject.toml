@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.11"
+version = "0.0.12"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -76,7 +76,7 @@ Homepage = "https://github.com/c-gohlke/LightningRL"
 include = ["litrl*"]
 
 [tool.commitizen]
-version = "0.0.11"
+version = "0.0.12"
 update_changelog_on_bump = true
 version_files = [
     "litrl/_version.py:__version__",
