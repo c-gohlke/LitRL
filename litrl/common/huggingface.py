@@ -19,7 +19,7 @@ from moviepy.editor import VideoFileClip
 from pydantic import RootModel
 from requests.exceptions import ConnectionError
 
-from litrl import __version__ as litrl_version
+from litrl import _version as litrl_version
 from litrl.model.base_module import LitRLModule
 
 if TYPE_CHECKING:
