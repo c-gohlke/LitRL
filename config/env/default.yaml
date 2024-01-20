@@ -1,13 +1,13 @@
-# @package algo.cfg
+# @package model.cfg
 
 env_id: ???
 
 env_fabric:
   _target_: litrl.make
-  id: ${algo.cfg.env_id}
+  id: ${model.cfg.env_id}
 
 val_env_fabric:
   _target_: litrl.make
-  id: ${algo.cfg.env_id}
+  id: ${model.cfg.env_id}
   val: True
   render_each_n_episodes: 1

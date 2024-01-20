@@ -1,19 +1,22 @@
 import warnings
 from abc import ABC
-from typing import Generic, Literal, Protocol, Self, TypedDict, TypeVar, runtime_checkable
+from typing import Generic, Literal, Protocol, Self, TypeAlias, TypedDict, TypeVar, runtime_checkable
 
 with warnings.catch_warnings():
     warnings.filterwarnings(action="ignore", category=DeprecationWarning)
     from nptyping import Shape
 
-from typing import Any
+from typing import Any, cast, get_args
 
 from gymnasium.spaces import Space
 from pettingzoo.utils import agent_selector
 
 SingleAgentId = Literal["cartpole", "lunar_lander", "breakout"]
+GYM_IDS = ["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
 MultiAgentId = Literal["connect_four"]
+MULTI_AGENT_IDS = cast(list[MultiAgentId], get_args(MultiAgentId))
 EnvId = SingleAgentId | MultiAgentId
+GymId: TypeAlias = str
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
 MaskType = TypeVar("MaskType")
@@ -42,6 +45,7 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
     """
 
     def get_wrapper_attr(self, attribute: str) -> Any:
+        del attribute
         raise NotImplementedError
 
     @property
@@ -53,6 +57,7 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
         ...
 
     def __init__(self, env_id: EnvId, **kwargs: Any) -> None:
+        del env_id, kwargs
         ...
 
     def step(
@@ -93,19 +98,21 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
     terminations: dict[str, int]
     infos: dict[str, Any]
     _cumulative_rewards: dict[str, float]
-    rewards: dict[str, float]
     _agent_selector: agent_selector
 
     def step(self, action: ActType) -> None:
+        del action
         raise NotImplementedError
 
     def last(self) -> tuple[ObsType_co, float, bool, bool, dict[str, Any]]:
         raise NotImplementedError
 
     def observe(self, agent: AgentID) -> ObsType_co:
+        del agent
         raise NotImplementedError
 
     def action_space(self, agent: AgentID) -> Space[ActType]:
+        del agent
         raise NotImplementedError
 
     def reset(
@@ -113,6 +120,7 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
         seed: int | None = None,
         options: dict[str, Any] | None = None,
     ) -> None:
+        del seed, options
         raise NotImplementedError
 
     def close(self) -> None:

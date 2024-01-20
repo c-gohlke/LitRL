@@ -10,7 +10,7 @@ from loguru import logger
 from stable_baselines3.common.atari_wrappers import ClipRewardEnv, EpisodicLifeEnv, MaxAndSkipEnv, NoopResetEnv
 
 from litrl.env.connect_four import ConnectFour
-from litrl.env.typing import EnvId, MultiAgentId
+from litrl.env.typing import GYM_IDS, MULTI_AGENT_IDS, GymId, MultiAgentId
 from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
 
 
@@ -18,27 +18,30 @@ def make_multiagent(
     id: MultiAgentId,  # noqa: A002
     **kwargs: Any,
 ) -> ConnectFour:
-    if id != "connect_four":
+    if id not in MULTI_AGENT_IDS:
         msg = f"Unsupported multiagent environment: {id}"
         raise NotImplementedError(msg)
     return ConnectFour(**kwargs)
 
 
 def make(
-    id: EnvId,  # noqa: A002
+    id: GymId,  # noqa: A002
     *,
     val: bool = False,
     **kwargs: Any,
 ) -> gym.Env[Any, Any]:
+    if id not in [*GYM_IDS, *MULTI_AGENT_IDS]:
+        msg = f"Unsupported multiagent environment: {id}"
+        raise NotImplementedError(msg)
     logger.debug(f"Creating environment: {id}")
     render_mode = "rgb_array" if val else kwargs.pop("render_mode", None)
     render_each_n_episodes = kwargs.pop("render_each_n_episodes", 1)
     opponent = kwargs.pop("opponent", None)
     env: gym.Env[Any, Any]
     match id:
-        case "cartpole":
+        case "CartPole-v1":
             env = gym.make(id="CartPole-v1", render_mode=render_mode, **kwargs)
-        case "breakout":
+        case "BreakoutNoFrameskip-v4":
             env = gym.make("BreakoutNoFrameskip-v4", render_mode=render_mode, **kwargs)
             env = NoopResetEnv(env, noop_max=30)
             env = MaxAndSkipEnv(env, skip=4)
@@ -54,7 +57,7 @@ def make(
                 make_multiagent("connect_four", render_mode=render_mode, **kwargs),
                 opponent=opponent,
             )
-        case "lunar_lander":
+        case "LunarLander-v2":
             env = ClipRewardWrapper(
                 env=gym.make(id="LunarLander-v2", render_mode=render_mode, **kwargs),
                 min_reward=-1,

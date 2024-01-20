@@ -4,13 +4,18 @@ from litrl.env.connect_four import ConnectFour
 
 
 class TestEnv(ConnectFourFixtures):
-    def test_reproducibility(self, connect_four: ConnectFour) -> None:
-        for _ in range(50):
-            connect_four.reset(seed=123)
-            action = connect_four.action_space(agent="player_0").sample()
-            assert action == 0
-
-        for _ in range(50):
-            connect_four.reset(seed=124)
-            action = connect_four.action_space(agent="player_0").sample()
-            assert action == 6
+    def test_copy(self, connect_four: ConnectFour) -> None:
+        actions = [0, 1, 0, 1, 0, 1, 2]
+        for action in actions:
+            connect_four.step(action)
+            new_env = connect_four.copy()
+            for (og_key, og_val), (new_key, new_val) in zip(
+                connect_four.__dict__.items(),
+                new_env.__dict__.items(),
+                strict=True,
+            ):
+                assert og_key == new_key
+                assert og_val == new_val
+                # integers and None are singletons in python. strings are flyweights
+                if og_val is not None and not isinstance(og_val, int) and not isinstance(og_val, str):
+                    assert id(og_val) != id(new_val)

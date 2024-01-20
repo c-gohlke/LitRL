@@ -4,8 +4,8 @@ from typing import Generic, Literal, Self
 from pydantic import field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from litrl.algo.base_module import LitRLModule
 from litrl.env.type_vars import EnvType
+from litrl.model.base_module import LitRLModule
 from litrl.schema.instantiator import InstantiatorClass
 from litrl.schema.model import ModelConfigSchema
 from litrl.schema.trainer import TrainerSchema

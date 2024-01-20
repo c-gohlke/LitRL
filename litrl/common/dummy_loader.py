@@ -7,6 +7,7 @@ from torch.utils.data import DataLoader, Dataset
 
 class DummyDataset(Dataset[Generator[None, None, None]]):
     def __getitem__(self, index: int) -> Generator[None, None, None]:
+        del index
         yield None
 
     def __len__(self) -> int:

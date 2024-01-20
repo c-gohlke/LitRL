@@ -1,16 +1,19 @@
 # LitRL
 
-This repository implements Reinforcement Learning algorithms using **PyTorch Lightning**, **TorchRL** and **MLFlow**. Deployed on [Huggingface](https://huggingface.co/collections/c-gohlke/litrl-65a6869c3bb0e70b416a18b6).
+[![python](https://img.shields.io/pypi/pyversions/litrl)](https://pypi.python.org/pypi/litrl)
+[![pypi](https://img.shields.io/pypi/v/litrl.svg)](https://pypi.python.org/pypi/litrl)
+[![license](https://img.shields.io/pypi/l/litrl.svg)](https://pypi.python.org/pypi/litrl)
+[![Tests Status](./reports/junit/junit-badge.svg?dummy=8484744)](./reports/junit/report.html)
+[![Coverage Status](./reports/coverage/coverage-badge.svg?dummy=8484744)](./reports/coverage/index.html)
+[![mypy](http://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![docs](https://img.shields.io/readthedocs/litrl)](https://readthedocs.org/projects/litrl/)
+
+[**Demo**](https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour) | [**🤗 Models**](https://huggingface.co/c-gohlke/litrl)
+
+This repository implements Reinforcement Learning algorithms using **PyTorch Lightning**, **TorchRL**, **Hydra**, and **MLFlow**. Deployed on [Huggingface](https://huggingface.co/collections/c-gohlke/litrl-65a6869c3bb0e70b416a18b6).
 
 It is optimised for code readability, expandability, and provides a structure for Reinforcement Learning research.
-
-## Demo
-
-Trained models are available for the following environments, along with run results and reproduction instructions (TODO).
-
-- [Cartpole](https://c-gohlke-litrl-demo.hf.space/folder/CartPole-v1)
-- [LunarLander](https://c-gohlke-litrl-demo.hf.space/folder/LunarLander-v2)
-- [Connect4](https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour)
 
 ## Get Started
 

@@ -51,7 +51,12 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
                 self.agent_selection = self._agent_selector.next()
 
     def copy(self) -> "ConnectFour":
-        return deepcopy(self.unwrapped)
+        new_env = deepcopy(self)
+        # for some reason, deepcopy doesn't copy everything (e.g. agent_selection) as expected
+        for key, val in self.__dict__.items():
+            if key not in new_env.__dict__ or key == "board":
+                setattr(new_env, key, deepcopy(val))
+        return new_env
 
     def reset(
         self,

@@ -1,7 +1,7 @@
 defaults:
   - _self_
   - env: default
-  - algo: dqn
+  - model: dqn
   - override hydra/hydra_logging: disabled
   - override hydra/job_logging: disabled  
 
@@ -13,12 +13,12 @@ hydra:
     dir: .
 
 tags:
-  algo: ${algo._target_}
-  env: ${algo.cfg.env_id}
+  model: ${model._target_}
+  env: ${model.cfg.env_id}
   run_id: ${run_id}
 
 load_path: latest
-algo:
+model:
   _target_: ???  # taken from model
   cfg:
     seed: 123

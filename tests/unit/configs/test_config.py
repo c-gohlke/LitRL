@@ -2,9 +2,9 @@ from typing import Any, cast
 
 import pytest
 
-from litrl.algo.sac.model import Sac
 from litrl.common.hydra import get_config
 from litrl.env.typing import SingleAgentEnv
+from litrl.model.sac.model import Sac
 from litrl.schema.config import ConfigSchema
 
 

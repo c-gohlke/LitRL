@@ -23,7 +23,7 @@ class Node(Generic[EdgeType], ABC):
             value_strategy = Winrate()
         self.parent_edge: EdgeType = parent_edge
         self.edges: dict["MctsActionType", Edge] = {}
-        self._exploration_coef = exploration_coef
+        self.exploration_coef = exploration_coef
         self.value_strategy = value_strategy
         self.root_player_turn = root_player_turn
 

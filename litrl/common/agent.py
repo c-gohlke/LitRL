@@ -9,7 +9,10 @@ from litrl.env.typing import ActType, AgentID, MaskedObs, MaskShape, MultiAgentE
 
 class Agent(ABC, Generic[EnvType, ActType]):
     def __init__(self, np_random: np.random.Generator | None = None) -> None:
-        self.np_random = np_random if np_random is not None else np.random.default_rng()
+        self._np_random = np_random if np_random is not None else np.random.default_rng()
+
+    def seed(self, seed: int | None = None) -> None:
+        self._np_random = np.random.default_rng(seed=seed)
 
     @abstractmethod
     def get_action(self, env: EnvType) -> ActType:
@@ -39,5 +42,5 @@ class RandomMultiAgent(
         env: MultiAgentEnv[MaskedObs[ObsShape, MaskShape], ActType, AgentID],
     ) -> ActType:
         obs = env.observe(env.unwrapped.agent_selection)
-        action_space = env.action_space(env.unwrapped.agent_selection)
-        return action_space.sample(obs["action_mask"])
+        valid_actions = obs["action_mask"] == 1
+        return self._np_random.choice(np.where(valid_actions)[0])  # type: ignore[no-any-return]

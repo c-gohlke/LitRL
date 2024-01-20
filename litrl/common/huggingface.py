@@ -2,7 +2,7 @@ import os
 import uuid
 import warnings
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import git
 import torch
@@ -20,7 +20,10 @@ from pydantic import RootModel
 from requests.exceptions import ConnectionError
 
 from litrl import __version__ as litrl_version
-from litrl.algo.base_module import LitRLModule
+from litrl.model.base_module import LitRLModule
+
+if TYPE_CHECKING:
+    from hydra.conf import HydraConf
 
 MODEL_REPO = "c-gohlke/litrl"
 DATASET_REPO = "c-gohlke/litrl"
@@ -59,7 +62,6 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.model_name = model_name
         self.model_operations: list[CommitOperationAdd] = []
         self.dataset_operations: list[CommitOperationAdd] = []
-        self.space_operations: list[CommitOperationAdd] = []
         self.upload_model = upload_model
         self.upload_dataset = upload_dataset
         self.upload_space = upload_space
@@ -355,7 +357,12 @@ class HuggingfaceCallback(ModelCheckpoint):
         )
 
     def _update_hydra(self) -> None:
-        hydra_conf = HydraConfig.get()
+        instance = HydraConfig.instance()
+        if instance.cfg is None:
+            msg = "HydraConfig was not set"
+            logger.warning(msg)
+            return
+        hydra_conf: HydraConf = instance.cfg.hydra  # type: ignore[attr-defined]
         if hydra_conf.output_subdir is None:
             return
         hydra_dir = Path(hydra_conf.output_subdir)

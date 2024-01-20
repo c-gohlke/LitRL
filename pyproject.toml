@@ -14,7 +14,7 @@ description = "Implementation of RL algorithms in PyTorch Lightning"
 readme = "README.md"
 requires-python = ">=3.11"
 classifiers = [
-    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11 :: Only",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
@@ -33,15 +33,19 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = [
+dev = [
   "pytest==7.4.3",
   "types-python-dateutil==2.8.19.20240106",
   "types-PyYAML==6.0.12.12",
-  "types-requests==2.31.0.20240106"
+  "types-requests==2.31.0.20240106",
+  "vulture==2.11",
+  "commitizen==3.13.0",
+  "genbadge[all]==1.1.1",
+  "pytest-html==4.1.1",
+  "nbmake==1.4.6"
 ]
 all = [
   "torchrl~=0.2.1",
-  "commitizen==3.13.0"
 ]
 
 [project.urls]
@@ -61,6 +65,10 @@ version_files = [
 # Code Quality
 ## PYTEST
 [tool.pytest.ini_options]
+# addopts = "--capture=tee-sys"
+pythonpath = [
+  "."
+]
 filterwarnings = [
   "ignore:::.*mlflow",
   "ignore::DeprecationWarning",
@@ -89,6 +97,10 @@ line-length = 120
     "INP001", # no __init__ in tests folders
     "PLR2004", # assert allowed in tests
     "SLF001", # check private attributes allowed in tests
+]
+"*/*/*.ipynb" = [
+    "E402", # ignore import misconfigurations
+    "I001", # imports not at top of file
 ]
 
 ## PYLINT  only used for duplicate code detection

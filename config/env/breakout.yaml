@@ -1,4 +1,4 @@
-# @package algo.cfg
+# @package model.cfg
 
 defaults:
   - _self_

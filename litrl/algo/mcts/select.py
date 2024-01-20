@@ -13,7 +13,8 @@ class SelectionStrategy(ABC):
 
 def ucb_select_and_step(env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
     ucb_scores = {
-        action: edge.ucb(value_strategy=node.value_strategy, exploration_coef=1) for action, edge in node.edges.items()
+        action: edge.ucb(value_strategy=node.value_strategy, exploration_coef=node.exploration_coef)
+        for action, edge in node.edges.items()
     }
     action = max(ucb_scores, key=lambda action: ucb_scores[action])
     child = node.children[action]

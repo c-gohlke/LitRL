@@ -2,16 +2,15 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-import hydra
 import mlflow
 import pyrootutils
 from hydra import compose, initialize
 from loguru import logger
 from omegaconf import DictConfig, OmegaConf
 
-from litrl.algo.base_module import AlgoId
 from litrl.common.mlflow import get_mlflow_run_id
 from litrl.env.typing import EnvId
+from litrl.model.base_module import ModelId
 from litrl.schema.config import ConfigSchema
 
 VERSION_BASE: str = "1.3.2"
@@ -32,14 +31,6 @@ def register_resolvers() -> None:
         )
 
 
-def get_omegaconf(overrides: list[str] | None) -> DictConfig:
-    with hydra.initialize_config_dir(
-        config_dir=str(Path("config").absolute()),
-        version_base=VERSION_BASE,
-    ):
-        return hydra.compose(config_name="default", overrides=overrides)
-
-
 def omegaconf_to_schema(cfg: DictConfig) -> ConfigSchema[Any]:
     OmegaConf.resolve(cfg)
     logger.info(f"config is \n{OmegaConf.to_yaml(cfg)}")
@@ -48,7 +39,7 @@ def omegaconf_to_schema(cfg: DictConfig) -> ConfigSchema[Any]:
 
 def get_config(
     env: EnvId,
-    algo: AlgoId,
+    model: ModelId,
     overrides: list[str] | None = None,
 ) -> ConfigSchema[Any]:
     if overrides is None:
@@ -65,6 +56,6 @@ def get_config(
     with initialize(version_base=VERSION_BASE, config_path=relative_path):
         dict_config = compose(
             config_name="default",
-            overrides=[f"algo={algo}", f"env={env}", *overrides],
+            overrides=[f"model={model}", f"env={env}", *overrides],
         )
     return omegaconf_to_schema(cfg=dict_config)

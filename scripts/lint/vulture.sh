@@ -1,0 +1,1 @@
+.venv/bin/vulture litrl vulture_whitelist.txt
