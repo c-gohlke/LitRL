@@ -16,3 +16,4 @@ build/
 sourcery.yaml
 runs
 .coverage*
+reports
