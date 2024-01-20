@@ -1,7 +1,7 @@
 FROM python:3.11
 
 WORKDIR /opt
-RUN pip install "litrl[demo]==0.0.11"
+RUN pip install "litrl[demo]~=0.0.12"
 
 COPY ./src /opt/src
 COPY ./run.py /opt/run.py

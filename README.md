@@ -3,11 +3,11 @@
 [![python](https://img.shields.io/pypi/pyversions/litrl)](https://pypi.python.org/pypi/litrl)
 [![pypi](https://img.shields.io/pypi/v/litrl.svg)](https://pypi.python.org/pypi/litrl)
 [![license](https://img.shields.io/pypi/l/litrl.svg)](https://pypi.python.org/pypi/litrl)
-[![Tests Status](./badges/junit-badge.svg?dummy=8484744)](https://pypi.org/project/pytest/)
-[![Coverage Status](./badges/coverage-badge.svg?dummy=8484744)](https://pypi.org/project/pytest-cov/)
+[![Tests Status](https://github.com/c-gohlke/litrl/blob/main/badges/junit-badge.svg)](https://pypi.org/project/pytest/)
+[![Coverage Status](https://github.com/c-gohlke/litrl/blob/main/badges/coverage-badge.svg)](https://pypi.org/project/pytest-cov/)
 [![mypy](http://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![docs](https://img.shields.io/readthedocs/litrl)](https://readthedocs.org/projects/litrl/)
+[![docs](https://img.shields.io/readthedocs/litrl)](https://litrl.readthedocs.io/en/latest/)
 
 [**Demo**](https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour) | [**🤗 Models**](https://huggingface.co/c-gohlke/litrl)
 

@@ -12,6 +12,8 @@ github workflow/actions
 
 minmax algo connect4
 
+delete old repos
+
 reproducibility SAC
 
 plot more (Action std dev)
