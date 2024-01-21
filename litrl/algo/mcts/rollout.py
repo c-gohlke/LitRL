@@ -31,9 +31,8 @@ class VanillaRollout(RolloutStrategy):
             _, reward, terminated, truncated, _ = env.last()
 
         if env.unwrapped.agent_selection != as_player:
-            reward *= -1  # flip the sign. Reward observed from the opponent's perspective
-        # use scale from 0 to 1:
-        return max(reward, 0)
+            reward = -reward
+        return max(0, reward)
 
 
 class HardcodedRolloutAgent(Agent[Any, Any]):

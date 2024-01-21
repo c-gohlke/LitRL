@@ -2,6 +2,8 @@
 
 ## LitRL
 
+fix slow pytest editing
+
 huggingface vars should come from env variables
 
 when using manual hydra load, export config.yaml and overrides.yaml by hand
@@ -34,16 +36,12 @@ val run n times instead of rolling window
 
 ### Backend
 
-only login to hf once
-
 Connect to AWS database https://aws.amazon.com/rds/?p=ft&c=db&z=3
 using alembic and sqlmodel
 
 reload fix
 
 ### Frontend
-
-superhuman default Connect4 opponent
 
 lint everything
 

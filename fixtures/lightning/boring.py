@@ -6,9 +6,9 @@ from lightning.pytorch.utilities.types import STEP_OUTPUT
 from tensordict import TensorDict
 from torchrl.data import LazyMemmapStorage, TensorDictReplayBuffer
 
-from litrl.schema.model import ModelConfigSchema
 from litrl.schema.env import EnvSchema
-from litrl.schema.model import BufferSchema
+from litrl.schema.model import BufferSchema, ModelConfigSchema
+
 
 class BoringValRewardLoggingActor(BoringModel):
     default_config = ModelConfigSchema[Any](

@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.common.agent import RandomAgent
-from litrl.env.connect_four import ConnectFour
+from litrl.env.connect_four import Board, ConnectFour
 from litrl.env.make import make
 from litrl.env.typing import GymId
 from src.app_state import AppState
@@ -28,12 +28,20 @@ def stream_mp4(mp4_path: Path) -> StreamingResponse:
     return StreamingResponse(content=iter_file(), media_type="video/mp4")
 
 
-ObservationType = list[list[list[int]]]
+ObservationType = list[Board]
 
 
 class GridResponseType(BaseModel):
     grid: ObservationType
     done: bool
+
+
+class BotResponseType(GridResponseType):
+    action: int
+
+
+def get_app_state() -> AppState:
+    return AppState()
 
 
 def step(env: ConnectFour, action: int) -> GridResponseType:
@@ -61,7 +69,9 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         action: int,
         app_state: Annotated[AppState, Depends(dependency=AppState)],
     ) -> GridResponseType:
-        return step(app_state.env, action)
+        response = step(app_state.env, action)
+        app_state.inform_action(action=action)
+        return response
 
     @app.get(path="/connect_four/observe", response_model=GridResponseType)
     def endpoint_observe(
@@ -69,14 +79,20 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     ) -> GridResponseType:
         return observe(app_state.env)
 
-    @app.post(path="/connect_four/bot_play", response_model=GridResponseType)
+    @app.post(path="/connect_four/bot_play", response_model=BotResponseType)
     def endpoint_bot_play(
         cpu_config: CpuConfig,
-        app_state: Annotated[AppState, Depends(dependency=AppState)],
-    ) -> GridResponseType:
+        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
+    ) -> BotResponseType:
         app_state.set_config(cpu_config)
         action = app_state.get_action()
-        return step(app_state.env, action)
+        response = step(app_state.env, action)
+        app_state.inform_action(action=action)
+        return BotResponseType(
+            grid=response.grid,
+            done=response.done,
+            action=action,
+        )
 
     @app.get(path="/connect_four/bot_progress", response_model=float)
     def endpoint_bot_progress(
@@ -85,9 +101,11 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         if isinstance(app_state.agent, MCTSAgent):
             if app_state.cpu_config.simulations is None:
                 raise ValueError
+            if app_state.agent.mcts is None:
+                raise ValueError
             return float(
-                app_state.agent.mcts._root.visits / app_state.cpu_config.simulations,  # noqa: SLF001
-            )  # TODO why needed?
+                app_state.agent.mcts.root.visits / app_state.cpu_config.simulations,
+            )  # TODO why not recognized as float?
         return 1.0
 
     @app.get(path="/connect_four/reset", response_model=GridResponseType)

@@ -1,6 +1,6 @@
 import pytest
-from conftest import ConnectFourFixtures
 
+from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.env.connect_four import ConnectFour
 
 

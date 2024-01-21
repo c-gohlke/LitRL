@@ -1,8 +1,9 @@
 import pytest
-from conftest import BoringValRewardLoggingActor
 from lightning.pytorch import Trainer
 from lightning.pytorch.callbacks import ModelCheckpoint
 from lightning.pytorch.loggers import CSVLogger
+
+from fixtures.lightning.boring import BoringValRewardLoggingActor
 
 
 class TestModelCheckpointCallback:

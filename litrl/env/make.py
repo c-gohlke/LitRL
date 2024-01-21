@@ -4,8 +4,8 @@ import gymnasium as gym
 import stable_baselines3.common.atari_wrappers as sb3_wrappers
 from gymnasium.wrappers.frame_stack import FrameStack
 from gymnasium.wrappers.gray_scale_observation import GrayScaleObservation
-from gymnasium.wrappers.resize_observation import ResizeObservation
 from gymnasium.wrappers.record_episode_statistics import RecordEpisodeStatistics
+from gymnasium.wrappers.resize_observation import ResizeObservation
 from loguru import logger
 from stable_baselines3.common.atari_wrappers import ClipRewardEnv, EpisodicLifeEnv, MaxAndSkipEnv, NoopResetEnv
 
@@ -49,7 +49,7 @@ def make(
             if "FIRE" in env.unwrapped.get_action_meanings():  # type: ignore[attr-defined]
                 env = sb3_wrappers.FireResetEnv(env)
             env = ClipRewardEnv(env)
-            env = ResizeObservation(env, (84, 84))  # type: ignore[arg-type]
+            env = ResizeObservation(env, (84, 84))
             env = GrayScaleObservation(env)
             env = FrameStack(env, 4)
         case "connect_four":

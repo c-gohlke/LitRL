@@ -1,5 +1,4 @@
-from conftest import NodeFixtures
-
+from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.node import ChildNode
 
@@ -12,7 +11,6 @@ class TestBackpropagate(
         child: ChildNode,
         vanilla_backpropagate: VanillaBackpropagate,
     ) -> None:
-        assert not child.root_player_turn
         vanilla_backpropagate.backpropagate(node=child, reward=1)
         assert child.parent.visits == 1
         assert child.parent.reward_sum == 1

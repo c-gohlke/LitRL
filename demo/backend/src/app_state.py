@@ -25,18 +25,21 @@ class AppState:
 
         self.cpu_config: CpuConfig = CpuConfig(agent_type=AgentType.RANDOM)
         self.set_agent()  # TODO in properties setter.
-        self.agent: Agent[Any, int]
+        self.agent: Agent[Any, Any]
 
-    def __new__(cls) -> "AppState":
+    def __new__(cls: type["AppState"]) -> "AppState":
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance.setup()
         return cls._instance
 
     def set_config(self, cpu_config: CpuConfig) -> None:
+        logger.info(f"new cpu_config: {cpu_config}")
         if cpu_config != self.cpu_config:
             self.cpu_config = cpu_config
             self.set_agent()
+        else:
+            logger.info("cpu_config unchanged")
 
     def create_rollout(self) -> Agent[Any, Any]:
         match self.cpu_config.rollout_policy:
@@ -51,8 +54,8 @@ class AppState:
                 raise NotImplementedError(msg)
 
     def set_agent(self) -> None:
-        match self.cpu_config.agent_type:
-            case AgentType.MCTS:
+        match self.cpu_config.agent_type.value:
+            case AgentType.MCTS.value:
                 rollout_agent = self.create_rollout()
                 # fmt: off
                 mcts_config = (
@@ -62,9 +65,10 @@ class AppState:
                 ).build()
                 # fmt: on
                 self.agent = MCTSAgent(cfg=mcts_config)
-            case AgentType.RANDOM:
+                logger.debug("set_agent: MCTSAgent")
+            case AgentType.RANDOM.value:
                 self.agent = RandomMultiAgent()
-            case AgentType.SAC:
+            case AgentType.SAC.value:
                 self.agent = OnnxSacDeterministicMultiAgent()  # type: ignore[assignment]  # TODO
             case _:
                 msg = f"cpu_config.name: {self.cpu_config.agent_type}"
@@ -72,3 +76,8 @@ class AppState:
 
     def get_action(self) -> int:
         return self.agent.get_action(env=self.env)
+
+    def inform_action(self, action: int) -> None:
+        """Update the agent's state as a result of external changes to the environment."""
+        if isinstance(self.agent, MCTSAgent) and self.agent.mcts is not None:
+            self.agent.mcts.update_root(action)

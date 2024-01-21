@@ -2,11 +2,10 @@ if __name__ == "__main__":  # noqa: INP001
     import os
 
     import pyrootutils
-    from huggingface_hub import CommitOperationAdd, HfApi, login
+    from huggingface_hub import CommitOperationAdd, HfApi
     from huggingface_hub.utils._errors import RepositoryNotFoundError
 
     root = pyrootutils.setup_root(search_from=__file__)
-    login(token=os.environ.get("HUGGINGFACE_TOKEN"))
     api = HfApi()
 
     SPACE_REPO = "c-gohlke/litrl-api"

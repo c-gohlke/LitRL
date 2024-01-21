@@ -1,7 +1,6 @@
-import os  # noqa: INP001
-from pathlib import Path
+from pathlib import Path  # noqa: INP001
 
-from huggingface_hub import CommitOperationAdd, HfApi, login
+from huggingface_hub import CommitOperationAdd, HfApi
 
 STATIC_SPACE_REPO = "c-gohlke/litrl"
 STATIC_SPACE_REPO_TYPE = "space"
@@ -59,7 +58,6 @@ if __name__ == "__main__":
     import pyrootutils
 
     root = pyrootutils.setup_root(__file__)
-    login(token=os.environ.get("HUGGINGFACE_TOKEN"))
     api = HfApi()
     deploy_static(root, api)
     deploy_server(root, api)

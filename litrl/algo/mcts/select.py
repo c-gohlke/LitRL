@@ -37,9 +37,11 @@ class VanillaSelection(SelectionStrategy):
     def __init__(
         self,
         opponent_selection: SelectionStrategy | None = None,
+        root_depth: int = 0,
     ) -> None:
         super().__init__()
         self.opponent_selection = opponent_selection if opponent_selection is not None else VanillaOpponentSelection()
+        self.root_depth = root_depth
 
     def select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
         _, _, terminated, truncated, _ = env.last()
@@ -49,7 +51,7 @@ class VanillaSelection(SelectionStrategy):
 
         child = ucb_select_and_step(env, node)
 
-        if not child.root_player_turn:
+        if child.depth % 2 != self.root_depth % 2:
             child = self.opponent_selection.select_and_step(env, child)
         return self.select_and_step(env, child)
 

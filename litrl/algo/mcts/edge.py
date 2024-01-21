@@ -22,8 +22,6 @@ class Edge:
 
     def update(self, reward: float) -> None:
         self.visits += 1
-        if not self.parent.root_player_turn:
-            reward = 1 - reward
         self.reward_sum += reward
 
     def ucb(self, value_strategy: "ValueStrategy", exploration_coef: float) -> float:

@@ -1,1 +1,1 @@
-.venv/bin/pylint litrl tests demo/backend scripts
+.venv/bin/pylint litrl tests demo/backend scripts fixtures

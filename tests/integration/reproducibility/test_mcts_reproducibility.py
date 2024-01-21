@@ -1,8 +1,8 @@
 from typing import Any
 
 import numpy as np
-from conftest import NodeFixtures
 
+from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
@@ -50,12 +50,12 @@ class TestReproducibility(NodeFixtures):
         mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.get_action()
-        assert mcts._root.visits == simulations
+        assert mcts.root.visits == simulations
         new_mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
         new_mcts = MCTS(env=connect_four, cfg=new_mcts_config)
         new_mcts.get_action()
 
-        assert_equals(new_mcts._root.__dict__, mcts._root.__dict__)
+        assert_equals(new_mcts.root.__dict__, mcts.root.__dict__)
 
     def test_node_selection(
         self,
@@ -71,7 +71,7 @@ class TestReproducibility(NodeFixtures):
 
             # check consistent selection
             selection = None
-            for key, val in mcts._root.edges.items():
+            for key, val in mcts.root.edges.items():
                 if val.visits != 0:
                     assert selection is None
                     selection = key

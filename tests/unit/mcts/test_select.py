@@ -1,5 +1,6 @@
-from conftest import ConnectFourFixtures, MCTSFixtures, NodeFixtures
-
+from fixtures.algo.mcts import MCTSFixtures
+from fixtures.algo.node import NodeFixtures
+from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.node import ChildNode, Node
 from litrl.algo.mcts.select import VanillaSelection

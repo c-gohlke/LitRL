@@ -1,13 +1,11 @@
 import pytest
 
-from litrl.algo.mcts.agent import MCTSAgent
-from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
 from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.expansion import VanillaExpansion
 from litrl.algo.mcts.mcts import MCTS
+from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
 from litrl.algo.mcts.select import VanillaSelection
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
-from litrl.algo.mcts.value import Winrate
 
 
 class MCTSFixtures:
@@ -18,10 +16,6 @@ class MCTSFixtures:
     @pytest.fixture()
     def mcts_config(self, simulations: int) -> MCTSConfig:
         return MCTSConfigBuilder().set_simulations(simulations).build()
-
-    @pytest.fixture()
-    def mcts_agent(self, mcts_config: MCTSConfig) -> MCTSAgent:
-        return MCTSAgent(cfg=mcts_config)
 
     @pytest.fixture()
     def mcts(self, env: MultiAgentMctsEnv, mcts_config: MCTSConfig) -> MCTS:
@@ -38,7 +32,3 @@ class MCTSFixtures:
     @pytest.fixture()
     def vanilla_selection(self) -> VanillaSelection:
         return VanillaSelection()
-
-    @pytest.fixture()
-    def winrate(self) -> Winrate:
-        return Winrate()

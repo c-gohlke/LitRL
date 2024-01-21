@@ -12,7 +12,7 @@ authors = [
 ]
 description = "Implementation of RL algorithms in PyTorch Lightning"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 keywords = [
   "pytorch",
   "reinforcement-learning",
@@ -23,12 +23,19 @@ keywords = [
 ]
 classifiers = [
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+    "Framework :: PyTorch",
 ]
 dependencies = [
   "lightning~=2.1.2",
@@ -44,25 +51,33 @@ dependencies = [
   "huggingface-hub==0.19.4",
   "mlflow==2.9.2",
   "stable-baselines3==2.2.1",
-  "torchrl",  # no version specified because of crashes. Using 0.2.1 locally
+  "pydantic==2.5.2",
+  "moviepy==1.0.3",
+  "torchrl",  # no version specified because of crashes. Using 0.2.1 locally  # TODO
 ]
 
 [project.optional-dependencies]
 dev = [
+  "commitizen==3.13.0",
+  "genbadge[all]==1.1.1",
+  "httpx==0.26.0",
+  "tox==4.12.1",
+]
+docs = [
+  "sphinx==7.2.6",
+  "sphinx-rtd-theme==2.0.0",
+  "myst-parser==2.0.0",
+]
+test = [
   "pytest==7.4.3",
   "types-python-dateutil==2.8.19.20240106",
   "types-PyYAML==6.0.12.12",
   "types-requests==2.31.0.20240106",
   "vulture==2.11",
-  "commitizen==3.13.0",
-  "genbadge[all]==1.1.1",
   "pytest-html==4.1.1",
-  "nbmake==1.4.6",
-  "sphinx==7.2.6",
-  "myst-parser==2.0.0",
-  "sphinx-rtd-theme==2.0.0",
   "types-PyYAML==6.0.12.12",
-  "httpx==0.26.0"
+  "nbmake==1.4.6",
+  "pyrootutils==1.0.4",
 ]
 demo = [
   "fastapi==0.104.1",
@@ -72,6 +87,9 @@ demo = [
 
 [project.urls]
 Homepage = "https://github.com/c-gohlke/LightningRL"
+Documentation = "https://litrl.readthedocs.io/en/latest/"
+Repository = "https://github.com/c-gohlke/LightningRL"
+Demo = "https://huggingface.co/spaces/c-gohlke/litrl-demo"
 
 [tool.setuptools.packages.find]
 include = ["litrl*"]
@@ -100,7 +118,7 @@ filterwarnings = [
 ## MYPY
 [tool.mypy]
 strict = true
-exclude = ["build"]
+exclude = ["build", ".venv"]
 disallow_untyped_calls = false
 ignore_missing_imports = true
 
@@ -119,6 +137,7 @@ line-length = 120
     "INP001", # no __init__ in tests folders
     "PLR2004", # assert allowed in tests
     "SLF001", # check private attributes allowed in tests
+    "PLR0913", # amount of function arguments
 ]
 "*/*/*.ipynb" = [
     "E402", # ignore import misconfigurations
@@ -137,3 +156,16 @@ line_length = 120
 ## BLACK
 [tool.black]
 line_length = 120
+
+## TOX
+[tool.tox]
+legacy_tox_ini = """
+[tox]
+envlist = py310, py311
+
+[testenv]
+deps = 
+    .[test]
+commands =
+    pytest
+"""

@@ -1,27 +1,22 @@
 import pytest
 
+from fixtures.algo.mcts import MCTSFixtures
+from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.expansion import VanillaExpansion
 from litrl.algo.mcts.node import ChildNode, Root
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
 
-from ..env.connect_four import ConnectFourFixtures
-from .mcts_fixtures import MCTSFixtures
-
 
 class NodeFixtures(MCTSFixtures, ConnectFourFixtures):
     @pytest.fixture()
-    def root(self) -> Root:
-        return Root()
-
-    @pytest.fixture()
     def expanded_root(
         self,
-        root: Root,
         vanilla_expansion: VanillaExpansion,
         connect_four: MultiAgentMctsEnv,
     ) -> Root:
-        vanilla_expansion.expand(env=connect_four, node=root)
+        root = Root(connect_four)
+        vanilla_expansion.expand(env=root.env, node=root)
         return root
 
     @pytest.fixture()
@@ -47,16 +42,16 @@ class NodeFixtures(MCTSFixtures, ConnectFourFixtures):
         return expanded_child.children[3]
 
     @pytest.fixture()
-    def unexplored_node_4(self, expanded_root: ChildNode) -> ChildNode:
+    def unexplored_node_4(self, expanded_root: ChildNode, unexplored_action: int = 4) -> ChildNode:
         for action, edge in expanded_root.edges.items():
-            if action != 4:
+            if action != unexplored_action:
                 edge.visits = 100
                 edge.reward_sum = 100
         return expanded_root
 
     @pytest.fixture()
-    def best_node_4(self, expanded_root: ChildNode) -> ChildNode:
+    def best_node_4(self, expanded_root: ChildNode, best_action: int = 4) -> ChildNode:
         for action, child in expanded_root.edges.items():
             child.visits = 100
-            child.reward_sum = 50 if action == 4 else 49
+            child.reward_sum = 50 if action == best_action else 49
         return expanded_root

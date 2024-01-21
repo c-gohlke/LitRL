@@ -1,5 +1,4 @@
-from conftest import NodeFixtures
-
+from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.edge import Edge
 
 

@@ -1,1 +1,1 @@
-.venv/bin/mypy litrl tests scripts
+.venv/bin/mypy litrl tests scripts fixtures

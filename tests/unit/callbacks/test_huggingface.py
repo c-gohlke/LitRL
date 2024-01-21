@@ -1,12 +1,12 @@
 from pathlib import Path
 from typing import cast
 
-from conftest import LightningFixtures
 from lightning.pytorch import Trainer
 from lightning.pytorch.callbacks import Callback
 from lightning.pytorch.callbacks.model_summary import ModelSummary
 from lightning.pytorch.loggers import MLFlowLogger
 
+from fixtures.lightning.lightning import LightningFixtures
 from litrl.common.huggingface import HuggingfaceCallback
 
 

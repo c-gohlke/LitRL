@@ -1,13 +1,23 @@
+from collections import Counter
 from collections.abc import Generator
 from typing import cast
 
 import pytest
 
-from litrl import make_multiagent
-from litrl.env.connect_four import Board, ConnectFour
-from litrl.env.set_state import set_state
-
 from fixtures.env.board import BoardFixtures
+from litrl import make_multiagent
+from litrl.env.connect_four import Board, ConnectFour, flatten_board
+
+
+def set_state(env: ConnectFour, board: Board) -> None:
+    flat_board = flatten_board(board)
+    env.unwrapped.board = flat_board
+
+    # set the correct player turn
+    counter = Counter(flat_board)
+    if counter[1] > counter[2]:
+        while env.unwrapped.agent_selection != "player_1":
+            env.unwrapped.agent_selection = env.unwrapped._agent_selector.next()  # noqa:SLF001
 
 
 class ConnectFourFixtures(BoardFixtures):

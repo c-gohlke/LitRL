@@ -1,4 +1,3 @@
-from collections import Counter
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any, Literal, Self, TypeAlias
 
@@ -43,15 +42,6 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
 
     def step(self, action: int) -> None:
         return super().step(action)
-
-    def set_state(self, board: Board) -> None:
-        self.board = flatten_board(board)
-
-        # set the correct player turn
-        counter = Counter(self.board)
-        if counter[1] > counter[2]:
-            while self.agent_selection != "player_1":
-                self.agent_selection = self._agent_selector.next()
 
     def copy(self) -> "ConnectFour":
         new_env = deepcopy(self)

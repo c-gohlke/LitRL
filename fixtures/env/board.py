@@ -18,7 +18,7 @@ class BoardFixtures:
 
     @pytest.fixture()
     def board34_p1(self) -> Board:
-        """Player 1 must place at column 4 to block player 0 from winning."""
+        """Player 1 must place at column 4 to win."""
         return [
             [0, 0, 0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0, 0, 0],

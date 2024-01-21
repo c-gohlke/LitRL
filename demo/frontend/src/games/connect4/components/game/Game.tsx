@@ -196,7 +196,8 @@ const Game = () => {
   const [playerTurn, setPlayerTurn] = useState<number>(1);
   const [cpuProgress, setCpuProgress] = useState(0);
   const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>({
-    agentType: "random",
+    agentType: "mcts",
+    simulations: 500,
   });
 
   useEffect(() => {

@@ -19,8 +19,8 @@ class MCTSConfig:
     backpropagate_strategy: BackpropagateStrategy
     expansion_strategy: ExpansionStrategy
     recommend_strategy: RecommendStrategy
-    simulations: int = 50
-    seed: int = 123
+    simulations: int
+    seed: int
 
     def __str__(self) -> str:
         return f"simulations={self.simulations}, rollout_strategy={self.rollout_strategy!s}"
@@ -28,10 +28,11 @@ class MCTSConfig:
 
 class MCTSConfigBuilder:
     def __init__(self) -> None:
+        self._seed = 123
         self._simulations = 50
         self._selection_strategy: SelectionStrategy = VanillaSelection()
         self._rollout_strategy: RolloutStrategy = VanillaRollout(
-            rollout_agent=RandomMultiAgent[Any, Any, MctsActionType, Any](np.random.default_rng(seed=123)),
+            rollout_agent=RandomMultiAgent[Any, Any, MctsActionType, Any](np.random.default_rng(seed=self._seed)),
         )
         self._backpropagate_strategy: BackpropagateStrategy = VanillaBackpropagate()
         self._expansion_strategy: ExpansionStrategy = VanillaExpansion()
@@ -51,6 +52,7 @@ class MCTSConfigBuilder:
 
     def build(self) -> MCTSConfig:
         return MCTSConfig(
+            seed=self._seed,
             simulations=self._simulations,
             selection_strategy=self._selection_strategy,
             rollout_strategy=self._rollout_strategy,

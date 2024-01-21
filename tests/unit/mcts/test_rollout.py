@@ -1,6 +1,7 @@
 import pytest
-from conftest import ConnectFourFixtures, MCTSFixtures
 
+from fixtures.algo.mcts import MCTSFixtures
+from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
 from litrl.env.connect_four import ConnectFour
 

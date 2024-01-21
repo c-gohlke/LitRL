@@ -30,6 +30,16 @@ num_sanity_val_steps  # unused variable (litrl/schema/trainer.py:15)
 callbacks  # unused variable (litrl/schema/trainer.py:17)
 _.set_opponent  # unused method (litrl/wrappers/static_opponent_wrapper.py:47)
 
+# fixtures
+_.board34_p0  # unused method (fixtures/env/board.py:7)
+_.board34_p1  # unused method (fixtures/env/board.py:19)
+_.board_fork_23_p0  # unused method (fixtures/env/board.py:31)
+_.board_fork_23_p1  # unused method (fixtures/env/board.py:42)
+_.board_block_fork_23_p0  # unused method (fixtures/env/board.py:53)
+_.board_block_fork_23_p1  # unused method (fixtures/env/board.py:65)
+_.full_board0_p0  # unused method (fixtures/env/board.py:77)
+_.full_board0_p1  # unused method (fixtures/env/board.py:88)
+
 # Demo backend
 _.filter  # unused method (demo/backend/src/__init__.py:5)
 grid  # unused variable (demo/backend/src/app.py:35)

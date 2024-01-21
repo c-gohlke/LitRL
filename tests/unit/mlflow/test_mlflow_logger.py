@@ -1,8 +1,9 @@
 from pathlib import Path
 
-from conftest import BoringValRewardLoggingActor, LightningFixtures
 from lightning import Trainer
 
+from fixtures.lightning.boring import BoringValRewardLoggingActor
+from fixtures.lightning.lightning import LightningFixtures
 from litrl.common.logger import LitRLLogger
 
 

@@ -1,4 +1,3 @@
-import os
 import uuid
 import warnings
 from pathlib import Path
@@ -7,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import git
 import torch
 import yaml
-from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download, login, metadata_eval_result
+from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download, metadata_eval_result
 from huggingface_hub.repocard import metadata_save
 from huggingface_hub.utils._errors import RepositoryNotFoundError
 from hydra.core.hydra_config import HydraConfig
@@ -143,11 +142,6 @@ class HuggingfaceCallback(ModelCheckpoint):
             return
 
         try:
-            login(
-                token=os.environ.get("HUGGINGFACE_TOKEN"),
-                add_to_git_credential=True,
-                new_session=False,
-            )
             self.hf_api = HfApi()
         except ConnectionError as e:
             logger.error(f"Can't connect to huggingface! {e}")

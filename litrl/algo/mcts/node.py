@@ -5,7 +5,7 @@ from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.value import ValueStrategy, Winrate
 
 if TYPE_CHECKING:
-    from litrl.algo.mcts.typing import AnyNode, MctsActionType
+    from litrl.algo.mcts.typing import AnyNode, MctsActionType, MultiAgentMctsEnv
 
 EdgeType = TypeVar("EdgeType", Edge, None)
 
@@ -14,10 +14,9 @@ class Node(Generic[EdgeType], ABC):
     def __init__(
         self,
         parent_edge: EdgeType,
+        depth: int,
         value_strategy: ValueStrategy | None = None,
         exploration_coef: float = 1,
-        *,
-        root_player_turn: bool,
     ) -> None:
         if value_strategy is None:
             value_strategy = Winrate()
@@ -25,12 +24,12 @@ class Node(Generic[EdgeType], ABC):
         self.edges: dict["MctsActionType", Edge] = {}
         self.exploration_coef = exploration_coef
         self.value_strategy = value_strategy
-        self.root_player_turn = root_player_turn
+        self.depth = depth
 
     def add_child(self, action: "MctsActionType") -> None:
         edge = Edge(parent=self)
         self.edges[action] = edge
-        edge.child = ChildNode(parent_edge=edge)
+        edge.child = ChildNode(parent_edge=edge, depth=self.depth + 1)
 
     @property
     def visits(self) -> float:
@@ -55,21 +54,23 @@ class Node(Generic[EdgeType], ABC):
 
 
 class Root(Node[None]):
-    def __init__(self) -> None:
-        super().__init__(parent_edge=None, root_player_turn=True)
+    def __init__(self, env: "MultiAgentMctsEnv", depth: int = 0) -> None:
+        super().__init__(parent_edge=None, depth=depth)
+        self.env = env
 
     @property
     def parent(self) -> None:
         return None
 
+    def new_root(self, action: "MctsActionType", env: "MultiAgentMctsEnv") -> None:
+        new_root = Root(env, self.depth + 1)
+        child = self.edges[action].child
+        new_root.parent_edge = None
+        new_root.edges = child.edges
+        self = new_root
+
 
 class ChildNode(Node["Edge"]):
-    def __init__(self, parent_edge: "Edge") -> None:
-        super().__init__(
-            parent_edge=parent_edge,
-            root_player_turn=not parent_edge.parent.root_player_turn,
-        )
-
     @property
     def parent(self) -> "AnyNode":
         return self.parent_edge.parent
