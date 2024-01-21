@@ -1,3 +1,9 @@
+## 0.0.15 (2024-01-21)
+
+### Fix
+
+- fix all code quality checks in demo folder
+
 ## 0.0.14 (2024-01-21)
 
 ### Fix
