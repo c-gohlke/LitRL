@@ -2,9 +2,9 @@ from typing import Any
 
 import gymnasium as gym
 import stable_baselines3.common.atari_wrappers as sb3_wrappers
-from gym.wrappers.frame_stack import FrameStack
-from gym.wrappers.gray_scale_observation import GrayScaleObservation
-from gym.wrappers.resize_observation import ResizeObservation
+from gymnasium.wrappers.frame_stack import FrameStack
+from gymnasium.wrappers.gray_scale_observation import GrayScaleObservation
+from gymnasium.wrappers.resize_observation import ResizeObservation
 from gymnasium.wrappers.record_episode_statistics import RecordEpisodeStatistics
 from loguru import logger
 from stable_baselines3.common.atari_wrappers import ClipRewardEnv, EpisodicLifeEnv, MaxAndSkipEnv, NoopResetEnv
@@ -25,7 +25,7 @@ def make_multiagent(
 
 
 def make(
-    id: GymId,  # noqa: A002
+    id: GymId | ConfigMultiAgentId,  # noqa: A002
     *,
     val: bool = False,
     **kwargs: Any,
