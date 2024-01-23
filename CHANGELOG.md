@@ -1,3 +1,10 @@
+## 0.0.16 (2024-01-23)
+
+### Fix
+
+- update dependencies
+- illegal action played
+
 ## 0.0.15 (2024-01-21)
 
 ### Fix
