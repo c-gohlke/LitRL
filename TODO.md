@@ -2,7 +2,11 @@
 
 ## LitRL
 
-python 3.10 with tox
+restart bug inform action
+
+github actions caching
+
+fix github actions
     then check colab
     then check lightning studios
 

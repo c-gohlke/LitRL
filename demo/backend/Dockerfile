@@ -1,7 +1,8 @@
 FROM python:3.11
 
 WORKDIR /opt
-RUN apt install swig
+RUN apt-get update \
+    && apt-get install swig -y
 RUN pip install "litrl[demo]~=0.0.16"
 
 COPY ./src /opt/src
