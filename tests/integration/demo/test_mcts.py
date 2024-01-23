@@ -85,7 +85,7 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
             turns += 1
             obs = connect_four.observe(connect_four.agent_selection)
             valid_actions = obs["action_mask"] == 1
-            human_action = int(np_random.choice(np.where(valid_actions)[0]))  # type: ignore[no-any-return]
+            human_action = int(np_random.choice(np.where(valid_actions)[0]))
             response = client.post("connect_four/play", params={"action": human_action})
             assert response.status_code == 200
             done = response.json()["done"]
@@ -116,7 +116,7 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
         while not done:
             obs = connect_four.observe(connect_four.agent_selection)
             valid_actions = obs["action_mask"] == 1
-            human_action = int(np_random.choice(np.where(valid_actions)[0]))  # type: ignore[no-any-return]
+            human_action = int(np_random.choice(np.where(valid_actions)[0]))
             response = client.post("connect_four/play", params={"action": human_action})
             assert response.status_code == 200
             done = response.json()["done"]

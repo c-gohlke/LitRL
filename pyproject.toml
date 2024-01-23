@@ -12,7 +12,7 @@ authors = [
 ]
 description = "Implementation of RL algorithms in PyTorch Lightning"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.8"
 keywords = [
   "pytorch",
   "reinforcement-learning",
@@ -47,7 +47,7 @@ dependencies = [
   "pygame==2.5.2",
   "python-dateutil==2.8.2",
   "onnxruntime==1.16.3",
-  "scipy==1.11.4",
+  "scipy==1.10.1",
   "huggingface-hub==0.19.4",
   "mlflow==2.9.2",
   "stable-baselines3==2.2.1",
@@ -62,8 +62,20 @@ dev = [
   "commitizen==3.13.0",
   "genbadge[all]==1.1.1",
   "tox==4.12.1",
+  "litrl[doc,test]",
 ]
-docs = [
+lint = [
+  "mypy==1.7.1",
+  "ruff==0.1.7",
+  "black==23.11.0",
+  "isort==5.13.0",
+  "vulture==2.11",
+  "pylint==3.0.2",
+  "types-python-dateutil==2.8.19.20240106",
+  "types-PyYAML==6.0.12.12",
+  "types-requests==2.31.0.20240106",
+]
+doc  = [
   "sphinx==7.2.6",
   "sphinx-rtd-theme==2.0.0",
   "myst-parser==2.0.0",
@@ -78,13 +90,13 @@ test = [
   "types-PyYAML==6.0.12.12",
   "nbmake==1.4.6",
   "pyrootutils==1.0.4",
-  "fastapi==0.104.1",
-  "httpx==0.26.0",
+  "litrl[demo]",
 ]
 demo = [
   "fastapi==0.104.1",
   "uvicorn==0.25.0",
-  "moviepy==1.0.3"
+  "httpx==0.26.0",
+  "moviepy==1.0.3",
 ]
 
 [project.urls]
@@ -116,12 +128,19 @@ filterwarnings = [
   "ignore::DeprecationWarning",
   "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning"
 ]
+[tool.coverage.paths]
+# Maps coverage measured in site-packages to source files in src
+source = ["src/", ".tox/*/lib/python*/site-packages/"]
+
+[tool.coverage.html]
+directory = "reports/junit/report.html"
 
 ## MYPY
 [tool.mypy]
 strict = true
 exclude = ["build", ".venv"]
 disallow_untyped_calls = false
+disallow_untyped_decorators = false
 ignore_missing_imports = true
 
 
@@ -140,6 +159,8 @@ line-length = 120
     "PLR2004", # assert allowed in tests
     "SLF001", # check private attributes allowed in tests
     "PLR0913", # amount of function arguments
+    "ISC001",
+    "COM812"
 ]
 "*/*/*.ipynb" = [
     "E402", # ignore import misconfigurations
@@ -158,16 +179,3 @@ line_length = 120
 ## BLACK
 [tool.black]
 line_length = 120
-
-## TOX
-[tool.tox]
-legacy_tox_ini = """
-[tox]
-envlist = py310, py311
-
-[testenv]
-deps = 
-    .[test]
-commands =
-    pytest litrl tests --nbmake notebooks/example
-"""

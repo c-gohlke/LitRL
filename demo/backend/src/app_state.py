@@ -49,32 +49,29 @@ class AppState:
             logger.info("cpu_config unchanged")
 
     def create_rollout(self) -> Agent[Any, Any]:
-        match self.cpu_config.rollout_policy:
-            case RolloutPolicy.SAC:
-                return OnnxSacDeterministicMultiAgent()
-            case _:
-                return RandomMultiAgent(np.random.default_rng(seed=123))
+        if self.cpu_config.rollout_policy == RolloutPolicy.SAC:
+            return OnnxSacDeterministicMultiAgent()
+        return RandomMultiAgent(np.random.default_rng(seed=123))
 
     def set_agent(self) -> None:
-        match self.cpu_config.agent_type.value:
-            case AgentType.MCTS.value:
-                rollout_agent = self.create_rollout()
-                # fmt: off
-                mcts_config = (
-                    MCTSConfigBuilder()
-                    .set_simulations(self.cpu_config.simulations or 50)
-                    .set_rollout_strategy(VanillaRollout(rollout_agent=rollout_agent))
-                ).build()
-                # fmt: on
-                self.agent = MCTSAgent(cfg=mcts_config)
-                logger.debug("set_agent: MCTSAgent")
-            case AgentType.RANDOM.value:
-                self.agent = RandomMultiAgent()
-            case AgentType.SAC.value:
-                self.agent = OnnxSacDeterministicMultiAgent()  # type: ignore[assignment]  # TODO
-            case _:
-                msg = f"cpu_config.name: {self.cpu_config.agent_type}"
-                raise NotImplementedError(msg)
+        if self.cpu_config.agent_type.value == AgentType.MCTS.value:
+            rollout_agent = self.create_rollout()
+            # fmt: off
+            mcts_config = (
+                MCTSConfigBuilder()
+                .set_simulations(self.cpu_config.simulations or 50)
+                .set_rollout_strategy(VanillaRollout(rollout_agent=rollout_agent))
+            ).build()
+            # fmt: on
+            self.agent = MCTSAgent(cfg=mcts_config)
+            logger.debug("set_agent: MCTSAgent")
+        elif self.cpu_config.agent_type.value == AgentType.RANDOM.value:
+            self.agent = RandomMultiAgent()
+        elif self.cpu_config.agent_type.value == AgentType.SAC.value:
+            self.agent = OnnxSacDeterministicMultiAgent()  # type: ignore[assignment]  # TODO
+        else:
+            msg = f"cpu_config.name: {self.cpu_config.agent_type}"
+            raise NotImplementedError(msg)
 
     def get_action(self) -> int:
         return self.agent.get_action(env=self.env)

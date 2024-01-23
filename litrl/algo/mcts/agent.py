@@ -45,16 +45,13 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         return self.__class__.__name__ + "|" + str(self._cfg)
 
     def inform_action(self, action: int) -> None:
-        """
-        Updates the tree such that the internal representation of the game is consistent
-        with external updates to the environment.
-        """
+        """Update the tree with external changes to the environment."""
         if self.mcts is not None:
             self.mcts.root = self.mcts.root.new_root(action, self.mcts.root.env)
-            if isinstance(self.mcts._cfg.selection_strategy, VanillaSelection):
-                self.mcts._cfg.selection_strategy.root_depth = self.mcts.root.depth
-            if isinstance(self.mcts._cfg.backpropagate_strategy, VanillaBackpropagate):
-                self.mcts._cfg.backpropagate_strategy.root_depth = self.mcts.root.depth
+            if isinstance(self.mcts.cfg.selection_strategy, VanillaSelection):
+                self.mcts.cfg.selection_strategy.root_depth = self.mcts.root.depth
+            if isinstance(self.mcts.cfg.backpropagate_strategy, VanillaBackpropagate):
+                self.mcts.cfg.backpropagate_strategy.root_depth = self.mcts.root.depth
             if len(self.mcts.root.edges) == 0:
                 # was not expanded, probably small simulation count.
-                self.mcts._cfg.expansion_strategy.expand(self.mcts.root.env, self.mcts.root)
+                self.mcts.cfg.expansion_strategy.expand(self.mcts.root.env, self.mcts.root)

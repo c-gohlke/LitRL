@@ -119,7 +119,7 @@ kiwisolver==1.4.5
 lightning==2.1.2
 lightning-utilities==0.10.0
 linkify-it-py==2.0.2
--e git+ssh://git@github.com/c-gohlke/LightningRL.git@1297ea37e2e09abba434185efe46bd4c4b238044#egg=litrl
+-e git+ssh://git@github.com/c-gohlke/LightningRL.git@954914601936ed6357bedac4040fbeaa96fe2261#egg=litrl
 litrl-api @ file:///Users/clementgohlke/projects/litrl/demo/backend
 loguru==0.7.2
 Mako==1.3.0

@@ -117,7 +117,7 @@ class Actor(nn.Module):
     def get_action(self, obs: torch.Tensor, mask: torch.Tensor | None) -> int:
         logits = self.forward(obs).flatten()
         if mask is not None:
-            logits[~mask.astype(bool)] = ILLEGAL_LOGIT
+            logits[~mask.bool()] = ILLEGAL_LOGIT
         policy_dist = Categorical(logits=logits)
         action = policy_dist.sample()
         return action.item()  # type: ignore[no-any-return]

@@ -39,6 +39,7 @@ _.board_block_fork_23_p0  # unused method (fixtures/env/board.py:53)
 _.board_block_fork_23_p1  # unused method (fixtures/env/board.py:65)
 _.full_board0_p0  # unused method (fixtures/env/board.py:77)
 _.full_board0_p1  # unused method (fixtures/env/board.py:88)
+_.full_board2_p1  # unused method (fixtures/env/board.py:99)
 
 # Demo backend
 _.filter  # unused method (demo/backend/src/__init__.py:5)

@@ -1,10 +1,10 @@
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias
+from typing import TYPE_CHECKING, Any, Literal
 
 try:
-    from typing import Self
+    from typing import Self, TypeAlias
 except ImportError:
-    from typing_extensions import Self
+    from typing_extensions import Self, TypeAlias
 
 from nptyping import Shape
 from pettingzoo.classic.connect_four_v3 import raw_env as ConnectFourRaw

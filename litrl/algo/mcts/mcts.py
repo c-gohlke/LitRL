@@ -13,26 +13,26 @@ class MCTS:
         cfg: MCTSConfig | None = None,
     ) -> None:
         cfg = cfg if cfg is not None else MCTSConfigBuilder().build()
-        self._cfg = cfg
+        self.cfg = cfg
         self._np_random = np.random.default_rng(seed=cfg.seed)
         self.root = Root(env)
-        self._cfg.expansion_strategy.expand(self.root.env, self.root)
+        self.cfg.expansion_strategy.expand(self.root.env, self.root)
 
     def simulate(self) -> None:
         temp_env = self.root.env.copy()
-        node = self._cfg.selection_strategy.select_and_step(
+        node = self.cfg.selection_strategy.select_and_step(
             temp_env,
             self.root,
         )
-        self._cfg.expansion_strategy.expand(temp_env, node)
-        reward = self._cfg.rollout_strategy.rollout(
+        self.cfg.expansion_strategy.expand(temp_env, node)
+        reward = self.cfg.rollout_strategy.rollout(
             temp_env,
             self.root.env.unwrapped.agent_selection,
         )
-        self._cfg.backpropagate_strategy.backpropagate(node, reward)
+        self.cfg.backpropagate_strategy.backpropagate(node, reward)
 
     def get_action(self) -> int:
-        for _ in range(self._cfg.simulations):
+        for _ in range(self.cfg.simulations):
             self.simulate()
 
-        return self._cfg.recommend_strategy.get_action(self.root)
+        return self.cfg.recommend_strategy.get_action(self.root)

@@ -6,6 +6,8 @@ python 3.10 with tox
     then check colab
     then check lightning studios
 
+test huggingface in pipeline
+
 make a github pages demo
 
 github actions with CI badge

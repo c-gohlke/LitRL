@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import warnings
 from abc import ABC
 from typing import Generic, Literal, Protocol, TypeVar, runtime_checkable
@@ -12,10 +14,11 @@ with warnings.catch_warnings():
     warnings.filterwarnings(action="ignore", category=DeprecationWarning)
     from nptyping import Shape
 
-from typing import Any, cast, get_args
+from typing import TYPE_CHECKING, Any, cast, get_args
 
-from gymnasium.spaces import Space
-from pettingzoo.utils import agent_selector
+if TYPE_CHECKING:
+    from gymnasium.spaces import Space
+    from pettingzoo.utils import agent_selector
 
 ConfigSingleAgentId = Literal["cartpole", "lunar_lander", "breakout"]
 ConfigMultiAgentId = Literal["connect_four"]
