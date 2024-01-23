@@ -1,5 +1,10 @@
 from dataclasses import dataclass
-from typing import Any, Self
+from typing import Any
+
+try:
+    from typing import Self
+except ImportError:
+    from typing_extensions import Self
 
 import numpy as np
 

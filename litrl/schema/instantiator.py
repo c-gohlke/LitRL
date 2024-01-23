@@ -1,5 +1,10 @@
 import inspect
-from typing import Any, Generic, Self, TypeVar, cast
+from typing import Any, Generic, TypeVar, cast
+
+try:
+    from typing import Self
+except ImportError:
+    from typing_extensions import Self
 
 import hydra
 from loguru import logger

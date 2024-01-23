@@ -1,6 +1,12 @@
 import warnings
 from abc import ABC
-from typing import Generic, Literal, Protocol, Self, TypedDict, TypeVar, runtime_checkable
+from typing import Generic, Literal, Protocol, TypeVar, runtime_checkable
+
+try:
+    from typing import Self, TypedDict
+except ImportError:
+    # python <3.11
+    from typing_extensions import Self, TypedDict
 
 with warnings.catch_warnings():
     warnings.filterwarnings(action="ignore", category=DeprecationWarning)

@@ -1,9 +1,13 @@
+import numpy as np
 from loguru import logger
 
+from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
+from litrl.algo.mcts.select import VanillaSelection
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
 from litrl.common.agent import Agent
+from litrl.env.connect_four import ConnectFour
 
 
 class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
@@ -22,7 +26,13 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
 
     def get_action(self, env: MultiAgentMctsEnv) -> int:
         logger.debug("MCTS get action called")
-        if self.mcts is None or env != self.mcts.root.env:
+        # the env can be updated externally, which in turn updates the root's env.
+        # them being equal does not guarantee consistency.
+        # TODO make this cleaner
+        if not isinstance(env, ConnectFour):
+            raise NotImplementedError
+        if self.mcts is None or env != self.mcts.root.env or self.mcts.root.depth != np.count_nonzero(env.board):
+            logger.debug("MCTS reset")
             self.mcts = MCTS(env, self._cfg)
 
         action = self.mcts.get_action()
@@ -33,3 +43,18 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
 
     def __str__(self) -> str:
         return self.__class__.__name__ + "|" + str(self._cfg)
+
+    def inform_action(self, action: int) -> None:
+        """
+        Updates the tree such that the internal representation of the game is consistent
+        with external updates to the environment.
+        """
+        if self.mcts is not None:
+            self.mcts.root = self.mcts.root.new_root(action, self.mcts.root.env)
+            if isinstance(self.mcts._cfg.selection_strategy, VanillaSelection):
+                self.mcts._cfg.selection_strategy.root_depth = self.mcts.root.depth
+            if isinstance(self.mcts._cfg.backpropagate_strategy, VanillaBackpropagate):
+                self.mcts._cfg.backpropagate_strategy.root_depth = self.mcts.root.depth
+            if len(self.mcts.root.edges) == 0:
+                # was not expanded, probably small simulation count.
+                self.mcts._cfg.expansion_strategy.expand(self.mcts.root.env, self.mcts.root)

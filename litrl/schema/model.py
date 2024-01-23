@@ -1,4 +1,9 @@
-from typing import Generic, Self
+from typing import Generic
+
+try:
+    from typing import Self
+except ImportError:
+    from typing_extensions import Self
 
 from pydantic import field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass

@@ -2,6 +2,16 @@
 
 ## LitRL
 
+python 3.10 with tox
+    then check colab
+    then check lightning studios
+
+make a github pages demo
+
+github actions with CI badge
+
+autodocs from docstrings
+
 fix slow pytest editing
 
 huggingface vars should come from env variables
@@ -10,7 +20,7 @@ when using manual hydra load, export config.yaml and overrides.yaml by hand
 
 refactor type-vars
 
-github workflow/actions
+clean up notebooks in precommit
 
 minmax algo connect4
 

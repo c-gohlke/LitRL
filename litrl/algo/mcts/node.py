@@ -62,12 +62,12 @@ class Root(Node[None]):
     def parent(self) -> None:
         return None
 
-    def new_root(self, action: "MctsActionType", env: "MultiAgentMctsEnv") -> None:
+    def new_root(self, action: "MctsActionType", env: "MultiAgentMctsEnv") -> "Root":
         new_root = Root(env, self.depth + 1)
         child = self.edges[action].child
         new_root.parent_edge = None
         new_root.edges = child.edges
-        self = new_root
+        return new_root
 
 
 class ChildNode(Node["Edge"]):

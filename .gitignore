@@ -19,3 +19,4 @@ runs
 reports
 draft
 .tox
+.DS_Store

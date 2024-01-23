@@ -1,8 +1,6 @@
 import numpy as np
 
-from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.node import Root
-from litrl.algo.mcts.select import VanillaSelection
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
 
 from .mcts_config import MCTSConfig, MCTSConfigBuilder
@@ -38,10 +36,3 @@ class MCTS:
             self.simulate()
 
         return self._cfg.recommend_strategy.get_action(self.root)
-
-    def update_root(self, action: int) -> None:
-        self.root.new_root(action, self.root.env)
-        if isinstance(self._cfg.selection_strategy, VanillaSelection):
-            self._cfg.selection_strategy.root_depth = self.root.depth
-        if isinstance(self._cfg.backpropagate_strategy, VanillaBackpropagate):
-            self._cfg.backpropagate_strategy.root_depth = self.root.depth

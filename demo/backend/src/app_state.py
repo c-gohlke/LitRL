@@ -1,4 +1,11 @@
-from typing import Any, Self
+from typing import Any
+
+import numpy as np
+
+try:
+    from typing import Self
+except ImportError:
+    from typing_extensions import Self
 
 from loguru import logger
 
@@ -43,15 +50,10 @@ class AppState:
 
     def create_rollout(self) -> Agent[Any, Any]:
         match self.cpu_config.rollout_policy:
-            case None:
-                return RandomMultiAgent()
             case RolloutPolicy.SAC:
                 return OnnxSacDeterministicMultiAgent()
-            case RolloutPolicy.RANDOM:
-                return RandomMultiAgent()
             case _:
-                msg = f"cpu_config.rollout_policy: {self.cpu_config.rollout_policy}"
-                raise NotImplementedError(msg)
+                return RandomMultiAgent(np.random.default_rng(seed=123))
 
     def set_agent(self) -> None:
         match self.cpu_config.agent_type.value:
@@ -79,5 +81,5 @@ class AppState:
 
     def inform_action(self, action: int) -> None:
         """Update the agent's state as a result of external changes to the environment."""
-        if isinstance(self.agent, MCTSAgent) and self.agent.mcts is not None:
-            self.agent.mcts.update_root(action)
+        if isinstance(self.agent, MCTSAgent):
+            self.agent.inform_action(action)

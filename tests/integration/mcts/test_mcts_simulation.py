@@ -2,6 +2,7 @@ import pytest
 
 from fixtures.algo.node import NodeFixtures
 from fixtures.env.connect_four import ConnectFourFixtures
+from litrl.algo.mcts.agent import MCTSAgent
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
@@ -70,3 +71,27 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.get_action()
         assert mcts.root.visits == simulations
+
+    @pytest.mark.parametrize("connect_four", ["full_board2_p1"], indirect=True)
+    def test_illegal_actions(
+        self,
+        connect_four: ConnectFour,
+        simulations: int = 50,
+    ) -> None:
+        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts = MCTS(env=connect_four, cfg=mcts_config)
+        mcts.get_action()
+        assert mcts.root.visits == simulations
+
+    def test_inform_action(
+        self,
+        connect_four: ConnectFour,
+        simulations: int = 50,
+    ) -> None:
+        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        agent = MCTSAgent(mcts_config)
+        action = agent.get_action(connect_four)
+        agent.inform_action(action)
+        assert agent.mcts.root.depth == 1
+        assert agent.mcts.root.visits > 0
+        assert agent.mcts.root.visits < simulations

@@ -1,5 +1,10 @@
 from pathlib import Path
-from typing import Generic, Literal, Self
+from typing import Generic, Literal
+
+try:
+    from typing import Self
+except ImportError:
+    from typing_extensions import Self
 
 from pydantic import field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass

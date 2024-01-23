@@ -67,7 +67,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     @app.post(path="/connect_four/play", response_model=GridResponseType)
     def endpoint_play(
         action: int,
-        app_state: Annotated[AppState, Depends(dependency=AppState)],
+        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
         response = step(app_state.env, action)
         app_state.inform_action(action=action)
@@ -75,7 +75,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
 
     @app.get(path="/connect_four/observe", response_model=GridResponseType)
     def endpoint_observe(
-        app_state: Annotated[AppState, Depends(dependency=AppState)],
+        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
         return observe(app_state.env)
 
@@ -96,7 +96,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
 
     @app.get(path="/connect_four/bot_progress", response_model=float)
     def endpoint_bot_progress(
-        app_state: Annotated[AppState, Depends(dependency=AppState)],
+        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> float:
         if isinstance(app_state.agent, MCTSAgent):
             if app_state.cpu_config.simulations is None:
@@ -110,7 +110,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
 
     @app.get(path="/connect_four/reset", response_model=GridResponseType)
     def endpoint_reset(
-        app_state: Annotated[AppState, Depends(dependency=AppState)],
+        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
         app_state.env.reset()
         return observe(app_state.env)

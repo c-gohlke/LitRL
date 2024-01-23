@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -13,6 +14,8 @@ from litrl.env.connect_four import ConnectFour
 def override_dependency(env: ConnectFour) -> AppState:
     state = AppState()
     state.env = env
+    # initialize a new agent for consistency across multiple tests
+    state.set_agent()
     return state
 
 
@@ -42,3 +45,86 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
         response = client.post("connect_four/bot_play", json=mcts_config.model_dump(mode="json"))
         assert response.status_code == 200
         assert response.json()["action"] == expected_action
+        assert response.json()["done"]
+
+    @pytest.mark.parametrize(
+        ("connect_four", "winning_action"),
+        [("board34_p1", 4), ("board34_p0", 3)],
+        indirect=["connect_four"],
+    )
+    def test_human_winning_play(
+        self,
+        app: FastAPI,
+        connect_four: ConnectFour,
+        winning_action: int,
+    ) -> None:
+        client = TestClient(app=app)
+        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four)
+        response = client.post("connect_four/play", params={"action": winning_action})
+        assert response.status_code == 200
+        assert response.json()["done"]
+        assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
+        assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
+
+    @pytest.mark.parametrize("seed", list(range(10)))
+    def test_full_game(
+        self,
+        app: FastAPI,
+        mcts_config: CpuConfig,
+        connect_four: ConnectFour,
+        seed: int,
+    ) -> None:
+        mcts_config.simulations = 5
+        client = TestClient(app=app)
+        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four)
+        done = False
+        np_random = np.random.default_rng(seed=seed)
+        turns = 0
+        # TODO check that grid consistent with environment
+        while not done:
+            turns += 1
+            obs = connect_four.observe(connect_four.agent_selection)
+            valid_actions = obs["action_mask"] == 1
+            human_action = int(np_random.choice(np.where(valid_actions)[0]))  # type: ignore[no-any-return]
+            response = client.post("connect_four/play", params={"action": human_action})
+            assert response.status_code == 200
+            done = response.json()["done"]
+            assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
+            assert np.count_nonzero(connect_four.board) == turns
+            assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
+            if not done:
+                turns += 1
+                response = client.post("connect_four/bot_play", json=mcts_config.model_dump(mode="json"))
+                assert response.status_code == 200
+                done = response.json()["done"]
+                assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
+                assert np.count_nonzero(connect_four.board) == turns
+                assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
+
+    def test_full_game_illegal(
+        self,
+        app: FastAPI,
+        mcts_config: CpuConfig,
+        connect_four: ConnectFour,
+        seed: int = 2,
+    ) -> None:
+        mcts_config.simulations = 5
+        client = TestClient(app=app)
+        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four)
+        done = False
+        np_random = np.random.default_rng(seed=seed)
+        while not done:
+            obs = connect_four.observe(connect_four.agent_selection)
+            valid_actions = obs["action_mask"] == 1
+            human_action = int(np_random.choice(np.where(valid_actions)[0]))  # type: ignore[no-any-return]
+            response = client.post("connect_four/play", params={"action": human_action})
+            assert response.status_code == 200
+            done = response.json()["done"]
+            assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
+            assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
+            if not done:
+                response = client.post("connect_four/bot_play", json=mcts_config.model_dump(mode="json"))
+                assert response.status_code == 200
+                done = response.json()["done"]
+                assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
+                assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()

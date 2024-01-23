@@ -1,5 +1,10 @@
 from copy import deepcopy
-from typing import Any, Self, TypeAlias
+from typing import Any, TypeAlias
+
+try:
+    from typing import Self
+except ImportError:
+    from typing_extensions import Self
 
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.node import Node
