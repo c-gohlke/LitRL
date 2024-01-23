@@ -2,6 +2,8 @@
 
 ## LitRL
 
+try catch errors around server.pip
+
 restart bug inform action
 
 github actions caching
