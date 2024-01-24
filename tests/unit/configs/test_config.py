@@ -19,7 +19,6 @@ class TestConfig:
         env = cast(SingleAgentEnv[Any, Any], env)
         val_env = cast(SingleAgentEnv[Any, Any], val_env)
 
-
     def test_instantiate_model(self, config_schema: ConfigSchema[Any]) -> None:
         model = config_schema.model.instantiate()
         assert isinstance(model, Sac)
