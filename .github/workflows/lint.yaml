@@ -6,12 +6,12 @@ on:
     branches: [ main ]
 
 jobs:
-  build:
+  mypy:
     runs-on: "ubuntu-latest"
     steps:
       - uses: actions/checkout@v3
       - name: set up python "3.8"
-        uses: actions/setup-python@v3
+        uses: actions/setup-python@v5
         with:
           python-version: "3.8"
           cache: 'pip'
@@ -21,13 +21,63 @@ jobs:
           pip install ".[lint]"
       - name: Run Mypy
         run: mypy litrl tests demo/backend scripts
-      - name: Run isort
-        run: isort litrl tests demo/backend scripts --check
-      - name: Run black
+  black:
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: actions/checkout@v3
+      - name: set up python "3.8"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+          cache: 'pip'
+      - name: Install python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ".[lint]"
+      - name: Run Black
         run: black litrl tests demo/backend scripts --check
-      - name: Run pylint
+  pylint:
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: actions/checkout@v3
+      - name: set up python "3.8"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+          cache: 'pip'
+      - name: Install python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ".[lint]"
+      - name: Run Pylint
         run: pylint litrl tests demo/backend scripts
+  ruff:
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: actions/checkout@v3
+      - name: set up python "3.8"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+          cache: 'pip'
+      - name: Install python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ".[lint]"
       - name: Run ruff
         run: ruff litrl tests demo/backend scripts
+  vulture:
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: actions/checkout@v3
+      - name: set up python "3.8"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+          cache: 'pip'
+      - name: Install python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ".[lint]"
       - name: Run vulture
         run: vulture litrl tests demo/backend scripts .vultureignore
