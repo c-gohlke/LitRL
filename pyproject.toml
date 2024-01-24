@@ -60,11 +60,13 @@ dependencies = [
   "pyrootutils==1.0.4",
   "torchsnapshot==0.1.0",
   # pypi doensn't always find 0.2.x of torchrl for some reason. Install directly from github
-  "tensordict @ git+https://github.com/pytorch/tensordict.git@c3caa7612275306ce72697a82d5252681ddae0ab",
-  "torchrl @ git+https://github.com/pytorch/rl.git@1bb192e0f3ad9e7b8c6fa769bfa3bb9d82ca4f29",
 ]
 
 [project.optional-dependencies]
+torchrl = [
+  "torchrl==0.2.1",#or "torchrl @ git+https://github.com/pytorch/rl.git@1bb192e0f3ad9e7b8c6fa769bfa3bb9d82ca4f29",
+  "tensordict==0.2.1" #or "tensordict @ git+https://github.com/pytorch/tensordict.git@c3caa7612275306ce72697a82d5252681ddae0ab",
+]
 dev = [
   "commitizen==3.13.0",
   "litrl[doc,test,lint, build]",
