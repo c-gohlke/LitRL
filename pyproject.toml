@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.16"
+version = "0.0.17"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -119,7 +119,7 @@ Demo = "https://huggingface.co/spaces/c-gohlke/litrl-demo"
 include = ["litrl*"]
 
 [tool.commitizen]
-version = "0.0.16"
+version = "0.0.17"
 update_changelog_on_bump = true
 version_files = [
     "litrl/_version.py:__version__",
