@@ -67,7 +67,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "commitizen==3.13.0",
-  "litrl[doc,test,lint]",
+  "litrl[doc,test,lint, build]",
+]
+build = [
+  "build==1.0.3",
+  "twine==4.0.2"
 ]
 lint = [
   "mypy==1.7.1",
