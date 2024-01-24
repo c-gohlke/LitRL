@@ -88,14 +88,15 @@ LitRL is optimised for code readability, expandability, and provides a structure
 ## Get Started
 
 ```bash
-pip install litrl[torchrl]
+brew install swig
+pip install LitRL[torchrl]
 ```
 
 TorchRL may not be found in pypi depending on your python version/OS. If that occurs, you can download the package using:
 
 ```bash
 bash scripts/install_torchrl
-pip install litrl
+pip install LitRL
 ```
 
 

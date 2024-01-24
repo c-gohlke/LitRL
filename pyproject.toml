@@ -42,10 +42,11 @@ classifiers = [
 dependencies = [
   "swig==4.1.1",
   "Pillow==10.2.0",
-  "lightning~=2.1.2",
-  "hydra-core~=1.3.2",
-  "nptyping~=2.5.0",
-  "box2d~=2.3.2",
+  "lightning==2.1.2",
+  "hydra-core==1.3.2",
+  "nptyping==2.5.0",
+  "box2d-py==2.3.5",
+  "box2d==2.3.2",
   "box2d-kengz==2.3.3",
   "gymnasium[box2d]==0.29.1",
   "loguru==0.7.2",
@@ -141,7 +142,8 @@ pythonpath = [
 filterwarnings = [
   "ignore:::.*mlflow",
   "ignore::DeprecationWarning",
-  "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning"
+  "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning",
+  "ignore::UserWarning:gymnasium.wrappers.monitoring.video_recorder"
 ]
 [tool.coverage.paths]
 # Maps coverage measured in site-packages to source files in src
