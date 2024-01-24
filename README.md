@@ -1,37 +1,57 @@
 # LitRL
 
 <table>
-  <tr>
-    <th>Header 1</th>
-    <th>Header 2</th>
-    <th>Header 3</th>
-  </tr>
-  <tr>
-    <td>
-    <a href="https://pypi.python.org/pypi/litrl" target="_blank">
-        <img src="https://img.shields.io/pypi/pyversions/litrl" alt="Coverage">
-    </a>
-    </td>
-    <td>Row 1, Cell 2</td>
-    <td>Row 1, Cell 3</td>
-  </tr>
-  <tr>
-    <td>Row 2, Cell 1</td>
-    <td>Row 2, Cell 2</td>
-    <td>Row 2, Cell 3</td>
-  </tr>
+    <tr>
+        <td>Compatibility</td>
+        <td>
+            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+                <img src="https://img.shields.io/pypi/pyversions/litrl?color=%2334D058" alt="Python">
+            </a>
+            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+                <img src="https://img.shields.io/pypi/v/litrl.svg?color=%2334D058" alt="Pypi">
+            </a>
+            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+                <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-2334D058" alt="Pypi">
+            </a>
+        </td>
+    </tr>
+    <tr>
+        <td>CI</td>
+        <td>
+            <a href="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg" target="_blank">
+                <img src="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg" alt="gh-actions">
+            </a>
+        </td>
+    </tr>
+    <tr>
+        <td>Powered by</td>
+        <td>
+            <a href="https://github.com/Lightning-AI/lightning" target="_blank">
+                <img src="https://img.shields.io/badge/pytorch-lightning-blue.svg?logo=PyTorch%20Lightning" alt="PyTorch Lightning">
+            </a>
+            <a href="http://mypy-lang.org" target="_blank">
+                <img src="http://www.mypy-lang.org/static/mypy_badge.svg" alt="mypy">
+            </a>
+        </td>
+    </tr>
+    <tr>
+        <td>Contributing</td>
+        <td>
+            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+                <img src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058" alt="License">
+            </a>
+            <a href="https://litrl.readthedocs.io/en/latest/" target="_blank">
+                <img src="https://img.shields.io/readthedocs/litrl?color=%2334D058" alt="Docs">
+            </a>
+        </td>
+    </tr>
 </table>
-
+<!-- [![PyTorch Lightning](https://img.shields.io/badge/pytorch-lightning-blue.svg?logo=PyTorch%20Lightning)](https://github.com/Lightning-AI/lightning) -->
 ![CI](https://github.com/c-gohlke/litrl/workflows/CI/badge.svg)
-[![python](https://img.shields.io/pypi/pyversions/litrl)](https://pypi.python.org/pypi/litrl)
-[![pypi](https://img.shields.io/pypi/v/litrl.svg)](https://pypi.python.org/pypi/litrl)
-[![license](https://img.shields.io/pypi/l/litrl.svg)](https://pypi.python.org/pypi/litrl)
 [![Tests Status](https://github.com/c-gohlke/litrl/blob/main/docs/badges/junit-badge.svg)](https://pypi.org/project/pytest/)
 [![Coverage Status](https://github.com/c-gohlke/litrl/blob/main/docs/badges/coverage-badge.svg)](https://pypi.org/project/pytest-cov/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![mypy](http://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![docs](https://img.shields.io/readthedocs/litrl)](https://litrl.readthedocs.io/en/latest/)
 [<img src="https://img.shields.io/badge/%F0%9F%A4%97%20Models-Huggingface-F8D521">](https://huggingface.co/c-gohlke/litrl)
 [<img src="https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Huggingface-F8D521">](https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/14bwj9AiGAHqBXZGKRQr8lfYp81k0a1eC?usp=sharing)
