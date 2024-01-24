@@ -25,20 +25,20 @@ jobs:
         run: |
           make install-test
       - name: Run tests
-        run: python -m pytest litrl tests --nbmake notebooks/example --junitxml=reports/junit/junit.xml --cov --cov-report=xml:reports/coverage/coverage.xml --cov-report=html:reports/coverage
-      - name: Create coverage badge
-        run: |
-          genbadge tests -o junit-badge.svg
-          genbadge coverage -o coverage-badge.svg
-      - name: "Upload coverage data"  # check/TODO: https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-        uses: actions/upload-artifact@v3
-        with:
-          name: coverage-badge.svg
-          path: ${{ github.workspace }}/artifact/coverage-badge.svg
-      - name: "Upload coverage data"  # check/TODO: https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-        uses: actions/upload-artifact@v3
-        with:
-          name: junit-badge.svg
-          path: ${{ github.workspace }}/artifact/junit-badge.svg
+        run: python -m pytest litrl tests --nbmake notebooks/example
+      # - name: Create coverage badge
+      #   run: |
+      #     genbadge tests -o junit-badge.svg
+      #     genbadge coverage -o coverage-badge.svg
+      # - name: "Upload coverage data"  # check/TODO: https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
+      #   if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
+      #   uses: actions/upload-artifact@v3
+      #   with:
+      #     name: coverage-badge.svg
+      #     path: ${{ github.workspace }}/artifact/coverage-badge.svg
+      # - name: "Upload coverage data"  # check/TODO: https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
+      #   if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
+      #   uses: actions/upload-artifact@v3
+      #   with:
+      #     name: junit-badge.svg
+      #     path: ${{ github.workspace }}/artifact/junit-badge.svg

@@ -16,7 +16,7 @@ from tensordict import tensorclass
 from torch import nn
 from torch.distributions.categorical import Categorical
 from torchmetrics import MeanSquaredError
-from torchmetrics.aggregation import RunningMean  # type: ignore[attr-defined]
+from torchmetrics.aggregation import RunningMean
 from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from tqdm.auto import tqdm

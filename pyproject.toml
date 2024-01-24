@@ -24,6 +24,8 @@ keywords = [
 ]
 classifiers = [
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "License :: OSI Approved :: MIT License",
@@ -60,7 +62,6 @@ dependencies = [
   "onnx==1.15.0",
   "pyrootutils==1.0.4",
   "torchsnapshot==0.1.0",
-  # pypi doensn't always find 0.2.x of torchrl for some reason. Install directly from github
 ]
 
 [project.optional-dependencies]
@@ -71,6 +72,7 @@ torchrl = [
 dev = [
   "commitizen==3.13.0",
   "litrl[doc,test,lint, build]",
+  "nbconvert==7.14.2", 
 ]
 build = [
   "build==1.0.3",

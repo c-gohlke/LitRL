@@ -33,7 +33,27 @@
         <td>Powered by</td>
         <td>
             <a href="https://github.com/Lightning-AI/lightning" target="_blank">
-                <img src="https://img.shields.io/badge/pytorch-lightning-blue.svg?logo=PyTorch%20Lightning" alt="PyTorch Lightning">
+                <img src="https://img.shields.io/badge/-Lightning-792ee5?logo=pytorchlightning&logoColor=white" alt="PyTorch Lightning">
+            </a>
+            <a href="https://github.com/pytorch/rl" target="_blank">
+                <img src="https://img.shields.io/badge/TorchRL-green" alt="TorchRL">
+            </a>
+            <a href="https://github.com/mlflow/mlflow" target="_blank">
+                <img src="https://img.shields.io/badge/mlflow-%23d9ead3.svg?logo=mlflow&logoColor=blue" alt="MLFlow">
+            </a>
+            <a href="https://github.com/facebookresearch/hydra" target="_blank">
+                <img src="https://img.shields.io/badge/Hydra-green" alt="Hydra">
+            </a>
+    </tr>
+    </tr>
+    <tr>
+        <td>Contributing</td>
+        <td>
+            <a href="https://litrl.readthedocs.io/en/latest/" target="_blank">
+                <img src="https://img.shields.io/readthedocs/litrl?color=%2334D058" alt="Docs">
+            </a>
+            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+                <img src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058" alt="License">
             </a>
             <a href="http://mypy-lang.org" target="_blank">
                 <img src="http://www.mypy-lang.org/static/mypy_badge.svg" alt="mypy">
@@ -45,16 +65,6 @@
                 <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="ruff">
             </a>
         </td>
-    </tr>
-    <tr>
-        <td>Contributing</td>
-        <td>
-            <a href="https://litrl.readthedocs.io/en/latest/" target="_blank">
-                <img src="https://img.shields.io/readthedocs/litrl?color=%2334D058" alt="Docs">
-            </a>
-            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
-                <img src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058" alt="License">
-            </a>
         </td>
     </tr>
     <tr>
@@ -73,10 +83,7 @@
     </tr>
 </table>
 
-
-This repository implements Reinforcement Learning algorithms using **PyTorch Lightning**, **TorchRL**, **Hydra**, and **MLFlow**. Deployed on [**Huggingface**](https://huggingface.co/collections/c-gohlke/litrl-65a6869c3bb0e70b416a18b6).
-
-It is optimised for code readability, expandability, and provides a structure for Reinforcement Learning research.
+LitRL is optimised for code readability, expandability, and provides a structure for Reinforcement Learning research.
 
 ## Get Started
 

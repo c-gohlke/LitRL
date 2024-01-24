@@ -18,6 +18,8 @@ class TestConfig:
         val_env = config_schema.model.cfg.val_env_fabric.instantiate()
         env = cast(SingleAgentEnv[Any, Any], env)
         val_env = cast(SingleAgentEnv[Any, Any], val_env)
+        env.close()
+        val_env.close()
 
     def test_instantiate_model(self, config_schema: ConfigSchema[Any]) -> None:
         model = config_schema.model.instantiate()
