@@ -70,7 +70,7 @@
     <tr>
         <td>Try it out</td>
         <td>
-            <a href="https://huggingface.co/c-gohlke/litrl" target="_blank">
+            <a href="https://huggingface.co/c-gohlke/LitRL" target="_blank">
                 <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Models-Huggingface-F8D521" alt="Models">
             </a>
             <a href="https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour" target="_blank">
@@ -88,7 +88,6 @@ LitRL is optimised for code readability, expandability, and provides a structure
 ## Get Started
 
 ```bash
-brew install swig
 pip install LitRL[torchrl]
 ```
 

@@ -9,6 +9,7 @@ from gymnasium.wrappers.record_video import RecordVideo
 
 from litrl.env.typing import ActType, ObsType
 from litrl.wrappers.static_opponent_wrapper import AgentType, StaticOpponentWrapper
+from pathlib import Path
 
 if TYPE_CHECKING:
     import gymnasium as gym
@@ -26,7 +27,12 @@ class ValidationWrapper(
     ) -> None:
         self.render_each_n_episodes = render_each_n_episodes
         self.video_folder = (
-            video_folder if video_folder is not None else f"temp/videos/{env.unwrapped}/{datetime.now(tz.UTC)}"
+            video_folder if video_folder is not None else Path(
+                "temp",
+                "videos",
+                str(env.unwrapped),
+                str(datetime.now(tz.UTC)),
+            )
         )
 
         def episode_trigger(episode: int) -> bool:
@@ -35,7 +41,7 @@ class ValidationWrapper(
         super().__init__(
             RecordVideo(
                 env=env,
-                video_folder=self.video_folder,
+                video_folder=str(self.video_folder),
                 episode_trigger=episode_trigger,
                 disable_logger=True,
             ),
