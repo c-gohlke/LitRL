@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import enum
+from typing import Optional
 
 from pydantic import BaseModel
 
@@ -18,5 +19,5 @@ class RolloutPolicy(enum.Enum):
 
 class CpuConfig(BaseModel):
     agent_type: AgentType
-    simulations: int | None = None
-    rollout_policy: RolloutPolicy | None = None
+    simulations: Optional[int] = None  # noqa: UP007
+    rollout_policy: Optional[RolloutPolicy] = None  # noqa: UP007
