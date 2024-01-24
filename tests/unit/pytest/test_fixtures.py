@@ -1,7 +1,7 @@
 import pytest
 
-from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.env.connect_four import ConnectFour
+from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
 class TestConnectFourFixtures(ConnectFourFixtures):

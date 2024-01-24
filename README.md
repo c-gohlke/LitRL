@@ -1,5 +1,26 @@
 # LitRL
 
+<p align="center">
+  <a href="https://fastapi.tiangolo.com"><img src="https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png" alt="FastAPI"></a>
+</p>
+<p align="center">
+    <em>FastAPI framework, high performance, easy to learn, fast to code, ready for production</em>
+</p>
+<p align="center">
+<a href="https://github.com/tiangolo/fastapi/actions?query=workflow%3ATest+event%3Apush+branch%3Amaster" target="_blank">
+    <img src="https://github.com/tiangolo/fastapi/workflows/Test/badge.svg?event=push&branch=master" alt="Test">
+</a>
+<a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/tiangolo/fastapi" target="_blank">
+    <img src="https://coverage-badge.samuelcolvin.workers.dev/tiangolo/fastapi.svg" alt="Coverage">
+</a>
+<a href="https://pypi.org/project/fastapi" target="_blank">
+    <img src="https://img.shields.io/pypi/v/fastapi?color=%2334D058&label=pypi%20package" alt="Package version">
+</a>
+<a href="https://pypi.org/project/fastapi" target="_blank">
+    <img src="https://img.shields.io/pypi/pyversions/fastapi.svg?color=%2334D058" alt="Supported Python versions">
+</a>
+</p>
+
 ![CI](https://github.com/c-gohlke/litrl/workflows/CI/badge.svg)
 [![python](https://img.shields.io/pypi/pyversions/litrl)](https://pypi.python.org/pypi/litrl)
 [![pypi](https://img.shields.io/pypi/v/litrl.svg)](https://pypi.python.org/pypi/litrl)
@@ -21,24 +42,14 @@ It is optimised for code readability, expandability, and provides a structure fo
 
 ## Get Started
 
-LitRL currently only supports python-3.11.6. To install the dependencies, run:
-
 ```bash
-pip install litrl[all]
-```
-
-:warning: The code relies partially on the `torchrl` and `tensordict` libraries, which can have installation problems. The solution is to download the package directly from source, then download litrl without the extra dependencies.
-
-```bash
-pip install 'tensordict @ git+https://github.com/pytorch/tensordict.git@c3caa7612275306ce72697a82d5252681ddae0ab'
-pip install 'torchrl @ git+https://github.com/pytorch/rl.git@1bb192e0f3ad9e7b8c6fa769bfa3bb9d82ca4f29'
 pip install litrl
 ```
 
 ## Run demo locally
 
 ```bash
-.venv/bin/python demo/backend/run.py
+demo/backend/run.py
 ```
 
 In a separate terminal

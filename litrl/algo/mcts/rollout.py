@@ -1,10 +1,12 @@
-from abc import ABC, abstractmethod
-from collections.abc import Iterator
-from typing import Any
+from __future__ import annotations
 
-from litrl.algo.mcts.typing import MctsActionType
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING, Any, Iterator
+
+if TYPE_CHECKING:
+    from litrl.algo.mcts.typing import MctsActionType
+    from litrl.env.typing import MultiAgentEnv
 from litrl.common.agent import Agent, RandomMultiAgent
-from litrl.env.typing import MultiAgentEnv
 
 
 class RolloutStrategy(ABC):

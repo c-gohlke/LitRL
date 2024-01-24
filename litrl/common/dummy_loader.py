@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import warnings
-from collections.abc import Generator
-from typing import Any
+from typing import Any, Generator
 
 from torch.utils.data import DataLoader, Dataset
 

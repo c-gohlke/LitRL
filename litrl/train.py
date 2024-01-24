@@ -1,11 +1,14 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from litrl.common.mlflow import get_load_path
-from litrl.env.type_vars import EnvType
-from litrl.schema.config import ConfigSchema
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from litrl.env.type_vars import EnvType
+    from litrl.schema.config import ConfigSchema
 
 
 def train(cfg: ConfigSchema[EnvType]) -> None:

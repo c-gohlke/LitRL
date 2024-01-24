@@ -1,7 +1,12 @@
+from __future__ import annotations
+
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mlflow
-import pandas as pd
+
+if TYPE_CHECKING:
+    import pandas as pd
 from loguru import logger
 
 

@@ -2,9 +2,9 @@ from pathlib import Path
 
 from lightning import Trainer
 
-from fixtures.lightning.boring import BoringValRewardLoggingActor
-from fixtures.lightning.lightning import LightningFixtures
 from litrl.common.logger import LitRLLogger
+from tests.fixtures.lightning.boring import BoringValRewardLoggingActor
+from tests.fixtures.lightning.lightning import LightningFixtures
 
 
 class TestMLFlow(LightningFixtures):

@@ -1,5 +1,5 @@
-from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.env.connect_four import ConnectFour
+from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
 class TestEnv(ConnectFourFixtures):
@@ -8,10 +8,10 @@ class TestEnv(ConnectFourFixtures):
         for action in actions:
             connect_four.step(action)
             new_env = connect_four.copy()
+            assert len(connect_four.__dict__) == len(new_env.__dict__)
             for (og_key, og_val), (new_key, new_val) in zip(
                 connect_four.__dict__.items(),
                 new_env.__dict__.items(),
-                strict=True,
             ):
                 assert og_key == new_key
                 assert og_val == new_val

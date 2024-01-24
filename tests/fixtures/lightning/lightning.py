@@ -1,6 +1,10 @@
+from __future__ import annotations
+
 import uuid
-from copy import deepcopy
-from pathlib import Path
+from typing import TYPE_CHECKING, Generator
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 import pyrootutils
 import pytest
@@ -9,8 +13,7 @@ from lightning.pytorch.loggers import CSVLogger
 
 from litrl.common.huggingface import HuggingfaceCallback
 from litrl.common.logger import LitRLLogger
-
-from .boring import BoringValRewardLoggingActor
+from tests.fixtures.lightning.boring import BoringValRewardLoggingActor
 
 
 class LightningFixtures:
@@ -38,13 +41,19 @@ class LightningFixtures:
     @pytest.fixture(scope="class")
     def post_training(
         self,
-        huggingface_callback: HuggingfaceCallback,
-        boring_model: BoringValRewardLoggingActor,
         local_path: Path,
         max_epochs: int = 2,
     ) -> tuple[BoringValRewardLoggingActor, HuggingfaceCallback]:
-        boring_model = deepcopy(boring_model)
-        callback = deepcopy(huggingface_callback)
+        boring_model = BoringValRewardLoggingActor()
+        callback = HuggingfaceCallback(
+            mode="max",
+            monitor="val_reward",
+            filename="tests",
+            model_name="layer",
+            upload_dataset=False,
+            upload_model=False,
+            local_path=local_path,
+        )
         trainer = Trainer(
             callbacks=[callback],
             logger=CSVLogger(local_path),
@@ -72,9 +81,8 @@ class LightningFixtures:
     def mlflow_post_training_trainer(
         self,
         mlflow_trainer: Trainer,
-        boring_model: BoringValRewardLoggingActor,
     ) -> Trainer:
-        boring_model = deepcopy(boring_model)
+        boring_model = BoringValRewardLoggingActor()
         mlflow_trainer.fit(boring_model)
         return mlflow_trainer
 
@@ -82,5 +90,8 @@ class LightningFixtures:
     def post_training_huggingface_callback(
         self,
         post_training: tuple[BoringValRewardLoggingActor, HuggingfaceCallback],
-    ) -> HuggingfaceCallback:
-        return deepcopy(post_training[1])
+    ) -> Generator[HuggingfaceCallback, None, None]:
+        callback = post_training[1]
+        yield post_training[1]
+        callback.model_operations = []
+        callback.dataset_operations = []

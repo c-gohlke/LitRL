@@ -1,9 +1,13 @@
+from __future__ import annotations
+
+from typing import List
+
 from lightning import Trainer
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from litrl.schema.callback import CallbackSchema
+from litrl.schema.callback import CallbackSchema  # noqa: TCH001
 from litrl.schema.instantiator import InstantiatorClass
-from litrl.schema.logger import LoggerSchema
+from litrl.schema.logger import LoggerSchema  # noqa: TCH001
 
 
 @pydantic_dataclass(frozen=True)
@@ -14,4 +18,4 @@ class TrainerSchema(InstantiatorClass[Trainer]):
     max_epochs: int
     num_sanity_val_steps: int
     logger: LoggerSchema
-    callbacks: list[CallbackSchema]
+    callbacks: List[CallbackSchema]  # noqa: UP006

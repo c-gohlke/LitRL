@@ -1,0 +1,93 @@
+# name: Lint
+
+# on:
+#   push:
+#     branches: [ main ]
+#   pull_request:
+#     branches: [ main ]
+
+# jobs:
+#   mypy:
+#     runs-on: ubuntu-latest
+#     steps:
+#     - uses: actions/checkout@v3
+#     - name: Set up Python 3.8
+#       uses: actions/setup-python@v4
+#       with:
+#         python-version: "3.8"
+#     - name: Install dependencies
+#       run: |
+#         python -m pip install --upgrade pip
+#         python -m pip install ".[lint]"
+#     - name: Run Mypy
+#       run: mypy litrl tests demo/backend scripts fixtures
+#   isort:
+#     runs-on: ubuntu-latest
+#     steps:
+#     - uses: actions/checkout@v3
+#     - name: Set up Python 3.8
+#       uses: actions/setup-python@v4
+#       with:
+#         python-version: "3.8"
+#     - name: Install dependencies
+#       run: |
+#         python -m pip install --upgrade pip
+#         python -m pip install ".[lint]"
+#     - name: Run isort
+#       run: isort litrl tests demo/backend scripts fixtures --check
+#   black:
+#     runs-on: ubuntu-latest
+#     steps:
+#     - uses: actions/checkout@v3
+#     - name: Set up Python 3.8
+#       uses: actions/setup-python@v4
+#       with:
+#         python-version: "3.8"
+#     - name: Install dependencies
+#       run: |
+#         python -m pip install --upgrade pip
+#         python -m pip install ".[lint]"
+#     - name: Run black
+#       run: black litrl tests demo/backend scripts fixtures --check
+#   pylint:
+#     runs-on: ubuntu-latest
+#     steps:
+#     - uses: actions/checkout@v3
+#     - name: Set up Python 3.8
+#       uses: actions/setup-python@v4
+#       with:
+#         python-version: "3.8"
+#     - name: Install dependencies
+#       run: |
+#         python -m pip install --upgrade pip
+#         python -m pip install ".[lint]"
+#     - name: Run pylint
+#       run: pylint litrl tests demo/backend scripts fixtures
+#   ruff:
+#     runs-on: ubuntu-latest
+#     steps:
+#     - uses: actions/checkout@v3
+#     - name: Set up Python 3.8
+#       uses: actions/setup-python@v4
+#       with:
+#         python-version: "3.8"
+#     - name: Install dependencies
+#       run: |
+#         python -m pip install --upgrade pip
+#         python -m pip install ".[lint]"
+#     - name: Run ruff
+#       run: ruff litrl tests demo/backend scripts fixtures
+#   vulture:
+#     runs-on: ubuntu-latest
+#     steps:
+#     - uses: actions/checkout@v3
+#     - name: Set up Python 3.8
+#       uses: actions/setup-python@v4
+#       with:
+#         python-version: "3.8"
+#     - name: Install dependencies
+#       run: |
+#         python -m pip install --upgrade pip
+#         python -m pip install ".[lint]"
+#     - name: Run vulture
+#       run: vulture litrl tests demo/backend scripts fixtures .vultureignore

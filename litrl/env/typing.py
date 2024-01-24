@@ -1,13 +1,13 @@
 from __future__ import annotations
 
+import sys
 import warnings
 from abc import ABC
-from typing import Generic, Literal, Protocol, TypeVar, runtime_checkable
+from typing import Generic, List, Literal, Protocol, TypeVar, Union, runtime_checkable
 
-try:
+if sys.version_info[:2] >= (3, 11):
     from typing import Self, TypedDict
-except ImportError:
-    # python <3.11
+else:
     from typing_extensions import Self, TypedDict
 
 with warnings.catch_warnings():
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 ConfigSingleAgentId = Literal["cartpole", "lunar_lander", "breakout"]
 ConfigMultiAgentId = Literal["connect_four"]
-ConfigEnvId = ConfigSingleAgentId | ConfigMultiAgentId
+ConfigEnvId = Union[ConfigSingleAgentId, ConfigMultiAgentId]
 GymId = Literal["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
@@ -32,8 +32,8 @@ ObsType_co = TypeVar("ObsType_co", covariant=True)
 ObsShape = TypeVar("ObsShape", bound=Shape)
 MaskShape = TypeVar("MaskShape")
 AgentID = TypeVar("AgentID")
-MULTI_AGENT_IDS = cast(list[ConfigMultiAgentId], get_args(ConfigMultiAgentId))
-GYM_IDS = cast(list[GymId], get_args(GymId))
+MULTI_AGENT_IDS = cast(List[ConfigMultiAgentId], get_args(ConfigMultiAgentId))
+GYM_IDS = cast(List[GymId], get_args(GymId))
 
 
 class MaskedObs(TypedDict, Generic[ObsType, MaskType]):

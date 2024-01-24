@@ -1,13 +1,13 @@
 import pytest
 
-from fixtures.algo.node import NodeFixtures
-from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
 from litrl.algo.mcts.select import HardcodedSelectionStrategy
 from litrl.env.connect_four import ConnectFour
+from tests.fixtures.algo.node import NodeFixtures
+from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
 class TestMCTS(NodeFixtures, ConnectFourFixtures):

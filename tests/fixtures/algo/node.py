@@ -1,11 +1,11 @@
 import pytest
 
-from fixtures.algo.mcts import MCTSFixtures
-from fixtures.env.connect_four import ConnectFourFixtures
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.expansion import VanillaExpansion
 from litrl.algo.mcts.node import ChildNode, Root
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
+from tests.fixtures.algo.mcts import MCTSFixtures
+from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
 class NodeFixtures(MCTSFixtures, ConnectFourFixtures):

@@ -1,0 +1,45 @@
+name: Pytest
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ["ubuntu-latest", "macos-latest", "windows-latest"]
+        python-version: ["3.8", "3.9", "3.10", "3.11"]
+    name: "Python ${{ matrix.python-version }} on ${{ matrix.os }}"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v3
+      - name: set up python ${{ matrix.python-version }}
+        uses: actions/setup-python@v3
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+      - name: Install python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ".[test]"
+      - name: Run tests
+        run: python -m pytest litrl tests --nbmake notebooks/example --junitxml=reports/junit/junit.xml --cov --cov-report=xml:reports/coverage/coverage.xml --cov-report=html:reports/coverage
+      - name: Create coverage badge
+        run: |
+          genbadge tests -o junit-badge.svg
+          genbadge coverage -o coverage-badge.svg
+      - name: "Upload coverage data"  # check/TODO: https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
+        if: matrix.os == "ubuntu-latest" && matrix.python-version == "3.8"
+        uses: actions/upload-artifact@v3
+        with:
+          name: coverage-badge.svg
+          path: ${{ github.workspace }}/artifact/coverage-badge.svg
+      - name: "Upload coverage data"  # check/TODO: https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
+        if: matrix.os == "ubuntu-latest" && matrix.python-version == "3.8"
+        uses: actions/upload-artifact@v3
+        with:
+          name: junit-badge.svg
+          path: ${{ github.workspace }}/artifact/junit-badge.svg

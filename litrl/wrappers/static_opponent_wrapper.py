@@ -1,16 +1,19 @@
-from typing import Any, Generic, TypeVar
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, Union
 
 import numpy as np
-from gymnasium.spaces import Space
 from pettingzoo.utils.wrappers import BaseWrapper
 
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.typing import ActType, MaskedInfo, MultiAgentEnv, ObsType
 
+if TYPE_CHECKING:
+    from gymnasium.spaces import Space
 AgentID = str
 AgentType = TypeVar(
     "AgentType",
-    bound=Agent[Any, Any] | RandomMultiAgent[Any, Any, Any, Any],
+    bound=Union[Agent[Any, Any], RandomMultiAgent[Any, Any, Any, Any]],
 )
 
 

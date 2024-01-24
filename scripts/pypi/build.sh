@@ -1,1 +1,1 @@
-.venv/bin/python -m build
+python -m build

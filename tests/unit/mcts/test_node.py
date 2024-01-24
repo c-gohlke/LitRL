@@ -1,9 +1,9 @@
 import pytest
 
-from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.expansion import VanillaExpansion
 from litrl.algo.mcts.node import Root
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
+from tests.fixtures.algo.node import NodeFixtures
 
 
 class TestMCTS(NodeFixtures):

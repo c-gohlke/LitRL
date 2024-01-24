@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import Any, Optional
 
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
@@ -18,4 +20,4 @@ class AgentSchema(InstantiatorClass[Agent[Any, Any]]):
 
 @pydantic_dataclass(frozen=True)
 class MCTSAgentSchema(InstantiatorClass[Agent[Any, Any]]):
-    cfg: MCTSConfigSchema | None
+    cfg: Optional[MCTSConfigSchema]  # noqa: UP007

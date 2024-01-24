@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import mlflow
 import pyrootutils
@@ -9,8 +11,10 @@ from loguru import logger
 from omegaconf import DictConfig, OmegaConf
 
 from litrl.common.mlflow import get_mlflow_run_id
-from litrl.env.typing import ConfigEnvId
-from litrl.model.base_module import ModelId
+
+if TYPE_CHECKING:
+    from litrl.env.typing import ConfigEnvId
+    from litrl.model.base_module import ModelId
 from litrl.schema.config import ConfigSchema
 
 VERSION_BASE: str = "1.3.2"

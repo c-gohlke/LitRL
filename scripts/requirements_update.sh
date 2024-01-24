@@ -1,1 +1,1 @@
-.venv/bin/python -m pip freeze > requirements.txt
+.venv.python38/bin/python -m pip freeze > requirements.txt

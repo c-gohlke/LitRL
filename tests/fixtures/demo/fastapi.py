@@ -1,14 +1,18 @@
-from collections.abc import Generator
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Generator
 
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from demo.backend.src.app import create_app
 from demo.backend.src.app_state import AppState
 from demo.backend.src.typing import AgentType, CpuConfig
-from litrl.env.connect_four import Board
+
+if TYPE_CHECKING:
+    from fastapi import FastAPI
+
+    from litrl.env.connect_four import Board
 
 
 class FastapiFixtures:

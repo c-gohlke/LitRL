@@ -1,9 +1,15 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from litrl.algo.mcts.node import Root
-from litrl.algo.mcts.typing import MultiAgentMctsEnv
 
-from .mcts_config import MCTSConfig, MCTSConfigBuilder
+if TYPE_CHECKING:
+    from litrl.algo.mcts.typing import MultiAgentMctsEnv
+
+from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
 
 
 class MCTS:

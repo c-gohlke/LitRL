@@ -1,6 +1,11 @@
-from collections.abc import Generator
+import sys
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Any, Generator, List
+
+if sys.version_info[:2] >= (3, 11):
+    from typing import Annotated
+else:
+    from typing_extensions import Annotated
 
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -28,7 +33,7 @@ def stream_mp4(mp4_path: Path) -> StreamingResponse:
     return StreamingResponse(content=iter_file(), media_type="video/mp4")
 
 
-ObservationType = list[Board]
+ObservationType = List[Board]
 
 
 class GridResponseType(BaseModel):

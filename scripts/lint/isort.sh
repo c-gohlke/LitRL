@@ -1,1 +1,1 @@
-.venv/bin/isort litrl tests demo/backend scripts fixtures
+isort litrl tests demo/backend scripts

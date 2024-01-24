@@ -1,8 +1,9 @@
+from __future__ import annotations
+
 import random
 import warnings
-from collections.abc import Generator
 from copy import deepcopy
-from typing import Any, Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Dict, Generator, Generic, List, Optional, TypeVar, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -10,13 +11,10 @@ import torch
 import torch.nn.functional as F
 from gymnasium.spaces import Box, Discrete
 from lightning.pytorch.core.optimizer import LightningOptimizer
-from lightning.pytorch.utilities.types import STEP_OUTPUT
 from loguru import logger
 from tensordict import tensorclass
 from torch import nn
 from torch.distributions.categorical import Categorical
-from torch.optim import Optimizer
-from torch.utils.data import DataLoader
 from torchmetrics import MeanSquaredError
 from torchmetrics.aggregation import RunningMean
 from torchrl.data import LazyMemmapStorage
@@ -29,11 +27,15 @@ from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
 from litrl.schema.model import ModelConfigSchema
 
+if TYPE_CHECKING:
+    from lightning.pytorch.utilities.types import STEP_OUTPUT
+    from torch.optim import Optimizer
+    from torch.utils.data import DataLoader
 ObsType = npt.NDArray[np.float64]
-Mask = npt.NDArray[np.int8] | None
+Mask = Optional[npt.NDArray[np.int8]]
 ProcessedObsType = torch.Tensor
 ActionType = np.int64
-InfoType = dict[str, Any]
+InfoType = Dict[str, Any]
 
 EnvType = SingleAgentEnv[Any, np.int64]
 ModelSchemaType = TypeVar("ModelSchemaType", bound=ModelConfigSchema[EnvType])
@@ -247,7 +249,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             )
 
     def training_step(self, batch: Experience, _: int) -> None:
-        optimizers = cast(list[LightningOptimizer], self.optimizers())
+        optimizers = cast(List[LightningOptimizer], self.optimizers())
         actor_optimizer, critic_optimizer, alpha_optimizer = optimizers
         self.acquire_experience()
 
@@ -348,7 +350,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         target: torch.nn.Module,
         tau: float,
     ) -> None:
-        for source_param, target_param in zip(source.parameters(), target.parameters(), strict=True):
+        for source_param, target_param in zip(source.parameters(), target.parameters()):
             target_param.data.copy_(
                 tau * source_param.data + (1 - tau) * target_param.data,
             )

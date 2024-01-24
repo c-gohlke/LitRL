@@ -1,9 +1,10 @@
+import sys
 from dataclasses import dataclass
 from typing import Any
 
-try:
+if sys.version_info[:2] >= (3, 11):
     from typing import Self
-except ImportError:
+else:
     from typing_extensions import Self
 
 import numpy as np

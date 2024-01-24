@@ -1,8 +1,14 @@
-import pytest
-from fastapi.testclient import TestClient
+from __future__ import annotations
 
-from fixtures.demo.fastapi import FastapiFixtures
-from litrl.env.typing import GymId
+from typing import TYPE_CHECKING
+
+import pytest
+
+if TYPE_CHECKING:
+    from fastapi.testclient import TestClient
+
+    from litrl.env.typing import GymId
+from tests.fixtures.demo.fastapi import FastapiFixtures
 
 
 class TestGame(FastapiFixtures):

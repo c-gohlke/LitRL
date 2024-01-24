@@ -1,8 +1,10 @@
-from typing import Any, TypeVar
+from __future__ import annotations
+
+from typing import Any, TypeVar, Union
 
 from litrl.env.typing import MultiAgentEnv, SingleAgentEnv
 
 EnvType = TypeVar(  # TODO move somewhere else.
     "EnvType",
-    bound=SingleAgentEnv[Any, Any] | MultiAgentEnv[Any, Any, Any],
+    bound=Union[SingleAgentEnv[Any, Any], MultiAgentEnv[Any, Any, Any]],
 )

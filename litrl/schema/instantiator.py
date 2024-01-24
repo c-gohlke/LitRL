@@ -1,10 +1,15 @@
-import inspect
-from typing import Any, Generic, TypeVar, cast
+from __future__ import annotations
 
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
+import inspect
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+
+if TYPE_CHECKING:
+    import sys
+
+    if sys.version_info[:2] >= (3, 11):
+        from typing import Self
+    else:
+        from typing_extensions import Self
 
 import hydra
 from loguru import logger

@@ -1,10 +1,15 @@
-from copy import deepcopy
-from typing import TYPE_CHECKING, Any, Literal
+from __future__ import annotations
 
-try:
-    from typing import Self, TypeAlias
-except ImportError:
-    from typing_extensions import Self, TypeAlias
+from copy import deepcopy
+from typing import TYPE_CHECKING, Any, List, Literal
+
+if TYPE_CHECKING:
+    import sys
+
+    if sys.version_info[:2] >= (3, 11):
+        from typing import Self, TypeAlias
+    else:
+        from typing_extensions import Self, TypeAlias
 
 from nptyping import Shape
 from pettingzoo.classic.connect_four_v3 import raw_env as ConnectFourRaw
@@ -14,8 +19,8 @@ from litrl.env.typing import MaskedObs, MultiAgentEnv
 if TYPE_CHECKING:
     from pettingzoo.utils import agent_selector
 
-Board: TypeAlias = list[list[int]]
-FlatBoard: TypeAlias = list[int]
+Board: TypeAlias = List[List[int]]
+FlatBoard: TypeAlias = List[int]
 ConnectFourActType: TypeAlias = int
 ConnectFourObsShape: TypeAlias = Shape["7, 6"]
 ConnectFourMaskShape: TypeAlias = Shape["7"]
@@ -32,7 +37,7 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
 
     def __init__(self, render_mode: str | None = None, screen_scaling: int = 9) -> None:
         super().__init__(render_mode=render_mode, screen_scaling=screen_scaling)
-        self._agent_selector: "agent_selector"
+        self._agent_selector: agent_selector
         self.agent_selection: ConnectFourAgentID
         self.board: FlatBoard
         self.possible_agents: list[ConnectFourAgentID]
@@ -48,7 +53,7 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
     def step(self, action: int) -> None:
         return super().step(action)
 
-    def copy(self) -> "ConnectFour":
+    def copy(self) -> ConnectFour:
         new_env = deepcopy(self)
         # for some reason, deepcopy doesn't copy everything (e.g. agent_selection) as expected
         for key, val in self.__dict__.items():

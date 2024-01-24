@@ -1,13 +1,17 @@
-from datetime import datetime
-from typing import Generic
+from __future__ import annotations
 
-import gymnasium as gym
+from datetime import datetime
+from typing import TYPE_CHECKING, Generic
+
 from dateutil import tz
 from gymnasium.core import Wrapper, WrapperActType, WrapperObsType
 from gymnasium.wrappers.record_video import RecordVideo
 
 from litrl.env.typing import ActType, ObsType
 from litrl.wrappers.static_opponent_wrapper import AgentType, StaticOpponentWrapper
+
+if TYPE_CHECKING:
+    import gymnasium as gym
 
 
 class ValidationWrapper(

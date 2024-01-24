@@ -1,1 +1,1 @@
-.venv/bin/black litrl tests demo/backend scripts fixtures
+black litrl tests demo/backend scripts

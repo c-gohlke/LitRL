@@ -1,4 +1,9 @@
-from pathlib import Path  # noqa: INP001
+from __future__ import annotations  # noqa: INP001
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 from huggingface_hub import CommitOperationAdd, HfApi
 

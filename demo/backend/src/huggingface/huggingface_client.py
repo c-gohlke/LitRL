@@ -1,7 +1,7 @@
 from huggingface_hub import HfApi
 
-from .get_environments import get_environments
-from .get_files import get_mp4_paths
+from src.huggingface.get_environments import get_environments
+from src.huggingface.get_files import get_mp4_paths
 
 
 class HuggingFaceClient:

@@ -1,6 +1,6 @@
-from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.node import ChildNode
+from tests.fixtures.algo.node import NodeFixtures
 
 
 class TestBackpropagate(

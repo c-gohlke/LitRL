@@ -1,15 +1,20 @@
-from typing import Generic
+from __future__ import annotations
 
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
+from typing import TYPE_CHECKING, Generic, Type
+
+if TYPE_CHECKING:
+    import sys
+
+    if sys.version_info[:2] >= (3, 11):
+        from typing import Self
+    else:
+        from typing_extensions import Self
 
 from pydantic import field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from litrl.env.type_vars import EnvType
-from litrl.schema.env import EnvSchema
+from litrl.schema.env import EnvSchema  # noqa: TCH001
 
 
 @pydantic_dataclass(frozen=True)
@@ -35,7 +40,7 @@ class ModelConfigSchema(Generic[EnvType]):
 
     @field_validator("lr")
     @classmethod
-    def validate_lr(cls: type[Self], lr: float) -> float:
+    def validate_lr(cls: Type[Self], lr: float) -> float:  # noqa: UP006
         if lr < 0:
             msg = f"'lr' can't be less than 0, got: {lr}"
             raise ValueError(msg)

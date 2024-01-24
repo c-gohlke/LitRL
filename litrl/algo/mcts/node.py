@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Generic, Optional, TypeVar
 
@@ -21,12 +23,12 @@ class Node(Generic[EdgeType], ABC):
         if value_strategy is None:
             value_strategy = Winrate()
         self.parent_edge: EdgeType = parent_edge
-        self.edges: dict["MctsActionType", Edge] = {}
+        self.edges: dict[MctsActionType, Edge] = {}
         self.exploration_coef = exploration_coef
         self.value_strategy = value_strategy
         self.depth = depth
 
-    def add_child(self, action: "MctsActionType") -> None:
+    def add_child(self, action: MctsActionType) -> None:
         edge = Edge(parent=self)
         self.edges[action] = edge
         edge.child = ChildNode(parent_edge=edge, depth=self.depth + 1)
@@ -41,7 +43,7 @@ class Node(Generic[EdgeType], ABC):
 
     @property
     @abstractmethod
-    def parent(self) -> Optional["AnyNode"]:
+    def parent(self) -> Optional[AnyNode]:  # noqa: UP007
         raise NotImplementedError
 
     @property
@@ -49,12 +51,12 @@ class Node(Generic[EdgeType], ABC):
         return len(self.edges)
 
     @property
-    def children(self) -> dict["MctsActionType", "ChildNode"]:
+    def children(self) -> dict[MctsActionType, ChildNode]:
         return {action: edge.child for action, edge in self.edges.items()}
 
 
 class Root(Node[None]):
-    def __init__(self, env: "MultiAgentMctsEnv", depth: int = 0) -> None:
+    def __init__(self, env: MultiAgentMctsEnv, depth: int = 0) -> None:
         super().__init__(parent_edge=None, depth=depth)
         self.env = env
 
@@ -62,7 +64,7 @@ class Root(Node[None]):
     def parent(self) -> None:
         return None
 
-    def new_root(self, action: "MctsActionType", env: "MultiAgentMctsEnv") -> "Root":
+    def new_root(self, action: MctsActionType, env: MultiAgentMctsEnv) -> Root:
         new_root = Root(env, self.depth + 1)
         child = self.edges[action].child
         new_root.parent_edge = None
@@ -72,5 +74,5 @@ class Root(Node[None]):
 
 class ChildNode(Node["Edge"]):
     @property
-    def parent(self) -> "AnyNode":
+    def parent(self) -> AnyNode:
         return self.parent_edge.parent

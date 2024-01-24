@@ -1,20 +1,25 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
-
 from loguru import logger
+
+if TYPE_CHECKING:
+    import sys
+
+    from litrl.env.connect_four import ConnectFour
+
+    if sys.version_info[:2] >= (3, 11):
+        from typing import Self
+    else:
+        from typing_extensions import Self
 
 from litrl import make_multiagent
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
-from litrl.env.connect_four import ConnectFour
 from litrl.model.sac.multi_agent import OnnxSacDeterministicMultiAgent
 from src.typing import AgentType, CpuConfig, RolloutPolicy
 
@@ -34,7 +39,7 @@ class AppState:
         self.set_agent()  # TODO in properties setter.
         self.agent: Agent[Any, Any]
 
-    def __new__(cls: type["AppState"]) -> "AppState":
+    def __new__(cls: type[AppState]) -> AppState:  # noqa: PYI034
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance.setup()
@@ -75,6 +80,10 @@ class AppState:
 
     def get_action(self) -> int:
         return self.agent.get_action(env=self.env)
+
+    def inform_reset(self) -> None:
+        if isinstance(self.agent, MCTSAgent):
+            self.agent.inform_reset()
 
     def inform_action(self, action: int) -> None:
         """Update the agent's state as a result of external changes to the environment."""

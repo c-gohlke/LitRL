@@ -1,8 +1,9 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
@@ -11,12 +12,16 @@ from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.algo.mcts.typing import MctsActionType
 from litrl.algo.mcts.value import Winrate
 from litrl.common.agent import RandomMultiAgent
-from litrl.env.connect_four import ConnectFour
+
+if TYPE_CHECKING:
+    from litrl.env.connect_four import ConnectFour
+from tests.fixtures.algo.node import NodeFixtures
 
 
 def assert_equals(a: dict[str, Any], b: dict[str, Any]) -> None:
     """Test recursively that all of the root node's values are equal."""
-    for (new_key, new_val), (key, val) in zip(a.items(), b.items(), strict=True):
+    assert len(a) == len(b)
+    for (new_key, new_val), (key, val) in zip(a.items(), b.items()):
         assert new_key == key
         assert type(new_key) == type(key)
         if key in ["parent_edge", "parent"]:  # prevent infinite recursion

@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from typing import TYPE_CHECKING, Iterator
 
 from litrl.algo.mcts.expansion import VanillaExpansion
-from litrl.algo.mcts.typing import AnyNode, MultiAgentMctsEnv
+
+if TYPE_CHECKING:
+    from litrl.algo.mcts.typing import AnyNode, MultiAgentMctsEnv
 
 
 class SelectionStrategy(ABC):

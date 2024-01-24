@@ -1,1 +1,1 @@
-.venv/bin/vulture litrl demo/backend scripts fixtures tests .vultureignore
+vulture litrl demo/backend scripts tests .vultureignore

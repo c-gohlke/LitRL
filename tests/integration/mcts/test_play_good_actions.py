@@ -1,9 +1,9 @@
 import pytest
 
-from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.env.connect_four import ConnectFour
+from tests.fixtures.algo.node import NodeFixtures
 
 
 class TestPlayGoodActions(NodeFixtures):

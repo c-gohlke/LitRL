@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import uuid
 import warnings
 from pathlib import Path
@@ -10,7 +12,6 @@ from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download, metadata
 from huggingface_hub.repocard import metadata_save
 from huggingface_hub.utils._errors import RepositoryNotFoundError
 from hydra.core.hydra_config import HydraConfig
-from lightning import Trainer
 from lightning.pytorch.callbacks import ModelCheckpoint
 from lightning.pytorch.loggers import MLFlowLogger
 from loguru import logger
@@ -19,10 +20,12 @@ from pydantic import RootModel
 from requests.exceptions import ConnectionError
 
 from litrl import _version as litrl_version
-from litrl.model.base_module import LitRLModule
 
 if TYPE_CHECKING:
     from hydra.conf import HydraConf
+    from lightning import Trainer
+
+    from litrl.model.base_module import LitRLModule
 
 MODEL_REPO = "c-gohlke/litrl"
 DATASET_REPO = "c-gohlke/litrl"
@@ -439,7 +442,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         if self.buffer is None:
             return
         dataset_path = self.tempdir.joinpath("buffer.pt")
-        torch.save(obj=self.buffer, f=dataset_path)
+        torch.save(obj=self.buffer.state_dict(), f=dataset_path)
         hf_dataset_path = f"{self.hf_data_dir}/buffer.pt"
         logger.info(f"uploading dataset to huggingface at {hf_dataset_path}")
         self.dataset_operations.append(

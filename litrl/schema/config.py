@@ -1,10 +1,7 @@
-from pathlib import Path
-from typing import Generic, Literal
+from __future__ import annotations
 
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
+from pathlib import Path
+from typing import TYPE_CHECKING, Dict, Generic, Literal, Optional
 
 from pydantic import field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
@@ -13,7 +10,15 @@ from litrl.env.type_vars import EnvType
 from litrl.model.base_module import LitRLModule
 from litrl.schema.instantiator import InstantiatorClass
 from litrl.schema.model import ModelConfigSchema
-from litrl.schema.trainer import TrainerSchema
+from litrl.schema.trainer import TrainerSchema  # noqa: TCH001
+
+if TYPE_CHECKING:
+    import sys
+
+    if sys.version_info[:2] >= (3, 11):
+        from typing import Self
+    else:
+        from typing_extensions import Self
 
 
 @pydantic_dataclass(frozen=True)
@@ -30,8 +35,8 @@ class ModelSchema(
 class ConfigSchema(Generic[EnvType]):
     model: ModelSchema[EnvType]
     trainer: TrainerSchema
-    tags: dict[str, str]
-    load_path: None | str
+    tags: Dict[str, str]  # noqa: UP006
+    load_path: Optional[str]  # noqa: UP007
     run_id: str
     _recursive_: Literal[False] = False
 

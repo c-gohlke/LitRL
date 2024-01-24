@@ -1,13 +1,16 @@
-from pathlib import Path
-from typing import cast
+from __future__ import annotations
 
-from lightning.pytorch import Trainer
+from pathlib import Path
+from typing import TYPE_CHECKING, List, cast
+
+if TYPE_CHECKING:
+    from lightning.pytorch import Trainer
 from lightning.pytorch.callbacks import Callback
 from lightning.pytorch.callbacks.model_summary import ModelSummary
 from lightning.pytorch.loggers import MLFlowLogger
 
-from fixtures.lightning.lightning import LightningFixtures
 from litrl.common.huggingface import HuggingfaceCallback
+from tests.fixtures.lightning.lightning import LightningFixtures
 
 
 class TestHuggingfaceCallback(LightningFixtures):
@@ -123,7 +126,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         self,
         mlflow_post_training_trainer: Trainer,
     ) -> None:
-        callbacks = cast(list[Callback], mlflow_post_training_trainer.callbacks)  # type:ignore[attr-defined]
+        callbacks = cast(List[Callback], mlflow_post_training_trainer.callbacks)  # type:ignore[attr-defined]
         assert len(callbacks) == 2
         hf_callback = None
         for callback in callbacks:

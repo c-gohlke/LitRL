@@ -1,12 +1,16 @@
+from __future__ import annotations
+
 from collections import Counter
-from collections.abc import Generator
-from typing import cast
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 import pytest
 
-from fixtures.env.board import BoardFixtures
 from litrl import make_multiagent
 from litrl.env.connect_four import Board, ConnectFour, flatten_board
+from tests.fixtures.env.board import BoardFixtures
 
 
 def set_state(env: ConnectFour, board: Board) -> None:
@@ -17,7 +21,7 @@ def set_state(env: ConnectFour, board: Board) -> None:
     counter = Counter(flat_board)
     if counter[1] > counter[2]:
         while env.unwrapped.agent_selection != "player_1":
-            env.unwrapped.agent_selection = env.unwrapped._agent_selector.next()  # noqa:SLF001
+            env.unwrapped.agent_selection = env.unwrapped._agent_selector.next()
 
 
 class ConnectFourFixtures(BoardFixtures):

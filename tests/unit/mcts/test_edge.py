@@ -1,5 +1,5 @@
-from fixtures.algo.node import NodeFixtures
 from litrl.algo.mcts.edge import Edge
+from tests.fixtures.algo.node import NodeFixtures
 
 
 class TestEdge(NodeFixtures):
