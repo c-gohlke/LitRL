@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import enum
+from typing import Optional
 
 from pydantic import BaseModel
-from typing import Optional
+
 
 class AgentType(enum.Enum):
     RANDOM = "random"

@@ -21,6 +21,12 @@
             <a href="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg" target="_blank">
                 <img src="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg" alt="gh-actions">
             </a>
+            <a href="https://github.com/c-gohlke/litrl/blob/main/docs/badges/junit-badge.svg" target="_blank">
+                <img src="https://github.com/c-gohlke/litrl/blob/main/docs/badges/junit-badge.svg" alt="Tests">
+            </a>
+            <a href="https://pypi.org/project/pytest-cov/" target="_blank">
+                <img src="https://github.com/c-gohlke/litrl/blob/main/docs/badges/coverage-badge.svg" alt="Coverage">
+            </a>
         </td>
     </tr>
     <tr>
@@ -32,29 +38,40 @@
             <a href="http://mypy-lang.org" target="_blank">
                 <img src="http://www.mypy-lang.org/static/mypy_badge.svg" alt="mypy">
             </a>
+            <a href="https://github.com/psf/black" target="_blank">
+                <img src="https://img.shields.io/badge/code%20style-black-000000.svg" alt="black">
+            </a>
+            <a href="https://github.com/astral-sh/ruff" target="_blank">
+                <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="ruff">
+            </a>
         </td>
     </tr>
     <tr>
         <td>Contributing</td>
         <td>
+            <a href="https://litrl.readthedocs.io/en/latest/" target="_blank">
+                <img src="https://img.shields.io/readthedocs/litrl?color=%2334D058" alt="Docs">
+            </a>
             <a href="https://pypi.python.org/pypi/litrl" target="_blank">
                 <img src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058" alt="License">
             </a>
-            <a href="https://litrl.readthedocs.io/en/latest/" target="_blank">
-                <img src="https://img.shields.io/readthedocs/litrl?color=%2334D058" alt="Docs">
+        </td>
+    </tr>
+    <tr>
+        <td>Try it out</td>
+        <td>
+            <a href="https://huggingface.co/c-gohlke/litrl" target="_blank">
+                <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Models-Huggingface-F8D521" alt="Models">
+            </a>
+            <a href="https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour" target="_blank">
+                <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Huggingface-F8D521" alt="Demo">
+            </a>
+            <a href="https://colab.research.google.com/drive/14bwj9AiGAHqBXZGKRQr8lfYp81k0a1eC?usp=sharing" target="_blank">
+                <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Colab">
             </a>
         </td>
     </tr>
 </table>
-<!-- [![PyTorch Lightning](https://img.shields.io/badge/pytorch-lightning-blue.svg?logo=PyTorch%20Lightning)](https://github.com/Lightning-AI/lightning) -->
-![CI](https://github.com/c-gohlke/litrl/workflows/CI/badge.svg)
-[![Tests Status](https://github.com/c-gohlke/litrl/blob/main/docs/badges/junit-badge.svg)](https://pypi.org/project/pytest/)
-[![Coverage Status](https://github.com/c-gohlke/litrl/blob/main/docs/badges/coverage-badge.svg)](https://pypi.org/project/pytest-cov/)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[<img src="https://img.shields.io/badge/%F0%9F%A4%97%20Models-Huggingface-F8D521">](https://huggingface.co/c-gohlke/litrl)
-[<img src="https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Huggingface-F8D521">](https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/14bwj9AiGAHqBXZGKRQr8lfYp81k0a1eC?usp=sharing)
 
 
 This repository implements Reinforcement Learning algorithms using **PyTorch Lightning**, **TorchRL**, **Hydra**, and **MLFlow**. Deployed on [**Huggingface**](https://huggingface.co/collections/c-gohlke/litrl-65a6869c3bb0e70b416a18b6).
