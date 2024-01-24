@@ -1,0 +1,14 @@
+{
+  "MD033": {
+    "allowed_elements": [
+      "img",
+      "a",
+      "table",
+      "tr",
+      "td"
+    ]
+  },
+  "MD013": {
+    "line_length": 120
+  }
+}

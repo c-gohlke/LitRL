@@ -30,7 +30,7 @@ class ValidationWrapper(
             video_folder if video_folder is not None else Path(
                 "temp",
                 "videos",
-                str(env.unwrapped),
+                str(env.unwrapped.__class__.__name__),
                 str(datetime.now(tz.UTC)),
             )
         )
