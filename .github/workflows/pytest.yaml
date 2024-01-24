@@ -23,8 +23,7 @@ jobs:
           cache: 'pip'
       - name: Install python dependencies
         run: |
-          pip install --upgrade pip
-          pip install ".[test]"
+          make install-test
       - name: Run tests
         run: python -m pytest litrl tests --nbmake notebooks/example --junitxml=reports/junit/junit.xml --cov --cov-report=xml:reports/coverage/coverage.xml --cov-report=html:reports/coverage
       - name: Create coverage badge

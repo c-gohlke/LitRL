@@ -1,9 +1,9 @@
-.venv:
-	python -m venv .venv
-	.venv/bin/pip install --upgrade pip
-	.venv/bin/pip install .
+install-lint:
+	pip install --upgrade pip
+	bash scripts/install_torchrl.sh
+	pip install -e ".[lint]"
 
-dev-venv:
-	python3 -m venv .venv
-	.venv/bin/pip install --upgrade pip
-	.venv/bin/pip install -e ".[dev]"
+install-test:
+	pip install --upgrade pip
+	bash scripts/install_torchrl.sh
+	pip install -e ".[test]"
