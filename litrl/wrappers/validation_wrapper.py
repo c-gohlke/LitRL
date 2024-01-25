@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
 from typing import TYPE_CHECKING, Generic
 
 from dateutil import tz
@@ -9,7 +10,6 @@ from gymnasium.wrappers.record_video import RecordVideo
 
 from litrl.env.typing import ActType, ObsType
 from litrl.wrappers.static_opponent_wrapper import AgentType, StaticOpponentWrapper
-from pathlib import Path
 
 if TYPE_CHECKING:
     import gymnasium as gym
@@ -27,11 +27,13 @@ class ValidationWrapper(
     ) -> None:
         self.render_each_n_episodes = render_each_n_episodes
         self.video_folder = (
-            video_folder if video_folder is not None else Path(
+            video_folder
+            if video_folder is not None
+            else Path(
                 "temp",
                 "videos",
                 str(env.unwrapped.__class__.__name__),
-                str(datetime.now(tz.UTC)),
+                datetime.now(tz.UTC).strftime("%Y-%m-%d_%H-%M-%S-%Z"),
             )
         )
 

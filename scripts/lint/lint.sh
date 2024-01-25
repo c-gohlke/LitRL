@@ -1,3 +1,4 @@
+# TODO assert python -V == 3.8
 bash scripts/lint/black.sh
 bash scripts/lint/mypy.sh
 bash scripts/lint/ruff.sh
