@@ -21,7 +21,7 @@ VERSION_BASE: str = "1.3.2"
 
 
 def register_resolvers() -> None:
-    mlflow.set_tracking_uri("./temp/mlruns/")
+    mlflow.set_tracking_uri(Path("temp", "mlruns"))
     if not OmegaConf.has_resolver("uuid"):
         OmegaConf.register_new_resolver(
             name="uuid",
@@ -46,6 +46,7 @@ def get_config(
     model: ModelId,
     overrides: list[str] | None = None,
 ) -> ConfigSchema[Any]:
+    # TODO make this compatible with Windows
     if overrides is None:
         overrides = []
     root_path = pyrootutils.find_root().absolute()

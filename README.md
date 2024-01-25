@@ -48,8 +48,9 @@
                 <img src="https://img.shields.io/badge/TorchRL-green" alt="TorchRL">
             </a>
             <a href="https://github.com/mlflow/mlflow" target="_blank">
-                <img src="https://img.shields.io/badge/mlflow-%23d9ead3.svg?
-                logo=mlflow&logoColor=blue" alt="MLFlow">
+                <img
+                src="https://img.shields.io/badge/mlflow-%23d9ead3.svg?logo=mlflow&logoColor=blue"
+                alt="MLFlow">
             </a>
             <a href="https://github.com/facebookresearch/hydra" target="_blank">
                 <img src="https://img.shields.io/badge/Hydra-green" alt="Hydra">
@@ -127,14 +128,6 @@ TorchRL may not be found in pypi depending on your python version/OS. If that oc
 bash scripts/install_torchrl
 pip install LitRL
 ```
-
-TorchRL may not be found in pypi depending on your python version/OS. If that occurs, you can download the package using:
-
-```bash
-bash scripts/install_torchrl
-pip install LitRL
-```
-
 
 ## Run demo locally
 

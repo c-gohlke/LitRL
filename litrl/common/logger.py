@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
-
+from pathlib import Path
 from lightning.pytorch.loggers import MLFlowLogger
 
 
@@ -10,10 +10,12 @@ class LitRLLogger(MLFlowLogger):
         self,
         run_id: str | None = None,
         tags: dict[str, Any] | None = None,
-        save_dir: str = "./temp/mlruns",
+        save_dir: str|None = None,
         *,
         log_model: bool = True,
     ) -> None:
+        if save_dir is None:
+            save_dir = str(Path("temp", "mlruns"))
         super().__init__(
             tracking_uri=save_dir,
             artifact_location=save_dir,
