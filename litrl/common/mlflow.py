@@ -11,6 +11,7 @@ from loguru import logger
 
 
 def get_mlflow_run_id(run_id: str | None = None) -> str:
+    mlflow.set_tracking_uri(Path("temp", "mlruns"))
     if run_id is not None:
         run = mlflow.get_run(run_id)
         return run.info.run_id  # type: ignore[no-any-return]

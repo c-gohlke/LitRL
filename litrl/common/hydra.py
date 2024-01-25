@@ -4,7 +4,6 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import mlflow
 import pyrootutils
 from hydra import compose, initialize
 from loguru import logger
@@ -21,7 +20,6 @@ VERSION_BASE: str = "1.3.2"
 
 
 def register_resolvers() -> None:
-    mlflow.set_tracking_uri(Path("temp", "mlruns"))
     if not OmegaConf.has_resolver("uuid"):
         OmegaConf.register_new_resolver(
             name="uuid",

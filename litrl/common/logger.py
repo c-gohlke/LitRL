@@ -1,5 +1,5 @@
 from __future__ import annotations
-
+from loguru import logger
 from typing import Any
 from pathlib import Path
 from lightning.pytorch.loggers import MLFlowLogger
@@ -15,7 +15,8 @@ class LitRLLogger(MLFlowLogger):
         log_model: bool = True,
     ) -> None:
         if save_dir is None:
-            save_dir = str(Path("temp", "mlruns"))
+            save_dir = Path("temp", "mlruns").as_uri()
+            logger.info(f"Save dir is {save_dir}")
         super().__init__(
             tracking_uri=save_dir,
             artifact_location=save_dir,
