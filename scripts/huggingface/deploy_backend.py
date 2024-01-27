@@ -1,4 +1,4 @@
-if __name__ == "__main__":  # noqa: INP001
+if __name__ == "__main__":
     import os
 
     import pyrootutils

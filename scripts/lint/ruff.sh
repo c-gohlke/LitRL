@@ -1,1 +1,0 @@
-ruff litrl tests demo/backend scripts --fix
