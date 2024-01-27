@@ -1,8 +1,10 @@
 from __future__ import annotations
-from loguru import logger
-from typing import Any
+
 from pathlib import Path
+from typing import Any
+
 from lightning.pytorch.loggers import MLFlowLogger
+from loguru import logger
 
 
 class LitRLLogger(MLFlowLogger):
@@ -10,7 +12,7 @@ class LitRLLogger(MLFlowLogger):
         self,
         run_id: str | None = None,
         tags: dict[str, Any] | None = None,
-        save_dir: str|None = None,
+        save_dir: str | None = None,
         *,
         log_model: bool = True,
     ) -> None:

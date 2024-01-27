@@ -1,4 +1,4 @@
-if __name__ == "__main__":  # noqa: INP001
+if __name__ == "__main__":
     import os
 
     for python in ["python38", "python39", "python310", "python311"]:

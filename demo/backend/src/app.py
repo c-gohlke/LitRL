@@ -118,6 +118,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
         app_state.env.reset()
+        app_state.inform_reset()
         return observe(app_state.env)
 
     @app.get(path="/get_huggingface_video")

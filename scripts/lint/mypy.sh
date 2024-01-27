@@ -1,1 +1,0 @@
-mypy litrl tests scripts

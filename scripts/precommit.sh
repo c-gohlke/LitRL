@@ -1,4 +1,4 @@
-bash scripts/lint/lint.sh
+python scripts/lint/lint.py
 python scripts/test/test.py
 genbadge tests -o docs/badges/junit-badge.svg
 genbadge coverage -o docs/badges/coverage-badge.svg
