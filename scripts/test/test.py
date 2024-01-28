@@ -6,10 +6,7 @@ if __name__ == "__main__":
     parser.add_argument("--python_version")
     args = parser.parse_args()
 
-    if args.python_version is None:
-        python_path = "python3"
-    else:
-        python_path = f".venv.{args.python_version}/bin/python3"
+    python_path = "python3" if args.python_version is None else f".venv.{args.python_version}/bin/python3"
 
     os.system(
         f"{python_path} -m"
