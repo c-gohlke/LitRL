@@ -1,5 +1,8 @@
 from __future__ import annotations
+
 import argparse
+
+
 def get_args() -> tuple[str, bool]:
     parser = argparse.ArgumentParser()
     parser.add_argument("--python-version", default="python38")
@@ -9,8 +12,10 @@ def get_args() -> tuple[str, bool]:
     python_path = "python3" if args.python_version is None else f".venv.{args.python_version}/bin/python3"
     return python_path, args.pipeline
 
+
 if __name__ == "__main__":
     import os
+
     python_path, _ = get_args()
     os.system(
         f"{python_path} -m"

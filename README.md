@@ -116,7 +116,6 @@
 [![Lint](https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml/badge.svg)](https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml)
 [![cov](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/c-gohlke/9fcebc3491538761092d3d0ffde3726b/raw/covbadge.json)]
 
-
 LitRL is optimised for code readability, expandability, and provides a structure
  for Reinforcement Learning research.
 

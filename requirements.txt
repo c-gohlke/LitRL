@@ -95,7 +95,7 @@ keyring==24.3.0
 kiwisolver==1.4.5
 lightning==2.1.3
 lightning-utilities==0.10.1
--e git+ssh://git@github.com/c-gohlke/LitRL.git@6beddbd476e65e79bc7675a52c68316f0b39cd61#egg=litrl
+-e git+ssh://git@github.com/c-gohlke/LitRL.git@f627aacd34c39b82dca5315059e8053acc730714#egg=litrl
 loguru==0.7.2
 Mako==1.3.1
 Markdown==3.5.2
