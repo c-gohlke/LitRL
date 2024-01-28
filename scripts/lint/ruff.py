@@ -1,8 +1,12 @@
+from common import get_args
+
 if __name__ == "__main__":
-    import argparse
     import os
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--version", default="python38")
-    args = parser.parse_args()
-    os.system(f".venv.{args.version}/bin/python -m ruff litrl tests demo/backend scripts --fix")
+    python_path, pipeline = get_args()
+
+    command = f"{python_path} -m ruff litrl tests demo/backend scripts --fix"
+    if pipeline:
+        command += "--check"
+
+    os.system(command)

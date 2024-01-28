@@ -1,4 +1,11 @@
+from common import get_args
+
 if __name__ == "__main__":
     import os
 
-    os.system("black litrl tests demo/backend scripts")
+    python_path, pipeline = get_args()
+
+    command = f"{python_path} -m black litrl tests demo/backend scripts"
+    if pipeline:
+        command += "--check"
+    os.system(command)
