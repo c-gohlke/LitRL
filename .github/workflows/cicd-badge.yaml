@@ -22,7 +22,7 @@ jobs:
         run: |
           make install-test
       - name: Run tests
-        run: python -m pytest litrl tests --nbmake notebooks/example
+        run:  python scripts/test/test.py
       - name: Create coverage badge
         run: |
           genbadge tests -o junit-badge.svg

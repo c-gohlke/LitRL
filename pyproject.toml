@@ -185,7 +185,7 @@ line-length = 120
     "INP001", # imports not at top of file
 ]
 
-## PYLINT  only used for duplicate code detection
+## PYLINT  only used for duplicate code detection, rest is handled by ruff
 [tool.pylint.'MESSAGES CONTROL']
 max-line-length = 120
 disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
@@ -193,3 +193,7 @@ disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
 ## BLACK
 [tool.black]
 line_length = 120
+
+## Bandit
+[tool.bandit.assert_used]
+skips = ['*_test.py', '*/test_*.py']
