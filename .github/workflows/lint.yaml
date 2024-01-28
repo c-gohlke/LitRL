@@ -76,3 +76,17 @@ jobs:
           make install-lint
       - name: Run vulture
         run: vulture litrl tests demo/backend scripts .vultureignore
+  bandit:
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: actions/checkout@v3
+      - name: set up python "3.8"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+          cache: 'pip'
+      - name: Install python dependencies
+        run: |
+          make install-lint
+      - name: Run bandit
+        run: python scripts/lint/bandit.py

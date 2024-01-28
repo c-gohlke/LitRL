@@ -1,1 +1,0 @@
-pylint litrl tests demo/backend scripts

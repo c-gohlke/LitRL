@@ -32,7 +32,7 @@ def deploy_static(root: Path, api: HfApi) -> None:
         repo_id=STATIC_SPACE_REPO,
         repo_type=STATIC_SPACE_REPO_TYPE,
         path_in_repo=".",
-        folder_path="dist",
+        folder_path=root.joinpath("demo", "frontend", "dist"),
     )
 
 

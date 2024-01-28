@@ -5,3 +5,4 @@ if __name__ == "__main__":
     os.system("python scripts/lint/ruff.py")
     os.system("python scripts/lint/pylint.py")
     os.system("python scripts/lint/vulture.py")
+    os.system("python scripts/lint/bandit.py")
