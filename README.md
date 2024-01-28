@@ -142,6 +142,10 @@ npm install --prefix demo/frontend
 npm run dev --prefix demo/frontend
 ```
 
+## Getting Started Windows
+
+https://visualstudio.microsoft.com/visual-cpp-build-tools/
+
 ## Acknowledgments
 
 The code structure was influenced by implementations in:
