@@ -1,33 +1,36 @@
-from litrl.common.logger import LitRLLogger
-from pathlib import Path
-from lightning import Trainer
-from tests.fixtures.lightning.boring import BoringModel
-import pyrootutils
 import uuid
+from pathlib import Path
+
+import pyrootutils
 import pytest
+from lightning import Trainer
+from lightning.pytorch.demos.boring_classes import BoringModel
+
+from litrl.common.logger import LitRLLogger
+
 
 @pytest.fixture()
-def path1():
+def relative_path() -> str:
     return str(Path().joinpath("mlruns"))
 
-@pytest.fixture()
-def path2():
-    root = pyrootutils.find_root()
-    local_path = root.joinpath("temp", "tests", str(uuid.uuid4()))  # type: ignore[no-any-return]
-    return str(local_path)
 
 @pytest.fixture()
-def path3():
+def absolute_path() -> str:
+    root = pyrootutils.find_root()
+    local_path = root.joinpath("temp", "tests", str(uuid.uuid4()))
+    return str(local_path)
+
+
+@pytest.fixture()
+def uri_path() -> str:
     root = pyrootutils.find_root()
     return root.joinpath("temp", "tests", str(uuid.uuid4())).as_uri()  # type: ignore[no-any-return]
 
-@pytest.fixture
-def dynamic_path(request):
-    return request.getfixturevalue(request.param)
 
-@pytest.mark.parametrize("dynamic_path", ["path1", "path2", "path3"], indirect=True)
-def test_logger_different_path(dynamic_path: str)->None:
-    logger=LitRLLogger(save_dir=dynamic_path),
+@pytest.mark.parametrize("path_fixture", ["relative_path", "absolute_path", "uri_path"])
+def test_logger_different_path(path_fixture: str, request: pytest.FixtureRequest) -> None:
+    path = request.getfixturevalue(path_fixture)
+    logger = (LitRLLogger(save_dir=path),)
     trainer = Trainer(
         logger=logger,
         max_epochs=2,

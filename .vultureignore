@@ -40,6 +40,8 @@ _.board_block_fork_23_p1  # unused method (fixtures/env/board.py:65)
 _.full_board0_p0  # unused method (fixtures/env/board.py:77)
 _.full_board0_p1  # unused method (fixtures/env/board.py:88)
 _.full_board2_p1  # unused method (fixtures/env/board.py:99)
+absolute_path  # unused function (tests/unit/logger/test_logger.py:16)
+uri_path  # unused function (tests/unit/logger/test_logger.py:23)
 
 # Demo backend
 _.filter  # unused method (demo/backend/src/__init__.py:5)

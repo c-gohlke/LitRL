@@ -19,7 +19,7 @@
         <td>CI</td>
         <td>
             <a href="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg" target="_blank">
-                <img 
+                <img
                 src="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg"
                 alt="gh-actions">
             </a>
@@ -144,7 +144,7 @@ npm run dev --prefix demo/frontend
 
 ## Getting Started Windows
 
-https://visualstudio.microsoft.com/visual-cpp-build-tools/
+[C++ build tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
 
 ## Acknowledgments
 
