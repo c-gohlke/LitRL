@@ -25,7 +25,7 @@ jobs:
         run: |
           make install-test
       - name: Run tests
-        run: python scripts/test/test.py  # TODO only run coverage if permutation yields badges
+        run: python -m scripts.test.test  # TODO only run coverage if permutation yields badges
       # https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html  TODO use dynamic-genbadge
       # - name: Create coverage badge
       #   # only run for one set of matrix permutations

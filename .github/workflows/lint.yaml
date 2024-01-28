@@ -23,4 +23,4 @@ jobs:
         run: |
           make install-lint
       - name: Run ${{ matrix.os }}
-        run: python scripts/lint/${{ matrix.tool }}.py --pipeline
+        run: python -m scripts.lint.${{ matrix.tool }} --pipeline

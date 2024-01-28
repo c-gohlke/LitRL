@@ -1,4 +1,4 @@
-from common import get_args
+from scripts.common.get_args import get_args
 
 if __name__ == "__main__":
     import os
