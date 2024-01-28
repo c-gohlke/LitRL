@@ -8,9 +8,9 @@ on:
 jobs:
   lint:
     strategy:
-    matrix:
       fail-fast: false
-      tool: ["mypy", "black", "pylint", "ruff", "vulture", "bandit"]
+      matrix:
+        tool: ["mypy", "black", "pylint", "ruff", "vulture", "bandit"]
     runs-on: "ubuntu-latest"
     steps:
       - uses: actions/checkout@v3

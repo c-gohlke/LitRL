@@ -112,6 +112,9 @@
     </tr>
 </table>
 
+[![Pytest](https://github.com/c-gohlke/LitRL/actions/workflows/pytest.yaml/badge.svg)](https://github.com/c-gohlke/LitRL/actions/workflows/pytest.yaml)
+[![Lint](https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml/badge.svg)](https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml)
+
 LitRL is optimised for code readability, expandability, and provides a structure
  for Reinforcement Learning research.
 

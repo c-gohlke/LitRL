@@ -26,7 +26,7 @@ jobs:
           make install-test
       - name: Run tests
         run: python scripts/test/test.py  # TODO only run coverage if permutation yields badges
-      # https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
+      # https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html  TODO use dynamic-genbadge
       - name: Create coverage badge
         # only run for one set of matrix permutations
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
@@ -45,3 +45,24 @@ jobs:
         with:
           name: junit-badge.svg
           path: ${{ github.workspace }}/artifact/junit-badge.svg
+      - name: "Download coverage data"
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
+        uses: actions/download-artifact@v3
+        with:
+          name: coverage-badge.svg
+      - name: "Get score"
+        run: |
+          export TOTAL=95
+      # $(python -c "import json;print(json.load(open('coverage.json'))['totals']['percent_covered_display'])")
+      - name: "Make badge"
+        uses: schneegans/dynamic-badges-action@v1.4.0
+        with:
+          # GIST_TOKEN is a GitHub personal access token with scope "gist".
+          auth: ${{ secrets.GIST_TOKEN }}
+          gistID: 9fcebc3491538761092d3d0ffde3726b   # replace with your real Gist id.
+          filename: covbadge.json
+          label: Coverage
+          message: ${{ env.total }}%
+          minColorRange: 50
+          maxColorRange: 90
+          valColorRange: ${{ env.total }}
