@@ -1,1 +1,0 @@
-vulture litrl demo/backend scripts tests .vultureignore
