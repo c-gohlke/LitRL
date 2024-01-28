@@ -53,7 +53,7 @@ jobs:
       - name: "Get score"
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
         run: |
-          export TOTAL=95
+          export TOTAL=$(python -c "import json;print(json.load(open('reports/coverage.json'))['totals']['percent_covered_display'])")
           echo "total=$TOTAL" >> $GITHUB_ENV
       # $(python -c "import json;print(json.load(open('coverage.json'))['totals']['percent_covered_display'])")
       - name: "Make badge"
