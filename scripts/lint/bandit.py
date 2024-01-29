@@ -1,11 +1,9 @@
 from scripts.common.get_args import get_args
+from scripts.common.run import run
 
 if __name__ == "__main__":
-    import os
-
     python_path, _ = get_args()
 
-    command = f"{python_path} -m bandit litrl tests demo/backend scripts -r"
-    exit_status = os.system(command)
-    if exit_status != 0:
-        raise ValueError(exit_status)
+    run(f"{python_path} -m bandit litrl demo/backend -r")
+    run(f"{python_path} -m bandit tests -r -s B101")  # skip assert
+    run(f"{python_path} -m bandit scripts -r -s B605,B607") # skip shell commands

@@ -193,7 +193,3 @@ disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
 ## BLACK
 [tool.black]
 line_length = 120
-
-## Bandit
-[tool.bandit.assert_used]
-skips = ['tests/*']

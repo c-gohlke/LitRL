@@ -5,4 +5,7 @@ if __name__ == "__main__":
 
     python_path, _ = get_args()
 
-    os.system(f"{python_path} -m mypy litrl tests scripts")
+    command = f"{python_path} -m mypy litrl tests scripts"
+    exit_status = os.system(command)
+    if exit_status != 0:
+        raise ValueError(exit_status)

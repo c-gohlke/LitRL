@@ -5,4 +5,7 @@ if __name__ == "__main__":
 
     python_path, _ = get_args()
 
-    os.system(f"{python_path} -m vulture litrl demo/backend scripts tests .vultureignore")
+    command = f"{python_path} -m vulture litrl demo/backend scripts tests .vultureignore"
+    exit_status = os.system(command)
+    if exit_status != 0:
+        raise ValueError(exit_status)

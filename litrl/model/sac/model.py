@@ -235,7 +235,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         return n_actions, observation_shape
 
     def acquire_experience(self) -> None:
-        if random.random() < self.cfg.epsilon:
+        if self.np_random.random() < self.cfg.epsilon:
             action = self.random_action(self.mask)
         else:
             action = np.int64(self.actor.get_action(self.obs, self.mask))

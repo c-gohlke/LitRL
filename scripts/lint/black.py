@@ -8,4 +8,6 @@ if __name__ == "__main__":
     command = f"{python_path} -m black litrl tests demo/backend scripts"
     if pipeline:
         command += " --check"
-    os.system(command)
+    exit_status = os.system(command)
+    if exit_status != 0:
+        raise ValueError(exit_status)
