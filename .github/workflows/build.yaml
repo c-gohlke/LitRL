@@ -1,0 +1,30 @@
+name: Build
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    - uses: actions/checkout@v3
+    - name: set up python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+    - name: Install python dependencies
+      run: |
+        make install-test
+  test-windows:
+    - uses: c-gohlke/LitRL/.github/workflows/windows.yml
+    secrets: inherit
+
+# jobs:
+#   ReuseableMatrixJobForDeployment:
+#     strategy:
+#       matrix:
+#         target: [dev, stage, prod]
+#     uses: octocat/octo-repo/.github/workflows/deployment.yml@main
+#     with:
+#       target: ${{ matrix.target }}/
