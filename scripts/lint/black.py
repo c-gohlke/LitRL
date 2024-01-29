@@ -7,5 +7,5 @@ if __name__ == "__main__":
 
     command = f"{python_path} -m black litrl tests demo/backend scripts"
     if pipeline:
-        command += "--check"
+        command += " --check"
     os.system(command)

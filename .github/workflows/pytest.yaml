@@ -26,30 +26,7 @@ jobs:
           make install-test
       - name: Run tests
         run: python -m scripts.test.test  # TODO only run coverage if permutation yields badges
-      # https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html  TODO use dynamic-genbadge
-      # - name: Create coverage badge
-      #   # only run for one set of matrix permutations
-      #   if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-      #   run: |
-      #     genbadge tests -o artifact/junit-badge.svg
-      #     genbadge coverage -o artifact/coverage-badge.svg
-      # - name: "Upload coverage data"  
-      #   if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-      #   uses: actions/upload-artifact@v3
-      #   with:
-      #     name: coverage-badge.svg
-      #     path: ${{ github.workspace }}/artifact/coverage-badge.svg
-      # - name: "Upload coverage data"
-      #   if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-      #   uses: actions/upload-artifact@v3
-      #   with:
-      #     name: junit-badge.svg
-      #     path: ${{ github.workspace }}/artifact/junit-badge.svg
-      # - name: "Download coverage data"
-      #   if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-      #   uses: actions/download-artifact@v3
-      #   with:
-      #     name: coverage-badge.svg
+      # https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
       - name: "Get score"
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
         run: |

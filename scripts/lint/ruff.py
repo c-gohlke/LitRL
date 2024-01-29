@@ -5,8 +5,10 @@ if __name__ == "__main__":
 
     python_path, pipeline = get_args()
 
-    command = f"{python_path} -m ruff litrl tests demo/backend scripts --fix"
+    command = f"{python_path} -m ruff litrl tests demo/backend scripts"
     if pipeline:
-        command += "--check"
+        command += " --check"
+    else:
+        command += " --fix"
 
     os.system(command)
