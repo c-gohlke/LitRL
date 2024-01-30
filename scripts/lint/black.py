@@ -1,4 +1,3 @@
-
 from scripts.common.get_args import get_args, get_python_path
 from scripts.common.run import run
 
