@@ -18,21 +18,20 @@
     <tr>
         <td>CI</td>
         <td>
-            <a href="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg" target="_blank">
+            <a href="https://github.com/c-gohlke/LitRL/actions/workflows/pytest.yaml" target="_blank">
                 <img
-                src="https://github.com/c-gohlke/litrl/workflows/CI/badge.svg"
-                alt="gh-actions">
+                src="https://github.com/c-gohlke/LitRL/actions/workflows/pytest.yaml/badge.svg"
+                alt="pytest">
             </a>
-            <a href="https://github.com/c-gohlke/litrl/
-                blob/main/docs/badges/junit-badge.svg" target="_blank">
+            <a href="https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml" target="_blank">
                 <img
-                src="https://github.com/c-gohlke/litrl/blob/main/docs/badges/junit-badge.svg"
-                alt="Tests">
+                src="https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml/badge.svg"
+                alt="Lint">
             </a>
-            <a href="https://pypi.org/project/pytest-cov/" target="_blank">
+            <a href="https://codecov.io/gh/c-gohlke/LitRL" >
                 <img
-                src="https://github.com/c-gohlke/litrl/blob/main/docs/badges/coverage-badge.svg"
-                alt="Coverage">
+                src="https://codecov.io/gh/c-gohlke/LitRL/graph/badge.svg?token=NDPHZERUJJ"
+                alt=coverage/>
             </a>
         </td>
     </tr>
@@ -111,12 +110,7 @@
         </td>
     </tr>
 </table>
-
-[![Pytest](https://github.com/c-gohlke/LitRL/actions/workflows/pytest.yaml/badge.svg)](https://github.com/c-gohlke/LitRL/actions/workflows/pytest.yaml)
-[![Lint](https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml/badge.svg)](https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml)
-[![cov](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/c-gohlke/9fcebc3491538761092d3d0ffde3726b/raw/covbadge.json)]
-
-LitRL is optimised for code readability, expandability, and provides a structure
+LitRL is optimized for code readability and expandability. It also provides a structure
  for Reinforcement Learning research.
 
 ## Get Started
@@ -125,7 +119,7 @@ LitRL is optimised for code readability, expandability, and provides a structure
 pip install LitRL[torchrl]
 ```
 
-TorchRL may not be found in pypi depending on your python version/OS. If that occurs,
+TorchRL may not be found in PyPI depending on your Python version/OS. If that occurs,
  you can download the package using:
 
 ```bash
