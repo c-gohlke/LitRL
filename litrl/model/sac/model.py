@@ -182,7 +182,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
     @property
     def alpha(self) -> float:
-        return self.log_alpha.exp().item()  # type: ignore[no-any-return]
+        return self.log_alpha.exp().item()
 
     def build_network(self) -> None:
         n_actions, observation_shape = self.get_shapes()
@@ -289,7 +289,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
         # ALPHA training
         action_p = action_probs.detach()
-        entropy_error = (log_prob + self.cfg.target_entropy).detach()  # type: ignore[attr-defined]
+        entropy_error = (log_prob + self.cfg.target_entropy).detach()
         alpha_loss = (action_p * (-self.log_alpha.exp() * entropy_error)).mean()
         alpha_optimizer.zero_grad()
         self.manual_backward(alpha_loss)
@@ -339,9 +339,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def process_obs(obs: ObsType) -> ProcessedObsType:
         # for flat observation spaces
         if len(obs.shape) == 1:
-            return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)  # type: ignore[no-any-return]
+            return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
         # for breakout
-        return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255  # type: ignore[no-any-return]
+        return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
 
     def polyak_update(
         self,
