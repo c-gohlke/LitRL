@@ -110,7 +110,9 @@
         </td>
     </tr>
 </table>
+
 LitRL is optimized for code readability and expandability. It also provides a structure
+
  for Reinforcement Learning research.
 
 ## Get Started
