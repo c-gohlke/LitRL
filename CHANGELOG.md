@@ -1,3 +1,10 @@
+## 0.0.19 (2024-01-30)
+
+### Fix
+
+- Add deployment to pypi in CICD
+- scripts
+
 ## 0.0.18 (2024-01-27)
 
 ### Fix
