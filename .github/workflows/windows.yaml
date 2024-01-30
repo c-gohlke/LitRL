@@ -1,9 +1,0 @@
-name: Windows
-on:
-  workflow_call
-
-jobs:
-  reusable_workflow_job:
-    steps:
-      - name: Run tests
-        run: python -m scripts.test.test  # TODO only run coverage if permutation yields badges

@@ -233,7 +233,7 @@ class HuggingfaceCallback(ModelCheckpoint):
                 filename=hf_env_results_path,
             )
             with Path(local_env_results_path).open("r") as file:
-                results = yaml.safe_load(file, Loader=yaml.FullLoader)
+                results = yaml.safe_load(file)
             if self.model_identifier in results and results[self.model_identifier] > self.best_model_score:
                 msg = (
                     f"Trained model score {self.best_model_score} is "
@@ -269,7 +269,6 @@ class HuggingfaceCallback(ModelCheckpoint):
             with Path(local_model_results_path).open() as f:
                 results = yaml.safe_load(
                     f,
-                    Loader=yaml.FullLoader,
                 )
         else:
             local_model_results_path = self.tempdir.joinpath("model_results.yaml")

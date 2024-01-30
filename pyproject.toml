@@ -101,7 +101,6 @@ test = [
   "pytest-html==4.1.1",
   "types-PyYAML==6.0.12.12",
   "nbmake==1.4.6",
-  "genbadge[all]==1.1.1",
   "litrl[demo]",
 ]
 demo = [
@@ -131,7 +130,6 @@ version_files = [
 # Code Quality
 ## PYTEST
 [tool.pytest.ini_options]
-# addopts = "--capture=tee-sys"
 pythonpath = [
   ".","demo/backend"
 ]
@@ -141,9 +139,6 @@ filterwarnings = [
   "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning",
   "ignore::UserWarning:gymnasium.wrappers.monitoring.video_recorder"
 ]
-[tool.coverage.paths]
-# Maps coverage measured in site-packages to source files in src
-source = ["src/", ".tox/*/lib/python*/site-packages/"]
 
 [tool.coverage.html]
 directory = "reports/junit/report.html"
@@ -153,7 +148,7 @@ directory = "reports/junit/report.html"
 strict = true
 namespace_packages = true
 explicit_package_bases = true
-exclude = ["build", ".venv"]
+exclude = ["build", ".venv", "node_modules"]
 disallow_untyped_calls = false
 disallow_untyped_decorators = false
 ignore_missing_imports = true

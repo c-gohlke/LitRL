@@ -1,13 +1,13 @@
-from scripts.common.get_args import get_args
+from scripts.common.get_args import get_args, get_python_path
 
 if __name__ == "__main__":
     import os
 
-    python_path, pipeline = get_args()
-
+    args = get_args()
+    python_path = get_python_path(args.python_version)
     command = f"{python_path} -m ruff litrl tests demo/backend scripts"
-    if pipeline:
-        command += " --check"
+    if args.pipeline:
+        command += " -- --check"
     else:
         command += " --fix"
 

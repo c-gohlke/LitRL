@@ -18,5 +18,5 @@ jobs:
       - name: Install python dependencies
         run: |
           make install-lint
-      - name: Run ${{ matrix.os }}
+      - name: Run ${{ matrix.tool }}
         run: python -m scripts.lint.${{ matrix.tool }} --pipeline

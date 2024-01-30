@@ -1,9 +1,6 @@
 name: Pytest
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+on: [push, pull_request]
+
 
 jobs:
   test:
@@ -25,24 +22,9 @@ jobs:
         run: |
           make install-test
       - name: Run tests
-        run: python -m scripts.test.test  # TODO only run coverage if permutation yields badges
-      # https://nedbatchelder.com/blog/202209/making_a_coverage_badge.html
-      - name: "Get score"
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-        run: |
-          export TOTAL=$(python -c "import json;print(json.load(open('reports/coverage.json'))['totals']['percent_covered_display'])")
-          echo "total=$TOTAL" >> $GITHUB_ENV
-      # $(python -c "import json;print(json.load(open('coverage.json'))['totals']['percent_covered_display'])")
-      - name: "Make badge"
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.8'
-        uses: schneegans/dynamic-badges-action@v1.4.0
+        run: python -m scripts.test.test_pipeline
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v3
         with:
-          # GIST_TOKEN is a GitHub personal access token with scope "gist".
-          auth: ${{ secrets.GIST_TOKEN }}
-          gistID: 9fcebc3491538761092d3d0ffde3726b   # replace with your real Gist id.
-          filename: covbadge.json
-          label: Coverage
-          message: ${{ env.total }}%
-          minColorRange: 50
-          maxColorRange: 90
-          valColorRange: ${{ env.total }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: ./coverage/reports/
