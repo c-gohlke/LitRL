@@ -1,11 +1,11 @@
 from __future__ import annotations
-
+import os
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-from huggingface_hub import CommitOperationAdd, HfApi
+from huggingface_hub import CommitOperationAdd, HfApi, login
 
 STATIC_SPACE_REPO = "c-gohlke/litrl"
 STATIC_SPACE_REPO_TYPE = "space"
@@ -61,7 +61,7 @@ def deploy_server(root: Path, api: HfApi) -> None:
 
 if __name__ == "__main__":
     import pyrootutils
-
+    login(token=os.environ["HUGGINGFACE_TOKEN"])
     root = pyrootutils.setup_root(__file__)
     api = HfApi()
     deploy_static(root, api)
