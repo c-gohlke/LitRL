@@ -5,7 +5,7 @@ if __name__ == "__main__":  # noqa: INP001
     from src.app import create_app
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--host", type=str, default="0.0.0.0")
+    parser.add_argument("--host", type=str, default="0.0.0.0")  # nosec
     parser.add_argument("--port", type=int, default=7860)
     parser.add_argument("--log", type=str, default="info")
     parser.add_argument("--reload", action="store_true", help="Reload flag")

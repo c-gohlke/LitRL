@@ -1,8 +1,9 @@
+from scripts.common.run import run
+
 if __name__ == "__main__":
-    import os
-    os.system("python scripts/lint/black.py")
-    os.system("python scripts/lint/mypy.py")
-    os.system("python scripts/lint/ruff.py")
-    os.system("python scripts/lint/pylint.py")
-    os.system("python scripts/lint/vulture.py")
-    os.system("python scripts/lint/bandit.py")
+    run("python -m scripts.lint.black")
+    run("python -m scripts.lint.mypy")
+    run("python -m scripts.lint.ruff")
+    run("python -m scripts.lint.pylint")
+    run("python -m scripts.lint.vulture")
+    run("python -m scripts.lint.bandit")
