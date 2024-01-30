@@ -1,3 +1,9 @@
+## 0.0.20 (2024-01-30)
+
+### Fix
+
+- fix huggingface and pypi pipelines
+
 ## 0.0.19 (2024-01-30)
 
 ### Fix
