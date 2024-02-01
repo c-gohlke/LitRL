@@ -21,23 +21,22 @@ from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.model.sac.multi_agent import OnnxSacDeterministicMultiAgent
-from src.typing import AgentType, CpuConfig, RolloutPolicy
+from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
 
 
 class AppState:
     _instance: Self | None = None
     env: ConnectFour
     cpu_config: CpuConfig
-    agent: Agent[Any, int]
+    agent: Agent[Any, int] | None = None
 
     def setup(self) -> None:
         logger.debug("AppState setup called")
         self.env = make_multiagent(id="connect_four", render_mode="rgb_array")
         self.env.reset(seed=123)
 
-        self.cpu_config: CpuConfig = CpuConfig(agent_type=AgentType.RANDOM)
-        self.set_agent()  # TODO in properties setter.
-        self.agent: Agent[Any, Any]
+        self.cpu_config: CpuConfig = CpuConfig(agent_type=AgentType.MCTS, simulations=500)
+        self.set_agent(self.cpu_config)  # TODO in properties setter.
 
     def __new__(cls: type[AppState]) -> AppState:  # noqa: PYI034
         if cls._instance is None:
@@ -48,44 +47,73 @@ class AppState:
     def set_config(self, cpu_config: CpuConfig) -> None:
         logger.info(f"new cpu_config: {cpu_config}")
         if cpu_config != self.cpu_config:
+            self.set_agent(cpu_config)
             self.cpu_config = cpu_config
-            self.set_agent()
         else:
             logger.info("cpu_config unchanged")
 
-    def create_rollout(self) -> Agent[Any, Any]:
-        if self.cpu_config.rollout_policy == RolloutPolicy.SAC:
+    def create_rollout(self, rollout_policy: RolloutPolicy) -> Agent[Any, Any]:
+        if rollout_policy == RolloutPolicy.SAC:
             return OnnxSacDeterministicMultiAgent()
         return RandomMultiAgent(np.random.default_rng(seed=123))
 
-    def set_agent(self) -> None:
-        if self.cpu_config.agent_type.value == AgentType.MCTS.value:
-            rollout_agent = self.create_rollout()
-            # fmt: off
-            mcts_config = (
-                MCTSConfigBuilder()
-                .set_simulations(self.cpu_config.simulations or 50)
-                .set_rollout_strategy(VanillaRollout(rollout_agent=rollout_agent))
-            ).build()
-            # fmt: on
-            self.agent = MCTSAgent(cfg=mcts_config)
-            logger.debug("set_agent: MCTSAgent")
-        elif self.cpu_config.agent_type.value == AgentType.RANDOM.value:
+    def set_agent(self, cpu_config: CpuConfig) -> None:
+        if cpu_config.agent_type == AgentType.MCTS:
+            if (
+                self.agent is None
+                or not isinstance(self.agent, MCTSAgent)
+                or self.agent.mcts is None
+                or (
+                    self.cpu_config.agent_type == AgentType.MCTS
+                    and self.cpu_config.rollout_policy != cpu_config.rollout_policy
+                )
+            ):
+                # fmt: off
+                mcts_config = (
+                    MCTSConfigBuilder()
+                    .set_simulations(self.cpu_config.simulations or 50)
+                    .set_rollout_strategy(VanillaRollout(rollout_agent=self.create_rollout(cpu_config.rollout_policy)))
+                ).build()
+                # fmt: on
+                self.agent = MCTSAgent(cfg=mcts_config)
+                logger.debug("set_agent: MCTSAgent")
+            else:
+                # update n_simulations
+                # if not isinstance(self.agent, MCTSAgent):
+                #     raise TypeError
+                self.agent.mcts.cfg.simulations = cpu_config.simulations
+        elif cpu_config.agent_type == AgentType.RANDOM:
             self.agent = RandomMultiAgent()
-        elif self.cpu_config.agent_type.value == AgentType.SAC.value:
+        elif cpu_config.agent_type == AgentType.SAC:
             self.agent = OnnxSacDeterministicMultiAgent()  # type: ignore[assignment]  # TODO
         else:
-            msg = f"cpu_config.name: {self.cpu_config.agent_type}"
+            msg = f"cpu_config.name: {cpu_config.agent_type}"
             raise NotImplementedError(msg)
 
     def get_action(self) -> int:
+        if self.agent is None:
+            raise ValueError
         return self.agent.get_action(env=self.env)
 
-    def inform_reset(self) -> None:
+    def step(self, action: int) -> GridResponseType:
         if isinstance(self.agent, MCTSAgent):
-            self.agent.inform_reset()
+            self.agent.step(self.env, action)
+        else:
+            self.env.step(action)
+        return self.observe()
 
-    def inform_action(self, action: int) -> None:
-        """Update the agent's state as a result of external changes to the environment."""
+    def reset(self) -> GridResponseType:
         if isinstance(self.agent, MCTSAgent):
-            self.agent.inform_action(action)
+            self.agent.reset(self.env)
+        else:
+            self.env.reset()
+        return self.observe()
+
+    def observe(self) -> None:
+        obs = self.env.observe("player_1")
+        return GridResponseType(  # type: ignore[no-any-return]
+            grid=obs["observation"].tolist(),
+            done=bool(
+                self.env.terminations[self.env.agent_selection] or self.env.truncations[self.env.agent_selection],
+            ),  # TODO why needed?
+        )

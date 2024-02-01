@@ -29,3 +29,14 @@ jobs:
         uses: codecov/codecov-action@v3
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+  colab:
+    name: "Test Colab notebooks Python"
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install python dependencies
+        run: |
+          pip install pytest==7.4.6
+          pip install nbmake==1.4.6
+      - name: Run tests
+        run: python -m scripts.test.test_colab

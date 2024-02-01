@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Iterator
 
 from litrl.algo.mcts.expansion import VanillaExpansion
+from litrl.algo.mcts.node import Root
 
 if TYPE_CHECKING:
     from litrl.algo.mcts.typing import AnyNode, MultiAgentMctsEnv
@@ -41,13 +42,14 @@ class VanillaSelection(SelectionStrategy):
     def __init__(
         self,
         opponent_selection: SelectionStrategy | None = None,
-        root_depth: int = 0,
     ) -> None:
         super().__init__()
         self.opponent_selection = opponent_selection if opponent_selection is not None else VanillaOpponentSelection()
-        self.root_depth = root_depth
+        self.root_depth: int
 
     def select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
+        if isinstance(node, Root):
+            self.root_depth = node.depth
         _, _, terminated, truncated, _ = env.last()
         # stop the recursion
         if terminated or truncated or node.n_children == 0:

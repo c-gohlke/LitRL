@@ -108,6 +108,7 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
     infos: dict[str, Any]
     _cumulative_rewards: dict[str, float]
     _agent_selector: agent_selector
+    episode_steps: int  # TODO update properly
 
     def step(self, action: ActType) -> None:
         del action

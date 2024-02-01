@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from collections.abc import Generator
 
 import pytest
-
+import numpy as np
 from litrl import make_multiagent
 from litrl.env.connect_four import Board, ConnectFour, flatten_board
 from tests.fixtures.env.board import BoardFixtures
@@ -16,6 +16,7 @@ from tests.fixtures.env.board import BoardFixtures
 def set_state(env: ConnectFour, board: Board) -> None:
     flat_board = flatten_board(board)
     env.unwrapped.board = flat_board
+    env.episode_steps = np.count_nonzero(flat_board)
 
     # set the correct player turn
     counter = Counter(flat_board)

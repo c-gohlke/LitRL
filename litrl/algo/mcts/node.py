@@ -56,8 +56,8 @@ class Node(Generic[EdgeType], ABC):
 
 
 class Root(Node[None]):
-    def __init__(self, env: MultiAgentMctsEnv, depth: int = 0) -> None:
-        super().__init__(parent_edge=None, depth=depth)
+    def __init__(self, env: MultiAgentMctsEnv) -> None:
+        super().__init__(parent_edge=None, depth=env.episode_steps)
         self.env = env
 
     @property
@@ -65,7 +65,7 @@ class Root(Node[None]):
         return None
 
     def new_root(self, action: MctsActionType, env: MultiAgentMctsEnv) -> Root:
-        new_root = Root(env, self.depth + 1)
+        new_root = Root(env)
         child = self.edges[action].child
         new_root.parent_edge = None
         new_root.edges = child.edges

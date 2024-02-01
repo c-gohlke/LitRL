@@ -4,6 +4,7 @@ if __name__ == "__main__":
     import pyrootutils
     from huggingface_hub import CommitOperationAdd, HfApi, login
     from huggingface_hub.utils._errors import RepositoryNotFoundError
+
     login(token=os.environ["HUGGINGFACE_TOKEN"])
     root = pyrootutils.setup_root(search_from=__file__)
     api = HfApi()
