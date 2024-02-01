@@ -78,9 +78,6 @@ class AppState:
                 self.agent = MCTSAgent(cfg=mcts_config)
                 logger.debug("set_agent: MCTSAgent")
             else:
-                # update n_simulations
-                # if not isinstance(self.agent, MCTSAgent):
-                #     raise TypeError
                 self.agent.mcts.cfg.simulations = cpu_config.simulations
         elif cpu_config.agent_type == AgentType.RANDOM:
             self.agent = RandomMultiAgent()

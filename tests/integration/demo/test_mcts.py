@@ -1,8 +1,10 @@
+from typing import Generator
+
 import numpy as np
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from typing import Generator
+
 from demo.backend.src.app import get_app_state
 from demo.backend.src.app_state import AppState
 from demo.backend.src.typing import AgentType, CpuConfig, RolloutPolicy

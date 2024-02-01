@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-import pytest
 import numpy as np
+import pytest
+
 from litrl import make_multiagent
 from litrl.env.connect_four import Board, ConnectFour, flatten_board
 from tests.fixtures.env.board import BoardFixtures

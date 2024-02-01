@@ -46,9 +46,10 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
             else:
                 logger.warning(f"{env != self.mcts.root.env} {self.mcts.root.depth} {env.episode_steps}")
             self.mcts = MCTS(env, self._cfg)
-            # keep the original root in memory in case the environment is reset. Can reuse the computations.
-            # TODO this is not empty board state if human is player 1, which leads to problem on reset
-            self.game_root = self.mcts.root
+
+            # keep the original root in memory in case the environment is reset. Enables reuse the computations.
+            if self.mcts.root.depth == 0:
+                self.game_root = self.mcts.root
 
         action = self.mcts.get_action()
         if self._prompt_action:
@@ -80,6 +81,3 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         env.reset()
         if self.mcts is not None and self.game_root is not None:
             self.mcts.root = self.game_root
-            logger.debug(f"new root depth {self.mcts.root.depth}, new visits {self.mcts.root.visits}")
-            if not self.mcts.root.depth == env.episode_steps:
-                raise ValueError

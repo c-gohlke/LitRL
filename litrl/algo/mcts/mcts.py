@@ -10,8 +10,8 @@ if TYPE_CHECKING:
     from litrl.algo.mcts.typing import MultiAgentMctsEnv
 
 from litrl.algo.mcts.backpropagate import VanillaBackpropagate
-from litrl.algo.mcts.select import VanillaSelection
 from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
+from litrl.algo.mcts.select import VanillaSelection
 
 
 class MCTS:

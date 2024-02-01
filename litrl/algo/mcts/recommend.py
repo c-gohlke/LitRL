@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
+
 from loguru import logger
+
 from litrl.algo.mcts.value import Minmax
 
 if TYPE_CHECKING:
@@ -20,7 +22,10 @@ class VanillaRecommend(RecommendStrategy):
     def get_action(self, node: Root) -> MctsActionType:
         logger.debug([(action, edge.visits) for (action, edge) in node.edges.items()])
         logger.debug(
-            [(action, edge.reward_sum / edge.visits if edge.visits > 0 else 0) for (action, edge) in node.edges.items()]
+            [
+                (action, edge.reward_sum / edge.visits if edge.visits > 0 else 0)
+                for (action, edge) in node.edges.items()
+            ],
         )
 
         return max(node.edges, key=lambda action: node.edges[action].visits)
