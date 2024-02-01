@@ -1,3 +1,9 @@
+## 0.0.24 (2024-02-01)
+
+### Fix
+
+- fix mcts root getting updated on env step
+
 ## 0.0.23 (2024-01-30)
 
 ### Fix
