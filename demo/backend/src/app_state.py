@@ -57,17 +57,20 @@ class AppState:
             return OnnxSacDeterministicMultiAgent()
         return RandomMultiAgent(np.random.default_rng(seed=123))
 
+    def can_reuse_mcts_computations(self, cpu_config: CpuConfig) -> bool:
+        return not (
+            self.agent is None
+            or not isinstance(self.agent, MCTSAgent)
+            or self.agent.mcts is None
+            or (
+                self.cpu_config.agent_type == AgentType.MCTS
+                and self.cpu_config.rollout_policy != cpu_config.rollout_policy
+            )
+        )
+
     def set_agent(self, cpu_config: CpuConfig) -> None:
         if cpu_config.agent_type == AgentType.MCTS:
-            if (
-                self.agent is None
-                or not isinstance(self.agent, MCTSAgent)
-                or self.agent.mcts is None
-                or (
-                    self.cpu_config.agent_type == AgentType.MCTS
-                    and self.cpu_config.rollout_policy != cpu_config.rollout_policy
-                )
-            ):
+            if not self.can_reuse_mcts_computations(cpu_config):
                 # fmt: off
                 mcts_config = (
                     MCTSConfigBuilder()
@@ -78,6 +81,8 @@ class AppState:
                 self.agent = MCTSAgent(cfg=mcts_config)
                 logger.debug("set_agent: MCTSAgent")
             else:
+                if self.agent is None or not isinstance(self.agent, MCTSAgent) or self.agent.mcts is None:
+                    raise ValueError
                 self.agent.mcts.cfg.simulations = cpu_config.simulations
         elif cpu_config.agent_type == AgentType.RANDOM:
             self.agent = RandomMultiAgent()
