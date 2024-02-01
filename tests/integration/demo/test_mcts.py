@@ -1,3 +1,5 @@
+from typing import Generator
+
 import numpy as np
 import pytest
 from fastapi import FastAPI
@@ -11,17 +13,22 @@ from tests.fixtures.demo.fastapi import FastapiFixtures
 from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
-def override_dependency(env: ConnectFour) -> AppState:
+@pytest.fixture()
+def app_state() -> Generator[AppState, None, None]:
     state = AppState()
-    state.env = env
-    # initialize a new agent for consistency across multiple tests
-    state.set_agent()
-    return state
+    yield state
+    state._instance = None
+    state.agent = None
+
+
+def override_dependency(env: ConnectFour, app_state: AppState) -> AppState:
+    app_state.env = env
+    return app_state
 
 
 class TestMCTS(FastapiFixtures, ConnectFourFixtures):
     @pytest.fixture()
-    def mcts_config(self) -> CpuConfig:
+    def mcts_cpu_config(self) -> CpuConfig:
         return CpuConfig(
             agent_type=AgentType.MCTS,
             simulations=250,
@@ -36,13 +43,14 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
     def test_winning_play(
         self,
         app: FastAPI,
-        mcts_config: CpuConfig,
+        mcts_cpu_config: CpuConfig,
         connect_four: ConnectFour,
         expected_action: int,
+        app_state: AppState,
     ) -> None:
         client = TestClient(app=app)
-        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four)
-        response = client.post("connect_four/bot_play", json=mcts_config.model_dump(mode="json"))
+        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four, app_state=app_state)
+        response = client.post("connect_four/bot_play", json=mcts_cpu_config.model_dump(mode="json"))
         assert response.status_code == 200
         assert response.json()["action"] == expected_action
         assert response.json()["done"]
@@ -56,10 +64,11 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
         self,
         app: FastAPI,
         connect_four: ConnectFour,
+        app_state: AppState,
         winning_action: int,
     ) -> None:
         client = TestClient(app=app)
-        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four)
+        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four, app_state=app_state)
         response = client.post("connect_four/play", params={"action": winning_action})
         assert response.status_code == 200
         assert response.json()["done"]
@@ -70,13 +79,14 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
     def test_full_game(
         self,
         app: FastAPI,
-        mcts_config: CpuConfig,
+        mcts_cpu_config: CpuConfig,
         connect_four: ConnectFour,
+        app_state: AppState,
         seed: int,
     ) -> None:
-        mcts_config.simulations = 5
+        mcts_cpu_config.simulations = 5
         client = TestClient(app=app)
-        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four)
+        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four, app_state=app_state)
         done = False
         np_random = np.random.default_rng(seed=seed)
         turns = 0
@@ -91,10 +101,11 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
             done = response.json()["done"]
             assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
             assert np.count_nonzero(connect_four.board) == turns
+
             assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
             if not done:
                 turns += 1
-                response = client.post("connect_four/bot_play", json=mcts_config.model_dump(mode="json"))
+                response = client.post("connect_four/bot_play", json=mcts_cpu_config.model_dump(mode="json"))
                 assert response.status_code == 200
                 done = response.json()["done"]
                 assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
@@ -104,13 +115,14 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
     def test_full_game_illegal(
         self,
         app: FastAPI,
-        mcts_config: CpuConfig,
+        mcts_cpu_config: CpuConfig,
         connect_four: ConnectFour,
+        app_state: AppState,
         seed: int = 2,
     ) -> None:
-        mcts_config.simulations = 5
+        mcts_cpu_config.simulations = 5
         client = TestClient(app=app)
-        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four)
+        app.dependency_overrides[get_app_state] = lambda: override_dependency(env=connect_four, app_state=app_state)
         done = False
         np_random = np.random.default_rng(seed=seed)
         while not done:
@@ -123,7 +135,7 @@ class TestMCTS(FastapiFixtures, ConnectFourFixtures):
             assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
             assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
             if not done:
-                response = client.post("connect_four/bot_play", json=mcts_config.model_dump(mode="json"))
+                response = client.post("connect_four/bot_play", json=mcts_cpu_config.model_dump(mode="json"))
                 assert response.status_code == 200
                 done = response.json()["done"]
                 assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])

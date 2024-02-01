@@ -83,7 +83,7 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         mcts.get_action()
         assert mcts.root.visits == simulations
 
-    def test_inform_action(
+    def test_agent_step(
         self,
         connect_four: ConnectFour,
         simulations: int = 50,
@@ -91,7 +91,7 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
         agent = MCTSAgent(mcts_config)
         action = agent.get_action(connect_four)
-        agent.inform_action(action)
+        agent.step(connect_four, action)
         assert agent.mcts is not None
         assert agent.mcts.root.depth == 1
         assert agent.mcts.root.visits > 0

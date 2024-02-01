@@ -101,7 +101,7 @@
                 alt="Demo">
             </a>
             <a
-            href="https://colab.research.google.com/drive/14bwj9AiGAHqBXZGKRQr8lfYp81k0a1eC?usp=sharing"
+            href="https://githubtocolab.com/c-gohlke/LitRL/blob/main/notebooks/colab/train_lunar_sac.ipynb"
             target="_blank">
                 <img
                 src="https://colab.research.google.com/assets/colab-badge.svg"
@@ -132,7 +132,7 @@ pip install LitRL
 ## Run demo locally
 
 ```bash
-demo/backend/run.py
+python demo/backend/run.py
 ```
 
 In a separate terminal

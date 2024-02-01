@@ -41,6 +41,7 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
         self.agent_selection: ConnectFourAgentID
         self.board: FlatBoard
         self.possible_agents: list[ConnectFourAgentID]
+        self.episode_steps: int
 
     @property
     def unwrapped(self) -> Self:  # type: ignore[override]
@@ -51,6 +52,7 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
         return super().observe(agent)
 
     def step(self, action: int) -> None:
+        self.episode_steps += 1
         return super().step(action)
 
     def copy(self) -> ConnectFour:
@@ -67,5 +69,6 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
         options: dict[str, Any] | None = None,
     ) -> None:
         super().reset(seed=seed, options=options)
+        self.episode_steps = 0
         for agent_id in self.possible_agents:
             self.action_space(agent=agent_id).seed(seed=seed)

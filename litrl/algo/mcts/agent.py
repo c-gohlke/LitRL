@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import numpy as np
 from loguru import logger
 
 from litrl.algo.mcts.backpropagate import VanillaBackpropagate
@@ -39,11 +38,18 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         # TODO make this cleaner
         if not isinstance(env, ConnectFour):
             raise NotImplementedError
-        if self.mcts is None or env != self.mcts.root.env or self.mcts.root.depth != np.count_nonzero(env.board):
-            logger.debug("MCTS reset")
+
+        if self.mcts is None or env != self.mcts.root.env:
+            logger.warning("MCTS is being reset")
+            if self.mcts is None:
+                logger.warning("self.mcts is None")
+            else:
+                logger.warning(f"{env != self.mcts.root.env} {self.mcts.root.depth} {env.episode_steps}")
             self.mcts = MCTS(env, self._cfg)
-            # keep the original root in memory in case the environment is reset. Can reuse the computations.
-            self.game_root = self.mcts.root
+
+            # keep the original root in memory in case the environment is reset. Enables reuse the computations.
+            if self.mcts.root.depth == 0:
+                self.game_root = self.mcts.root
 
         action = self.mcts.get_action()
         if self._prompt_action:
@@ -54,10 +60,14 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
     def __str__(self) -> str:
         return self.__class__.__name__ + "|" + str(self._cfg)
 
-    def inform_action(self, action: int) -> None:
+    def step(self, env: MultiAgentMctsEnv, action: int) -> None:
         """Update the tree with external changes to the environment."""
+        env.step(action)
+        logger.debug(f"informed of action {action}")
         if self.mcts is not None:
-            self.mcts.root = self.mcts.root.new_root(action, self.mcts.root.env)
+            logger.debug(f"root depth {self.mcts.root.depth}, visits {self.mcts.root.visits}")
+            self.mcts.root = self.mcts.root.new_root(action, env)
+            logger.debug(f"new root depth {self.mcts.root.depth}, new visits {self.mcts.root.visits}")
             if isinstance(self.mcts.cfg.selection_strategy, VanillaSelection):
                 self.mcts.cfg.selection_strategy.root_depth = self.mcts.root.depth
             if isinstance(self.mcts.cfg.backpropagate_strategy, VanillaBackpropagate):
@@ -66,7 +76,8 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
                 # was not expanded, probably small simulation count.
                 self.mcts.cfg.expansion_strategy.expand(self.mcts.root.env, self.mcts.root)
 
-    def inform_reset(self) -> None:
+    def reset(self, env: MultiAgentMctsEnv) -> None:
         """Update the tree with external changes to the environment."""
+        env.reset()
         if self.mcts is not None and self.game_root is not None:
             self.mcts.root = self.game_root

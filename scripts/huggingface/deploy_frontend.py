@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import os
 from typing import TYPE_CHECKING
 
@@ -61,6 +62,7 @@ def deploy_server(root: Path, api: HfApi) -> None:
 
 if __name__ == "__main__":
     import pyrootutils
+
     login(token=os.environ["HUGGINGFACE_TOKEN"])
     root = pyrootutils.setup_root(__file__)
     api = HfApi()

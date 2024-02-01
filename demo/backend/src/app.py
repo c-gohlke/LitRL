@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-from typing import Any, Generator, List
+from typing import Any, Generator
 
 if sys.version_info[:2] >= (3, 11):
     from typing import Annotated
@@ -13,16 +13,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from gymnasium.wrappers.record_video import RecordVideo
 from loguru import logger
-from pydantic import BaseModel
 
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.common.agent import RandomAgent
-from litrl.env.connect_four import Board, ConnectFour
 from litrl.env.make import make
 from litrl.env.typing import GymId
 from src.app_state import AppState
 from src.huggingface.huggingface_client import HuggingFaceClient
-from src.typing import CpuConfig
+from src.typing import BotResponseType, CpuConfig, GridResponseType
 
 
 def stream_mp4(mp4_path: Path) -> StreamingResponse:
@@ -33,33 +31,8 @@ def stream_mp4(mp4_path: Path) -> StreamingResponse:
     return StreamingResponse(content=iter_file(), media_type="video/mp4")
 
 
-ObservationType = List[Board]
-
-
-class GridResponseType(BaseModel):
-    grid: ObservationType
-    done: bool
-
-
-class BotResponseType(GridResponseType):
-    action: int
-
-
 def get_app_state() -> AppState:
     return AppState()
-
-
-def step(env: ConnectFour, action: int) -> GridResponseType:
-    env.step(action)
-    return observe(env)
-
-
-def observe(env: ConnectFour) -> GridResponseType:
-    obs = env.observe("player_1")
-    return GridResponseType(
-        grid=obs["observation"].tolist(),
-        done=bool(env.terminations[env.agent_selection] or env.truncations[env.agent_selection]),  # TODO why needed?
-    )
 
 
 def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
@@ -74,15 +47,13 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         action: int,
         app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
-        response = step(app_state.env, action)
-        app_state.inform_action(action=action)
-        return response
+        return app_state.step(action)
 
     @app.get(path="/connect_four/observe", response_model=GridResponseType)
     def endpoint_observe(
         app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
-        return observe(app_state.env)
+        return app_state.observe()
 
     @app.post(path="/connect_four/bot_play", response_model=BotResponseType)
     def endpoint_bot_play(
@@ -91,8 +62,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     ) -> BotResponseType:
         app_state.set_config(cpu_config)
         action = app_state.get_action()
-        response = step(app_state.env, action)
-        app_state.inform_action(action=action)
+        response = app_state.step(action)
         return BotResponseType(
             grid=response.grid,
             done=response.done,
@@ -107,7 +77,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
             if app_state.cpu_config.simulations is None:
                 raise ValueError
             if app_state.agent.mcts is None:
-                raise ValueError
+                return 1.0
             return float(
                 app_state.agent.mcts.root.visits / app_state.cpu_config.simulations,
             )  # TODO why not recognized as float?
@@ -117,9 +87,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     def endpoint_reset(
         app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
-        app_state.env.reset()
-        app_state.inform_reset()
-        return observe(app_state.env)
+        return app_state.reset()
 
     @app.get(path="/get_huggingface_video")
     def endpoint_get_huggingface_video(
