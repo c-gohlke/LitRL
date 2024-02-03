@@ -325,8 +325,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
     def train_dataloader(self) -> DataLoader[Experience]:
         logger.warning("The dataloader is not loaded from a previous checkpoint")
-        for _ in (pbar := tqdm(range(int(self.cfg.warm_start_steps)))):
-            pbar.set_description("Warm start, collecting experience with random policy")
+        for _ in (progress_bar := tqdm(range(int(self.cfg.warm_start_steps)))):
+            progress_bar.set_description("Warm start, collecting experience with random policy")
             action = self.random_action(self.mask)
             self.experience_step(action)
         return self.buffer  # type: ignore[no-any-return]

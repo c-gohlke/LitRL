@@ -1,16 +1,20 @@
 from __future__ import annotations
-
+import numpy as np
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Generic, Optional, TypeVar
 
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.value import ValueStrategy, Winrate
-
+from dataclasses import dataclass
 if TYPE_CHECKING:
     from litrl.algo.mcts.typing import AnyNode, MctsActionType, MultiAgentMctsEnv
 
 EdgeType = TypeVar("EdgeType", Edge, None)
 
+@dataclass
+class Stats:
+    visit_distribution: list[int]
+    scores: list[float]
 
 class Node(Generic[EdgeType], ABC):
     def __init__(
@@ -54,6 +58,13 @@ class Node(Generic[EdgeType], ABC):
     def children(self) -> dict[MctsActionType, ChildNode]:
         return {action: edge.child for action, edge in self.edges.items()}
 
+    def get_stats(self, actions: list[int])->Stats:
+        visits = np.array([self.edges[action].visits if action in self.edges else 0 for action in actions]) / self.visits
+        rewards = np.array([self.edges[action].reward_sum if action in self.edges else 0 for action in actions])
+        return Stats(
+            visit_distribution=visits,
+            scores=rewards/visits,
+        )
 
 class Root(Node[None]):
     def __init__(self, env: MultiAgentMctsEnv) -> None:
