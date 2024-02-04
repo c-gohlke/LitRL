@@ -151,7 +151,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.save_hyperparameters()
         self.env = cfg.env_fabric.instantiate()
         self.val_env = cfg.val_env_fabric.instantiate()
-        self.target_entropy = cfg.target_entropy or self.env.action_space.n
+        self.target_entropy = cfg.target_entropy or -self.env.action_space.n
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")
