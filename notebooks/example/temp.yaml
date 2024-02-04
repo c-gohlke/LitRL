@@ -1,0 +1,15 @@
+artifact_uri: file:///teamspace/studios/this_studio/LitRL/temp/mlruns/0/1e7432a9209149cda47bd40b7982f26c/artifacts
+end_time: null
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 1e7432a9209149cda47bd40b7982f26c
+run_name: polite-panda-359
+run_uuid: 1e7432a9209149cda47bd40b7982f26c
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1706977298247
+status: 1
+tags: []
+user_id: zeus

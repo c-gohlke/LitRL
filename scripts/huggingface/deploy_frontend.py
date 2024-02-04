@@ -8,18 +8,15 @@ if TYPE_CHECKING:
 
 from huggingface_hub import CommitOperationAdd, HfApi, login
 
-STATIC_SPACE_REPO = "c-gohlke/litrl"
-STATIC_SPACE_REPO_TYPE = "space"
-SERVER_SPACE_REPO = "c-gohlke/litrl-demo"
-SERVER_SPACE_REPO_TYPE = "space"
+SPACE_REPO_TYPE = "space"
 
 
 def deploy_static(root: Path, api: HfApi) -> None:
     hf_readme_path = "README.md"
     local_readme_path = root.joinpath("demo", "frontend", "README.md")
     api.create_commit(
-        repo_id=STATIC_SPACE_REPO,
-        repo_type=STATIC_SPACE_REPO_TYPE,
+        repo_id=os.environ["HF_FRONTEND_STATIC_REPO"],
+        repo_type=SPACE_REPO_TYPE,
         operations=[
             CommitOperationAdd(
                 path_in_repo=hf_readme_path,
@@ -30,8 +27,8 @@ def deploy_static(root: Path, api: HfApi) -> None:
     )
 
     api.upload_folder(
-        repo_id=STATIC_SPACE_REPO,
-        repo_type=STATIC_SPACE_REPO_TYPE,
+        repo_id=os.environ["HF_FRONTEND_STATIC_REPO"],
+        repo_type=SPACE_REPO_TYPE,
         path_in_repo=".",
         folder_path=root.joinpath("demo", "frontend", "dist"),
     )
@@ -47,14 +44,14 @@ def deploy_server(root: Path, api: HfApi) -> None:
         for file in ["Dockerfile", "package.json"]
     ]
     api.create_commit(
-        repo_id=SERVER_SPACE_REPO,
-        repo_type=SERVER_SPACE_REPO_TYPE,
+        repo_id=os.environ["HF_FRONTEND_SERVER_REPO"],
+        repo_type=SPACE_REPO_TYPE,
         operations=operations,
         commit_message="Update Space",
     )
     api.upload_folder(
-        repo_id=SERVER_SPACE_REPO,
-        repo_type=SERVER_SPACE_REPO_TYPE,
+        repo_id=os.environ["HF_FRONTEND_SERVER_REPO"],
+        repo_type=SPACE_REPO_TYPE,
         path_in_repo="dist",
         folder_path=root.joinpath("demo", "frontend", "dist"),
     )

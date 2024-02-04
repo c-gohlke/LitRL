@@ -1,5 +1,5 @@
 from __future__ import annotations
-
+import os
 import uuid
 import warnings
 from pathlib import Path
@@ -26,9 +26,6 @@ if TYPE_CHECKING:
     from lightning import Trainer
 
     from litrl.model.base_module import LitRLModule
-
-MODEL_REPO = "c-gohlke/litrl"
-DATASET_REPO = "c-gohlke/litrl"
 
 MODEL_REPO_TYPE = "model"
 DATASET_REPO_TYPE = "dataset"
@@ -161,16 +158,16 @@ class HuggingfaceCallback(ModelCheckpoint):
             self._update_logs()
             try:
                 files = self.hf_api.list_repo_files(
-                    MODEL_REPO,
+                    os.environ["HF_MODEL_REPO"],
                     repo_type=MODEL_REPO_TYPE,
                 )
                 del files
             except RepositoryNotFoundError:
-                self.hf_api.create_repo(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+                self.hf_api.create_repo(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
 
             try:
                 self.hf_api.create_commit(
-                    repo_id=MODEL_REPO,
+                    repo_id=os.environ["HF_MODEL_REPO"],
                     repo_type=MODEL_REPO_TYPE,
                     operations=self.model_operations,
                     commit_message="Upload new model run",
@@ -181,17 +178,17 @@ class HuggingfaceCallback(ModelCheckpoint):
         if self.upload_dataset:
             try:
                 files = self.hf_api.list_repo_files(
-                    DATASET_REPO,
+                    os.environ["HF_DATASET_REPO"],
                     repo_type=DATASET_REPO_TYPE,
                 )
                 del files
             except RepositoryNotFoundError:
-                self.hf_api.create_repo(DATASET_REPO, repo_type=DATASET_REPO_TYPE)
+                self.hf_api.create_repo(os.environ["HF_DATASET_REPO"], repo_type=DATASET_REPO_TYPE)
 
             self._update_dataset()
             try:
                 self.hf_api.create_commit(
-                    repo_id=DATASET_REPO,
+                    repo_id=os.environ["HF_DATASET_REPO"],
                     repo_type=DATASET_REPO_TYPE,
                     operations=self.dataset_operations,
                     commit_message="Upload dataset",
@@ -211,7 +208,7 @@ class HuggingfaceCallback(ModelCheckpoint):
             logger.error(f"local log path not found {local_log_path}")
             return
         self.hf_api.upload_folder(
-            repo_id=MODEL_REPO,
+            repo_id=os.environ["HF_MODEL_REPO"],
             repo_type=MODEL_REPO_TYPE,
             path_in_repo=hf_log_path,
             folder_path=local_log_path,
@@ -221,11 +218,11 @@ class HuggingfaceCallback(ModelCheckpoint):
     def _update_env_results(self) -> None:
         if self.best_model_score is None:
             return
-        hf_files = self.hf_api.list_repo_files(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+        hf_files = self.hf_api.list_repo_files(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
         hf_env_results_path = f"{self.hf_env_dir}/results.yaml"
         if hf_env_results_path in hf_files:
             local_env_results_path = hf_hub_download(
-                repo_id=MODEL_REPO,
+                repo_id=os.environ["HF_MODEL_REPO"],
                 repo_type=MODEL_REPO_TYPE,
                 filename=hf_env_results_path,
             )
@@ -255,11 +252,11 @@ class HuggingfaceCallback(ModelCheckpoint):
     def _update_model_results(self) -> None:
         if self.best_model_score is None:
             return
-        files = self.hf_api.list_repo_files(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+        files = self.hf_api.list_repo_files(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
         hf_model_results_path = f"{self.hf_model_dir}/results.yaml"
         if hf_model_results_path in files:
             local_model_results_path = hf_hub_download(
-                repo_id=MODEL_REPO,
+                repo_id=os.environ["HF_MODEL_REPO"],
                 repo_type=MODEL_REPO_TYPE,
                 filename=hf_model_results_path,
             )

@@ -47,7 +47,7 @@ class OnnxSacMultiAgent(SacMultiAgent, ABC):
     def __init__(self, onnx_path: Path | None = None) -> None:
         if onnx_path is None:
             onnx_path = Path(
-                hf_hub_download(repo_id="c-gohlke/connect4SAC", filename="model.onnx"),
+                hf_hub_download(repo_id="c-gohlke/connect4SAC", filename="model.onnx"),  # TODO fix
             )
         self.onnx_model = onnxruntime.InferenceSession(onnx_path)
 

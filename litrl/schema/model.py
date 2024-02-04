@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Generic, Type
+from typing import TYPE_CHECKING, Generic, Type, Optional
 
 if TYPE_CHECKING:
     import sys
@@ -33,7 +33,7 @@ class ModelConfigSchema(Generic[EnvType]):
     n_hidden_layers: int
     buffer: BufferSchema
     epsilon: float
-    target_entropy: float | None
+    target_entropy: Optional[float]
     tau: float
     env_fabric: EnvSchema[EnvType]
     val_env_fabric: EnvSchema[EnvType]
