@@ -1,42 +1,41 @@
-def gen_dataset():
-    from litrl.algo.mcts.agent import MCTSAgent
-    import uuid
-    from litrl.common.agent import RandomMultiAgent
-    from loguru import logger
-    from litrl.env.make import make_multiagent
-    from torchrl.data import LazyMemmapStorage
-    from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
-    from huggingface_hub import CommitOperationAdd, HfApi, login
-    import os
-    from litrl.common.huggingface import DATASET_REPO_TYPE
-    import torch
-    from tensordict import tensorclass
-    import pickle
-    import sys
-    from pathlib import Path
-    # from tqdm.auto import tqdm
+from litrl.algo.mcts.agent import MCTSAgent
+import uuid
+from litrl.common.agent import RandomMultiAgent
+from loguru import logger
+from litrl.env.make import make_multiagent
+from torchrl.data import LazyMemmapStorage
+from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
+from huggingface_hub import CommitOperationAdd, HfApi, login
+import os
+from litrl.common.huggingface import DATASET_REPO_TYPE
+import torch
+from tensordict import tensorclass
+import pickle
+import sys
+from pathlib import Path
+# from tqdm.auto import tqdm
 
+@tensorclass
+class Experience:
+    obs: torch.Tensor
+    mask: torch.Tensor
+    action: torch.Tensor
+    visits: torch.Tensor
+    root_values: torch.Tensor
+    next_obs: torch.Tensor
+    reward: torch.Tensor
+    terminated: torch.Tensor
+    truncated: torch.Tensor
+
+def gen_dataset(buffer_size = 10_000):
     print(os.environ["HUGGINGFACE_TOKEN"])
     mcts_agent=MCTSAgent()
     random_agent = RandomMultiAgent()
     env = make_multiagent("connect_four")
     env.reset(seed=123)
 
-    @tensorclass
-    class Experience:
-        obs: torch.Tensor
-        mask: torch.Tensor
-        action: torch.Tensor
-        visits: torch.Tensor
-        root_values: torch.Tensor
-        next_obs: torch.Tensor
-        reward: torch.Tensor
-        terminated: torch.Tensor
-        truncated: torch.Tensor
-
-    BUFFER_SIZE = 10_000
     buffer = TensorDictReplayBuffer(
-        storage=LazyMemmapStorage(max_size=BUFFER_SIZE),
+        storage=LazyMemmapStorage(max_size=buffer_size),
         batch_size=32,
     )
     actions = list(range(7))
@@ -44,10 +43,10 @@ def gen_dataset():
     logger.remove()
     logger.add(sys.stdout, level="INFO")
 
-    progress_bar = tqdm.tqdm(total = BUFFER_SIZE-len(buffer))
+    progress_bar = tqdm.tqdm(total = buffer_size-len(buffer))
     done=True
 
-    while len(buffer) < BUFFER_SIZE:
+    while len(buffer) < buffer_size:
         if done:
             mcts_agent.reset(env)
             obs = env.observe(env.agent_selection)
