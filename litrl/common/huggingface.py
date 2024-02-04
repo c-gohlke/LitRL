@@ -4,7 +4,7 @@ import uuid
 import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
-
+import os
 import git
 import torch
 import yaml
@@ -74,11 +74,13 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.hf_env_dir: str
         self.run_id: str
         self.best_model_path: str
-        self.hf_api: HfApi
         self.model: torch.nn.Module | None
         self.dummy_input: torch.Tensor | None
         self.tempdir: Path
         self.mp4_dir: Path | None
+        self.hf_api = HfApi(
+            token=os.environ.get("HUGGINGFACE_TOKEN")
+        )
 
     def get_run_id(self, trainer: Trainer) -> str:
         if isinstance(trainer.logger, MLFlowLogger):
@@ -144,11 +146,6 @@ class HuggingfaceCallback(ModelCheckpoint):
             logger.debug(f"No model to upload: {self.best_model_score}")
             return
 
-        try:
-            self.hf_api = HfApi()
-        except ConnectionError as e:
-            logger.error(f"Can't connect to huggingface! {e}")
-            return
         self._upload_run()
 
     def _upload_run(self) -> None:

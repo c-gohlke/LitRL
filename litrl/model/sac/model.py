@@ -122,7 +122,12 @@ class Actor(nn.Module):
         policy_dist = Categorical(logits=logits)
         action = policy_dist.sample()
         return action.item()  # type: ignore[no-any-return]
-
+    
+    def greedy_action(self, obs: torch.Tensor, mask: torch.Tensor | None) -> int:
+        logits = self.forward(obs).flatten()
+        if mask is not None:
+            logits[~mask.bool()] = ILLEGAL_LOGIT
+        return logits.argmax().item()  # type: ignore[no-any-return]
 
 @tensorclass
 class Experience:
@@ -146,6 +151,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.save_hyperparameters()
         self.env = cfg.env_fabric.instantiate()
         self.val_env = cfg.val_env_fabric.instantiate()
+        self.target_entropy = cfg.target_entropy or self.env.action_space.n
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")
@@ -289,7 +295,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
         # ALPHA training
         action_p = action_probs.detach()
-        entropy_error = cast(torch.Tensor, (log_prob + self.cfg.target_entropy)).detach()
+        entropy_error = cast(torch.Tensor, (log_prob + self.target_entropy)).detach()
         alpha_loss = (action_p * (-self.log_alpha.exp() * entropy_error)).mean()
         alpha_optimizer.zero_grad()
         self.manual_backward(alpha_loss)
@@ -312,7 +318,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         obs, info = self.reset(self.val_env)
         terminated, truncated = False, False
         while not (terminated or truncated):
-            action = self.actor.get_action(obs, info.get("action_mask"))
+            action = self.actor.greedy_action(obs, info.get("action_mask"))
             obs, _, terminated, truncated, info = self.env_step(
                 self.val_env,
                 np.int64(action),

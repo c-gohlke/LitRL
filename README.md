@@ -146,6 +146,19 @@ npm run dev --prefix demo/frontend
 
 [C++ build tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
 
+## Swig problems
+
+```
+pip install swig
+pip install -e .
+```
+
+## Train
+
+```bash
+python -m litrl model=sac env=cartpole
+```
+
 ## Acknowledgments
 
 The code structure was influenced by implementations in:

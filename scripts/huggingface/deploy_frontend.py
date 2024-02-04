@@ -63,8 +63,7 @@ def deploy_server(root: Path, api: HfApi) -> None:
 if __name__ == "__main__":
     import pyrootutils
 
-    login(token=os.environ["HUGGINGFACE_TOKEN"])
     root = pyrootutils.setup_root(__file__)
-    api = HfApi()
+    HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
     deploy_static(root, api)
     deploy_server(root, api)

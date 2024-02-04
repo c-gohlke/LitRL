@@ -33,7 +33,7 @@ class ModelConfigSchema(Generic[EnvType]):
     n_hidden_layers: int
     buffer: BufferSchema
     epsilon: float
-    target_entropy: float
+    target_entropy: float | None
     tau: float
     env_fabric: EnvSchema[EnvType]
     val_env_fabric: EnvSchema[EnvType]
