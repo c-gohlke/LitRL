@@ -69,7 +69,7 @@ torchrl = [
 ]
 dev = [
   "commitizen==3.13.0",
-  "litrl[doc,test,lint, build]",
+  "litrl[doc,test,lint,build]",
   "nbconvert==7.14.2", 
 ]
 build = [

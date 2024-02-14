@@ -37,7 +37,7 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         mcts_config = (
             MCTSConfigBuilder()
             .set_selection_strategy(HardcodedSelectionStrategy(actions=iter([2, 2])))
-            .set_rollout_strategy(VanillaRollout(rollout_agent=HardcodedRolloutAgent(actions=iter([3]))))
+            .set_evaluation_strategy(VanillaRollout(rollout_agent=HardcodedRolloutAgent(actions=iter([3]))))
             .build()
         )
         # fmt: on
@@ -53,7 +53,7 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         mcts_config = (
             MCTSConfigBuilder()
             .set_selection_strategy(HardcodedSelectionStrategy(actions=iter([2, 2])))
-            .set_rollout_strategy(VanillaRollout(rollout_agent=HardcodedRolloutAgent(actions=iter([2,4]))))
+            .set_evaluation_strategy(VanillaRollout(rollout_agent=HardcodedRolloutAgent(actions=iter([2,4]))))
             .build()
         )
         # fmt: on

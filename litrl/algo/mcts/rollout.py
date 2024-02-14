@@ -9,13 +9,13 @@ if TYPE_CHECKING:
 from litrl.common.agent import Agent, RandomMultiAgent
 
 
-class RolloutStrategy(ABC):
+class EvaluationStrategy(ABC):
     @abstractmethod
-    def rollout(self, env: MultiAgentEnv[Any, Any, Any], as_player: str) -> float:
+    def evaluate(self, env: MultiAgentEnv[Any, Any, Any], as_player: str) -> float:
         ...
 
 
-class VanillaRollout(RolloutStrategy):
+class VanillaRollout(EvaluationStrategy):
     def __init__(
         self,
         rollout_agent: Agent[MultiAgentEnv[Any, Any, Any], MctsActionType] | None = None,
@@ -25,7 +25,7 @@ class VanillaRollout(RolloutStrategy):
             rollout_agent if rollout_agent is not None else RandomMultiAgent[Any, Any, Any, Any]()
         )
 
-    def rollout(self, env: MultiAgentEnv[Any, Any, Any], as_player: str) -> float:
+    def evaluate(self, env: MultiAgentEnv[Any, Any, Any], as_player: str) -> float:
         _, reward, terminated, truncated, _ = env.last()
         while not (terminated or truncated):
             action = self.rollout_agent.get_action(env)

@@ -4,12 +4,7 @@ from copy import deepcopy
 from typing import TYPE_CHECKING, Any, List, Literal
 
 if TYPE_CHECKING:
-    import sys
-
-    if sys.version_info[:2] >= (3, 11):
-        from typing import Self, TypeAlias
-    else:
-        from typing_extensions import Self, TypeAlias
+    from typing_extensions import Self, TypeAlias
 
 from nptyping import Shape
 from pettingzoo.classic.connect_four_v3 import raw_env as ConnectFourRaw

@@ -1,27 +1,26 @@
-import sys
-from dataclasses import dataclass
-from typing import Any
+from __future__ import annotations
 
-if sys.version_info[:2] >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from litrl.algo.mcts.backpropagate import BackpropagateStrategy, VanillaBackpropagate
 from litrl.algo.mcts.expansion import ExpansionStrategy, VanillaExpansion
 from litrl.algo.mcts.recommend import RecommendStrategy, VanillaRecommend
-from litrl.algo.mcts.rollout import RolloutStrategy, VanillaRollout
+from litrl.algo.mcts.rollout import EvaluationStrategy, VanillaRollout
 from litrl.algo.mcts.select import SelectionStrategy, VanillaSelection
 from litrl.algo.mcts.typing import MctsActionType
 from litrl.common.agent import RandomMultiAgent
+
+if TYPE_CHECKING:
+    from typing_extensions import Self
 
 
 @dataclass
 class MCTSConfig:
     selection_strategy: SelectionStrategy
-    rollout_strategy: RolloutStrategy
+    evaluation_strategy: EvaluationStrategy
     backpropagate_strategy: BackpropagateStrategy
     expansion_strategy: ExpansionStrategy
     recommend_strategy: RecommendStrategy
@@ -29,7 +28,7 @@ class MCTSConfig:
     seed: int
 
     def __str__(self) -> str:
-        return f"simulations={self.simulations}, rollout_strategy={self.rollout_strategy!s}"
+        return f"simulations={self.simulations}, evaluation_strategy={self.evaluation_strategy!s}"
 
 
 class MCTSConfigBuilder:
@@ -37,15 +36,17 @@ class MCTSConfigBuilder:
         self._seed = 123
         self._simulations = 50
         self._selection_strategy: SelectionStrategy = VanillaSelection()
-        self._rollout_strategy: RolloutStrategy = VanillaRollout(
-            rollout_agent=RandomMultiAgent[Any, Any, MctsActionType, Any](np.random.default_rng(seed=self._seed)),
-        )
+        self._evaluation_strategy: EvaluationStrategy | None = None
         self._backpropagate_strategy: BackpropagateStrategy = VanillaBackpropagate()
         self._expansion_strategy: ExpansionStrategy = VanillaExpansion()
         self._recommend_strategy: RecommendStrategy = VanillaRecommend()
 
-    def set_rollout_strategy(self, rollout_strategy: RolloutStrategy) -> Self:
-        self._rollout_strategy = rollout_strategy
+    def set_seed(self, seed: int) -> Self:
+        self._seed = seed
+        return self
+
+    def set_evaluation_strategy(self, evaluation_strategy: EvaluationStrategy) -> Self:
+        self._evaluation_strategy = evaluation_strategy
         return self
 
     def set_selection_strategy(self, selection_strategy: SelectionStrategy) -> Self:
@@ -57,11 +58,15 @@ class MCTSConfigBuilder:
         return self
 
     def build(self) -> MCTSConfig:
+        if self._evaluation_strategy is None:
+            self._evaluation_strategy = VanillaRollout(
+                rollout_agent=RandomMultiAgent[Any, Any, MctsActionType, Any](np.random.default_rng(seed=self._seed)),
+            )
         return MCTSConfig(
             seed=self._seed,
             simulations=self._simulations,
             selection_strategy=self._selection_strategy,
-            rollout_strategy=self._rollout_strategy,
+            evaluation_strategy=self._evaluation_strategy,
             backpropagate_strategy=self._backpropagate_strategy,
             expansion_strategy=self._expansion_strategy,
             recommend_strategy=self._recommend_strategy,

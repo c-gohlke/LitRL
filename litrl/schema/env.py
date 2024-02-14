@@ -15,3 +15,4 @@ class EnvSchema(InstantiatorClass[EnvType], Generic[EnvType]):
     id: Union[PettingZooId, GymId]  # noqa: A003, UP007
     opponent: Optional[Union[AgentSchema, MCTSAgentSchema]] = None  # noqa: UP007
     val: Optional[bool] = None  # noqa: UP007
+    render_mode: Optional[str] = None  # noqa: UP007

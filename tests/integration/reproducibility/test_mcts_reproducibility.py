@@ -99,7 +99,7 @@ class TestReproducibility(NodeFixtures):
                 ),
             )
             new_env = connect_four.copy()
-            rollout.rollout(
+            rollout.evaluate(
                 new_env,
                 "player_0",
             )

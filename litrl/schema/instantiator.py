@@ -4,12 +4,7 @@ import inspect
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 
 if TYPE_CHECKING:
-    import sys
-
-    if sys.version_info[:2] >= (3, 11):
-        from typing import Self
-    else:
-        from typing_extensions import Self
+    from typing_extensions import Self
 
 import hydra
 from loguru import logger
@@ -88,11 +83,12 @@ class InstantiatorClass(Generic[InstanceClass]):
     def to_dict(self, pydantic_model: RootModel[Any]) -> dict[str, Any]:
         return pydantic_model.model_dump(exclude="_target_")  # type: ignore[no-any-return]
 
-    def instantiate(self, *, _recursive_: bool | None = None) -> InstanceClass:
+    def instantiate(self, *, _recursive_: bool | None = None, **kwargs: dict[str, Any]) -> InstanceClass:
         pydantic_model = RootModel(root=self)
         info_dict = self.to_dict(pydantic_model)
         if _recursive_ is None:
             _recursive_ = cast(bool, info_dict.pop("_recursive_", True))
+        info_dict.update(kwargs)
         self.cast_type(
             pydantic=pydantic_model,
             info_dict=info_dict,
