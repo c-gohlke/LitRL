@@ -1,6 +1,6 @@
 defaults:
- - sac
- - _self_
+  - sac
+  - _self_
 
 _target_: litrl.model.sac.multiagent.MaSac
 cfg:

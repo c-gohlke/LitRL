@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, Generic, Literal, Optional
 
-from pydantic import field_validator
+from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from litrl.env.type_vars import EnvType
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
         from typing_extensions import Self
 
 
-@pydantic_dataclass(frozen=True)
+@pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
 class ModelSchema(
     InstantiatorClass[LitRLModule[ModelConfigSchema[EnvType]]],
     Generic[EnvType],
@@ -31,7 +31,7 @@ class ModelSchema(
     _recursive_: Literal[False] = False
 
 
-@pydantic_dataclass
+@pydantic_dataclass(config=ConfigDict(extra="forbid"))
 class ConfigSchema(Generic[EnvType]):
     model: ModelSchema[EnvType]
     trainer: TrainerSchema

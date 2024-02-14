@@ -156,7 +156,7 @@ pip install -e .
 ## Train
 
 ```bash
-python -m litrl model=sac env=cartpole
+python -m litrl model=sac env=cartpole trainer.limit_train_batches=500
 ```
 
 ## Acknowledgments

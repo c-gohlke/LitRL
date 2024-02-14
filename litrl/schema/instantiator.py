@@ -102,4 +102,9 @@ class InstantiatorClass(Generic[InstanceClass]):
             config={"_target_": self._target_},
             _partial_=True,
         )
-        return fabric(**info_dict)
+        try:
+            return fabric(**info_dict)
+        except TypeError as e:
+            logger.error(info_dict)
+            logger.error(fabric)
+            raise TypeError from e

@@ -1,3 +1,5 @@
+import os
+
 from huggingface_hub import HfApi
 
 from src.huggingface.get_environments import get_environments

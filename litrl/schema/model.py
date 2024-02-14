@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Generic, Type, Optional
+from typing import TYPE_CHECKING, Generic, Optional, Type
 
 if TYPE_CHECKING:
     import sys
@@ -10,10 +10,13 @@ if TYPE_CHECKING:
     else:
         from typing_extensions import Self
 
-from pydantic import field_validator
+from typing import Union
+
+from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from litrl.env.type_vars import EnvType
+from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
 from litrl.schema.env import EnvSchema  # noqa: TCH001
 
 
@@ -23,20 +26,21 @@ class BufferSchema:
     max_size: int
 
 
-@pydantic_dataclass(frozen=True)
+@pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
 class ModelConfigSchema(Generic[EnvType]):
     seed: int
+    env_id: Union[GymId, PettingZooId]  # noqa: UP007
     lr: float
-    gamma: float
-    warm_start_steps: int
     hidden_size: int
     n_hidden_layers: int
     buffer: BufferSchema
-    epsilon: float
-    target_entropy: Optional[float]
-    tau: float
     env_fabric: EnvSchema[EnvType]
     val_env_fabric: EnvSchema[EnvType]
+    warm_start_steps: Optional[int] = None  # noqa: UP007
+    epsilon: Optional[float] = None  # noqa: UP007
+    gamma: Optional[float] = None  # noqa: UP007
+    target_entropy: Optional[float] = None  # noqa: UP007
+    tau: Optional[float] = None  # noqa: UP007
 
     @field_validator("lr")
     @classmethod

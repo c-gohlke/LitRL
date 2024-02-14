@@ -27,7 +27,6 @@ class LightningFixtures:
         return HuggingfaceCallback(
             mode="max",
             monitor="val_reward",
-            filename="tests",
             model_name="layer",
             upload_dataset=False,
             upload_model=False,
@@ -48,7 +47,6 @@ class LightningFixtures:
         callback = HuggingfaceCallback(
             mode="max",
             monitor="val_reward",
-            filename="tests",
             model_name="layer",
             upload_dataset=False,
             upload_model=False,

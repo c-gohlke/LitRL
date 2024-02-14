@@ -20,10 +20,12 @@ if TYPE_CHECKING:
     from gymnasium.spaces import Space
     from pettingzoo.utils import agent_selector
 
-ConfigSingleAgentId = Literal["cartpole", "lunar_lander", "breakout"]
-ConfigMultiAgentId = Literal["connect_four"]
+ConfigSingleAgentId = Literal["cartpole", "lunar_lander", "breakout", "connect_four"]
+ConfigMultiAgentId = Literal["connect_four_ma"]
 ConfigEnvId = Union[ConfigSingleAgentId, ConfigMultiAgentId]
+PettingZooId = Literal["ConnectFour-v3"]
 GymId = Literal["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
+EnvId = Union[ConfigSingleAgentId, ConfigMultiAgentId]
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
 MaskType = TypeVar("MaskType")
@@ -32,7 +34,7 @@ ObsType_co = TypeVar("ObsType_co", covariant=True)
 ObsShape = TypeVar("ObsShape", bound=Shape)
 MaskShape = TypeVar("MaskShape")
 AgentID = TypeVar("AgentID")
-MULTI_AGENT_IDS = cast(List[ConfigMultiAgentId], get_args(ConfigMultiAgentId))
+PETTINGZOO_IDS = cast(List[PettingZooId], get_args(PettingZooId))
 GYM_IDS = cast(List[GymId], get_args(GymId))
 
 

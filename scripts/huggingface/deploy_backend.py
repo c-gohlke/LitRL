@@ -2,11 +2,11 @@ if __name__ == "__main__":
     import os
 
     import pyrootutils
-    from huggingface_hub import CommitOperationAdd, HfApi, login
+    from huggingface_hub import CommitOperationAdd, HfApi
     from huggingface_hub.utils._errors import RepositoryNotFoundError
 
     root = pyrootutils.setup_root(search_from=__file__)
-    HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
+    api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
 
     SPACE_REPO_TYPE = "space"
     SPACE_REPO_SDK = "docker"

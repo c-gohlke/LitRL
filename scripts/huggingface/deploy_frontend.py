@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pathlib import Path
 
-from huggingface_hub import CommitOperationAdd, HfApi, login
+from huggingface_hub import CommitOperationAdd, HfApi
 
 SPACE_REPO_TYPE = "space"
 
@@ -61,6 +61,6 @@ if __name__ == "__main__":
     import pyrootutils
 
     root = pyrootutils.setup_root(__file__)
-    HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
+    api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
     deploy_static(root, api)
     deploy_server(root, api)
