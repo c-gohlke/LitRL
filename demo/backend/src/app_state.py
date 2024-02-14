@@ -32,7 +32,7 @@ class AppState:
 
     def setup(self) -> None:
         logger.debug("AppState setup called")
-        self.env = make_multiagent(id="connect_four", render_mode="rgb_array")
+        self.env = make_multiagent(id="ConnectFour-v3", render_mode="rgb_array")
         self.env.reset(seed=123)
 
         self.cpu_config: CpuConfig = CpuConfig(agent_type=AgentType.MCTS, simulations=500)

@@ -95,7 +95,7 @@
                 src="https://img.shields.io/badge/%F0%9F%A4%97%20Models-Huggingface-F8D521"
                 alt="Models">
             </a>
-            <a href="https://c-gohlke-litrl-demo.hf.space/folder/ConnectFour" target="_blank">
+            <a href="https://c-gohlke-litrl-demo-frontend.hf.space/folder/ConnectFour" target="_blank">
                 <img
                 src="https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Huggingface-F8D521"
                 alt="Demo">
@@ -145,6 +145,19 @@ npm run dev --prefix demo/frontend
 ## Getting Started Windows
 
 [C++ build tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+
+## Swig problems
+
+```
+pip install swig
+pip install -e .
+```
+
+## Train
+
+```bash
+python -m litrl model=sac env=cartpole trainer.limit_train_batches=500
+```
 
 ## Acknowledgments
 

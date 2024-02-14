@@ -32,7 +32,7 @@ class ConnectFourFixtures(BoardFixtures):
         self,
         request: pytest.FixtureRequest,
     ) -> Generator[ConnectFour, None, None]:
-        connect_four = make_multiagent(id="connect_four")
+        connect_four = make_multiagent(id="ConnectFour-v3")
         connect_four.reset(seed=123)
         board: Board | str | None = getattr(request, "param", None)
         if board is not None:

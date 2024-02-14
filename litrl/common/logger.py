@@ -24,7 +24,7 @@ class LitRLLogger(MLFlowLogger):
         log_model: bool = True,
     ) -> None:
         if save_dir is None:
-            save_dir = Path("temp", "mlruns").as_uri()
+            save_dir = Path("temp", "mlruns").absolute().as_uri()
             logger.info(f"Save dir is {save_dir}")
 
         if is_windows_absolute_path(str(save_dir)):

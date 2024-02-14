@@ -1,11 +1,13 @@
+from __future__ import annotations
+
 import sys
 from pathlib import Path
-from typing import Any, Generator
+from typing import Any, Generator, Union
 
 if sys.version_info[:2] >= (3, 11):
     from typing import Annotated
 else:
-    from typing_extensions import Annotated
+    from typing_extensions import Annotated  # noqa: TCH002
 
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -17,9 +19,9 @@ from loguru import logger
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.common.agent import RandomAgent
 from litrl.env.make import make
-from litrl.env.typing import GymId
+from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
 from src.app_state import AppState
-from src.huggingface.huggingface_client import HuggingFaceClient
+from src.huggingface.huggingface_client import HuggingFaceClient  # noqa: TCH001
 from src.typing import BotResponseType, CpuConfig, GridResponseType
 
 
@@ -91,7 +93,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
 
     @app.get(path="/get_huggingface_video")
     def endpoint_get_huggingface_video(
-        env_id: GymId,
+        env_id: Union[GymId, PettingZooId],  # noqa: UP007
         hf_client: Annotated[HuggingFaceClient, Depends(dependency=HuggingFaceClient)],
     ) -> StreamingResponse:
         hf_client.mp4_paths[env_id]

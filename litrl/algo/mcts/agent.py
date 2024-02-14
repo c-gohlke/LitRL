@@ -39,7 +39,8 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         if not isinstance(env, ConnectFour):
             raise NotImplementedError
 
-        if self.mcts is None or env != self.mcts.root.env:
+        # TODO check if the environment state is the same!
+        if self.mcts is None or env.episode_steps != self.mcts.root.depth:
             logger.warning("MCTS is being reset")
             if self.mcts is None:
                 logger.warning("self.mcts is None")

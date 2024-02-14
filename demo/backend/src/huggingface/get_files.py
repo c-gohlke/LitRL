@@ -1,24 +1,27 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
-from huggingface_hub import hf_hub_download
+from huggingface_hub import HfApi
 
-from src.constants import MODEL_REPO, MODEL_REPO_TYPE
+from src.constants import MODEL_REPO_TYPE
 
 
 def get_mp4_paths(environments: list[str]) -> dict[str, Path]:
     mp4_paths: dict[str, Path] = {}
     for env in environments:
-        mp4_paths[env] = get_best(env, filename="demo.mp4")
+        filename = "demo.mp4" if env != "ConnectFour-v3" else "critic_mcts_500|epoch|1.mp4"
+        mp4_paths[env] = get_best(env, filename=filename)
     return mp4_paths
 
 
 def get_best(env: str, filename: str = "demo.mp4") -> Path:
+    hf_api = HfApi(token=os.environ["HUGGINGFACE_TOKEN"])
     hf_env_results_path = f"models/{env}/results.yaml"
-    local_env_results_path = hf_hub_download(
-        repo_id=MODEL_REPO,
+    local_env_results_path = hf_api.hf_hub_download(
+        repo_id=os.environ["HF_MODEL_REPO"],
         repo_type=MODEL_REPO_TYPE,
         filename=hf_env_results_path,
     )
@@ -26,8 +29,8 @@ def get_best(env: str, filename: str = "demo.mp4") -> Path:
         env_results = yaml.safe_load(f)
     best_model_type = max(env_results, key=lambda model: env_results[model])
     model_results_path = f"models/{env}/{best_model_type}/results.yaml"
-    local_model_results_path = hf_hub_download(
-        repo_id=MODEL_REPO,
+    local_model_results_path = hf_api.hf_hub_download(
+        repo_id=os.environ["HF_MODEL_REPO"],
         repo_type=MODEL_REPO_TYPE,
         filename=model_results_path,
     )
@@ -35,5 +38,17 @@ def get_best(env: str, filename: str = "demo.mp4") -> Path:
         model_results = yaml.safe_load(f)
 
     best_model = max(model_results, key=lambda model: model_results[model])
-    hf_gif_path = f"models/{env}/{best_model_type}/{best_model}/{filename}"
-    return Path(hf_hub_download(repo_id=MODEL_REPO, repo_type=MODEL_REPO_TYPE, filename=hf_gif_path))
+    hf_path = f"models/{env}/{best_model_type}/{best_model}/{filename}"
+
+    files = hf_api.list_repo_files(
+        os.environ["HF_MODEL_REPO"],
+        repo_type=MODEL_REPO_TYPE,
+    )
+    if hf_path not in files:
+        for file in files:
+            if file.startswith(f"models/{env}/{best_model_type}/{best_model}") and Path(file).suffix == ".mp4":
+                hf_path = file
+                break
+    return Path(
+        hf_api.hf_hub_download(repo_id=os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE, filename=hf_path),
+    )

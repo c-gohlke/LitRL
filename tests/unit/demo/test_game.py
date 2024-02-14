@@ -12,7 +12,7 @@ from tests.fixtures.demo.fastapi import FastapiFixtures
 
 
 class TestGame(FastapiFixtures):
-    @pytest.mark.parametrize("env_id", ["CartPole-v1", "LunarLander-v2"])
+    @pytest.mark.parametrize("env_id", ["CartPole-v1", "LunarLander-v2", "ConnectFour-v3"])
     def test_get_video(self, client: TestClient, env_id: GymId) -> None:
         data = {"env_id": env_id}
         response = client.get(url="/get_huggingface_video", params=data)

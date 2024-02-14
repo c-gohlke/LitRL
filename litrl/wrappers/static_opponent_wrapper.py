@@ -40,7 +40,7 @@ class StaticOpponentWrapper(
         try:
             return self.env.get_wrapper_attr(name)
         except AttributeError as e:
-            message = f"wrapper {self.class_name()} has no attribute {name!r}"
+            message = f"wrapper {self.__class__.__name__} has no attribute {name!r}"
             raise AttributeError(message) from e
 
     @property
@@ -70,11 +70,13 @@ class StaticOpponentWrapper(
     def step(
         self,
         action: ActType,
+        *,
+        opponent_step: bool = True,
     ) -> tuple[ObsType, float, bool, bool, MaskedInfo[Any]]:
         super().step(action)
         terminated = self.terminations[self._agent_name]
         truncated = self.truncations[self._agent_name]
-        if not (terminated or truncated):
+        if not (terminated or truncated) and opponent_step:
             self._opponent_step()
             terminated = terminated or self.terminations[self._opponent_name]
             truncated = truncated or self.truncations[self._opponent_name]

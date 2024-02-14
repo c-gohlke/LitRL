@@ -22,7 +22,6 @@ model:
   _target_: ???  # taken from model
   cfg:
     seed: 123
-    val_env_seed: 10000
 
 trainer:
   _target_: lightning.Trainer
@@ -39,4 +38,3 @@ trainer:
   - _target_: litrl.common.huggingface.HuggingfaceCallback
     mode: max
     monitor: val_reward
-    filename: '{val_reward:.2f}-{step}'

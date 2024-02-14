@@ -13,7 +13,7 @@ from litrl.common.mlflow import get_mlflow_run_id
 
 if TYPE_CHECKING:
     from litrl.env.typing import ConfigEnvId
-    from litrl.model.base_module import ModelId
+    from litrl.model.base_module import ConfigModelId
 from litrl.schema.config import ConfigSchema
 
 VERSION_BASE: str = "1.3.2"
@@ -41,10 +41,9 @@ def omegaconf_to_schema(cfg: DictConfig) -> ConfigSchema[Any]:
 
 def get_config(
     env: ConfigEnvId,
-    model: ModelId,
+    model: ConfigModelId,
     overrides: list[str] | None = None,
 ) -> ConfigSchema[Any]:
-    # TODO make this compatible with Windows
     if overrides is None:
         overrides = []
     root_path = pyrootutils.find_root().absolute()

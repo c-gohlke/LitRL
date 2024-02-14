@@ -26,6 +26,7 @@ from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
 from litrl.schema.model import ModelConfigSchema
 
+# pylint: disable=duplicate-code
 if TYPE_CHECKING:
     from lightning.pytorch.utilities.types import STEP_OUTPUT
     from torch.optim import Optimizer
@@ -35,8 +36,11 @@ Mask = Optional[npt.NDArray[np.int8]]
 ProcessedObsType = torch.Tensor
 ActionType = np.int64
 InfoType = Dict[str, Any]
+# pylint: enable=duplicate-code
 
 EnvType = SingleAgentEnv[Any, np.int64]
+
+
 ModelSchemaType = TypeVar("ModelSchemaType", bound=ModelConfigSchema[EnvType])
 
 
@@ -123,6 +127,12 @@ class Actor(nn.Module):
         action = policy_dist.sample()
         return action.item()  # type: ignore[no-any-return]
 
+    def greedy_action(self, obs: torch.Tensor, mask: torch.Tensor | None) -> int:
+        logits = self.forward(obs).flatten()
+        if mask is not None:
+            logits[~mask.bool()] = ILLEGAL_LOGIT
+        return logits.argmax().item()  # type: ignore[no-any-return]
+
 
 @tensorclass
 class Experience:
@@ -146,6 +156,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.save_hyperparameters()
         self.env = cfg.env_fabric.instantiate()
         self.val_env = cfg.val_env_fabric.instantiate()
+        if not isinstance(self.env.action_space, Discrete):
+            raise TypeError
+        self.target_entropy = cfg.target_entropy or -self.env.action_space.n
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")
@@ -234,7 +247,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         return n_actions, observation_shape
 
     def acquire_experience(self) -> None:
-        if self.np_random.random() < self.cfg.epsilon:
+        if self.cfg.epsilon is not None and self.np_random.random() < self.cfg.epsilon:
             action = self.random_action(self.mask)
         else:
             action = np.int64(self.actor.get_action(self.obs, self.mask))
@@ -289,7 +302,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
         # ALPHA training
         action_p = action_probs.detach()
-        entropy_error = cast(torch.Tensor, (log_prob + self.cfg.target_entropy)).detach()
+        entropy_error = cast(torch.Tensor, (log_prob + self.target_entropy)).detach()
         alpha_loss = (action_p * (-self.log_alpha.exp() * entropy_error)).mean()
         alpha_optimizer.zero_grad()
         self.manual_backward(alpha_loss)
@@ -312,7 +325,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         obs, info = self.reset(self.val_env)
         terminated, truncated = False, False
         while not (terminated or truncated):
-            action = self.actor.get_action(obs, info.get("action_mask"))
+            action = self.actor.greedy_action(obs, info.get("action_mask"))
             obs, _, terminated, truncated, info = self.env_step(
                 self.val_env,
                 np.int64(action),
@@ -324,11 +337,12 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         return self.env.action_space.sample(mask)
 
     def train_dataloader(self) -> DataLoader[Experience]:
-        logger.warning("The dataloader is not loaded from a previous checkpoint")
-        for _ in (pbar := tqdm(range(int(self.cfg.warm_start_steps)))):
-            pbar.set_description("Warm start, collecting experience with random policy")
-            action = self.random_action(self.mask)
-            self.experience_step(action)
+        logger.warning("The dataloader is not loaded from a previous checkpoint")  # TODO
+        if self.cfg.warm_start_steps is not None:
+            for _ in (progress_bar := tqdm(range(int(self.cfg.warm_start_steps)))):
+                progress_bar.set_description("Warm start, collecting experience with random policy")
+                action = self.random_action(self.mask)
+                self.experience_step(action)
         return self.buffer  # type: ignore[no-any-return]
 
     def val_dataloader(self) -> DataLoader[Generator[None, None, None]]:
@@ -360,7 +374,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         batch: Any,
         batch_idx: int,
     ) -> None:
-        self.polyak_update(self.critic, self.critic_target, self.cfg.tau)
+        if self.cfg.tau is not None:
+            self.polyak_update(self.critic, self.critic_target, self.cfg.tau)
         return super().on_train_batch_end(outputs, batch, batch_idx)
 
     def on_validation_batch_end(
@@ -384,3 +399,11 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             batch_idx,
             dataloader_idx,
         )
+
+
+if __name__ == "__main__":
+    from litrl.common.hydra import get_config
+    from litrl.train import train
+
+    cfg = get_config("lunar_lander", model="sac")
+    train(cfg)

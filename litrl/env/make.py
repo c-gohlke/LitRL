@@ -12,27 +12,29 @@ from loguru import logger
 from stable_baselines3.common.atari_wrappers import ClipRewardEnv, EpisodicLifeEnv, MaxAndSkipEnv, NoopResetEnv
 
 from litrl.env.connect_four import ConnectFour
-from litrl.env.typing import GYM_IDS, MULTI_AGENT_IDS, ConfigMultiAgentId, GymId
+from litrl.env.typing import GYM_IDS, PETTINGZOO_IDS, GymId, PettingZooId
 from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
 
 
 def make_multiagent(
-    id: ConfigMultiAgentId,  # noqa: A002
+    id: PettingZooId,  # noqa: A002
     **kwargs: Any,
 ) -> ConnectFour:
-    if id not in MULTI_AGENT_IDS:
+    kwargs.pop("opponent", None)
+    kwargs.pop("val", None)
+    if id not in PETTINGZOO_IDS:
         msg = f"Unsupported multiagent environment: {id}"
         raise NotImplementedError(msg)
     return ConnectFour(**kwargs)
 
 
 def make(
-    id: GymId | ConfigMultiAgentId,  # noqa: A002
+    id: GymId | PettingZooId,  # noqa: A002
     *,
     val: bool = False,
     **kwargs: Any,
 ) -> gym.Env[Any, Any]:
-    if id not in [*GYM_IDS, *MULTI_AGENT_IDS]:
+    if id not in [*GYM_IDS, *PETTINGZOO_IDS]:
         msg = f"Unsupported multiagent environment: {id}"
         raise NotImplementedError(msg)
     logger.debug(f"Creating environment: {id}")
@@ -53,9 +55,9 @@ def make(
         env = ResizeObservation(env, (84, 84))
         env = GrayScaleObservation(env)
         env = FrameStack(env, 4)
-    elif id == "connect_four":
+    elif id == "ConnectFour-v3":
         env = StaticOpponentWrapper(
-            make_multiagent("connect_four", render_mode=render_mode, **kwargs),
+            make_multiagent("ConnectFour-v3", render_mode=render_mode, **kwargs),
             opponent=opponent,
         )
     elif id == "LunarLander-v2":

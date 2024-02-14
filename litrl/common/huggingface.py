@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import uuid
 import warnings
 from pathlib import Path
@@ -17,7 +18,6 @@ from lightning.pytorch.loggers import MLFlowLogger
 from loguru import logger
 from moviepy.editor import VideoFileClip
 from pydantic import RootModel
-from requests.exceptions import ConnectionError
 
 from litrl import _version as litrl_version
 
@@ -26,9 +26,6 @@ if TYPE_CHECKING:
     from lightning import Trainer
 
     from litrl.model.base_module import LitRLModule
-
-MODEL_REPO = "c-gohlke/litrl"
-DATASET_REPO = "c-gohlke/litrl"
 
 MODEL_REPO_TYPE = "model"
 DATASET_REPO_TYPE = "dataset"
@@ -51,7 +48,6 @@ class HuggingfaceCallback(ModelCheckpoint):
         self,
         mode: Literal["min", "max"] = "max",
         monitor: Literal["val_reward"] = "val_reward",
-        filename: str = "{val_reward:.2f}-{step}",
         model_name: str = "actor",
         local_path: Path | None = None,
         *,
@@ -60,7 +56,13 @@ class HuggingfaceCallback(ModelCheckpoint):
         upload_space: bool = True,
         **kwargs: Any,
     ) -> None:
-        super().__init__(mode=mode, monitor=monitor, filename=filename, **kwargs)
+        super().__init__(
+            mode=mode,
+            monitor=monitor,
+            dirpath=local_path,
+            filename="{val_reward:.2f}|{epoch}|{step}",
+            **kwargs,
+        )
         self.model_name = model_name
         self.model_operations: list[CommitOperationAdd] = []
         self.dataset_operations: list[CommitOperationAdd] = []
@@ -74,11 +76,11 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.hf_env_dir: str
         self.run_id: str
         self.best_model_path: str
-        self.hf_api: HfApi
         self.model: torch.nn.Module | None
         self.dummy_input: torch.Tensor | None
         self.tempdir: Path
         self.mp4_dir: Path | None
+        self.hf_api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
 
     def get_run_id(self, trainer: Trainer) -> str:
         if isinstance(trainer.logger, MLFlowLogger):
@@ -88,11 +90,11 @@ class HuggingfaceCallback(ModelCheckpoint):
             return trainer.logger.run_id
         return str(uuid.uuid4())
 
-    def on_train_start(self, trainer: Trainer, pl_module: LitRLModule[Any]) -> None:  # type: ignore[override]
+    def on_fit_start(self, trainer: Trainer, pl_module: LitRLModule[Any]) -> None:  # type: ignore[override]
         if trainer.logger is None or trainer.logger.save_dir is None:
             msg = "trainer.logger.save_dir is None"
             raise ValueError(msg)
-        super().on_train_start(trainer=trainer, pl_module=pl_module)
+        super().on_fit_start(trainer=trainer, pl_module=pl_module)
         self.cfg = pl_module.cfg
         self.run_id = self.get_run_id(trainer)
         self.env_identifier = self.cfg.env_fabric.id
@@ -135,21 +137,19 @@ class HuggingfaceCallback(ModelCheckpoint):
         pl_module: LitRLModule[Any],
         exception: BaseException,
     ) -> None:
+        if self.best_model_score is None:
+            logger.debug(f"No model to upload: {self.best_model_score}")
+            return None
         self._upload_run()
         return super().on_exception(trainer, pl_module, exception)
 
     def on_fit_end(self, trainer: Trainer, pl_module: LitRLModule[Any]) -> None:  # type: ignore[override]
-        super().on_fit_end(trainer, pl_module)
         if self.best_model_score is None:
             logger.debug(f"No model to upload: {self.best_model_score}")
             return
 
-        try:
-            self.hf_api = HfApi()
-        except ConnectionError as e:
-            logger.error(f"Can't connect to huggingface! {e}")
-            return
         self._upload_run()
+        super().on_fit_end(trainer, pl_module)
 
     def _upload_run(self) -> None:
         if self.upload_model:
@@ -164,16 +164,16 @@ class HuggingfaceCallback(ModelCheckpoint):
             self._update_logs()
             try:
                 files = self.hf_api.list_repo_files(
-                    MODEL_REPO,
+                    os.environ["HF_MODEL_REPO"],
                     repo_type=MODEL_REPO_TYPE,
                 )
                 del files
             except RepositoryNotFoundError:
-                self.hf_api.create_repo(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+                self.hf_api.create_repo(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
 
             try:
                 self.hf_api.create_commit(
-                    repo_id=MODEL_REPO,
+                    repo_id=os.environ["HF_MODEL_REPO"],
                     repo_type=MODEL_REPO_TYPE,
                     operations=self.model_operations,
                     commit_message="Upload new model run",
@@ -184,17 +184,17 @@ class HuggingfaceCallback(ModelCheckpoint):
         if self.upload_dataset:
             try:
                 files = self.hf_api.list_repo_files(
-                    DATASET_REPO,
+                    os.environ["HF_DATASET_REPO"],
                     repo_type=DATASET_REPO_TYPE,
                 )
                 del files
             except RepositoryNotFoundError:
-                self.hf_api.create_repo(DATASET_REPO, repo_type=DATASET_REPO_TYPE)
+                self.hf_api.create_repo(os.environ["HF_DATASET_REPO"], repo_type=DATASET_REPO_TYPE)
 
             self._update_dataset()
             try:
                 self.hf_api.create_commit(
-                    repo_id=DATASET_REPO,
+                    repo_id=os.environ["HF_DATASET_REPO"],
                     repo_type=DATASET_REPO_TYPE,
                     operations=self.dataset_operations,
                     commit_message="Upload dataset",
@@ -214,7 +214,7 @@ class HuggingfaceCallback(ModelCheckpoint):
             logger.error(f"local log path not found {local_log_path}")
             return
         self.hf_api.upload_folder(
-            repo_id=MODEL_REPO,
+            repo_id=os.environ["HF_MODEL_REPO"],
             repo_type=MODEL_REPO_TYPE,
             path_in_repo=hf_log_path,
             folder_path=local_log_path,
@@ -224,11 +224,11 @@ class HuggingfaceCallback(ModelCheckpoint):
     def _update_env_results(self) -> None:
         if self.best_model_score is None:
             return
-        hf_files = self.hf_api.list_repo_files(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+        hf_files = self.hf_api.list_repo_files(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
         hf_env_results_path = f"{self.hf_env_dir}/results.yaml"
         if hf_env_results_path in hf_files:
             local_env_results_path = hf_hub_download(
-                repo_id=MODEL_REPO,
+                repo_id=os.environ["HF_MODEL_REPO"],
                 repo_type=MODEL_REPO_TYPE,
                 filename=hf_env_results_path,
             )
@@ -258,11 +258,11 @@ class HuggingfaceCallback(ModelCheckpoint):
     def _update_model_results(self) -> None:
         if self.best_model_score is None:
             return
-        files = self.hf_api.list_repo_files(MODEL_REPO, repo_type=MODEL_REPO_TYPE)
+        files = self.hf_api.list_repo_files(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
         hf_model_results_path = f"{self.hf_model_dir}/results.yaml"
         if hf_model_results_path in files:
             local_model_results_path = hf_hub_download(
-                repo_id=MODEL_REPO,
+                repo_id=os.environ["HF_MODEL_REPO"],
                 repo_type=MODEL_REPO_TYPE,
                 filename=hf_model_results_path,
             )
@@ -290,26 +290,41 @@ class HuggingfaceCallback(ModelCheckpoint):
         if not self.mp4_dir.exists():
             logger.error(f"mp4_dir not found {self.mp4_dir}")
             return
-        mp4_files = sorted(self.mp4_dir.iterdir())
-        demo_mp4_file = mp4_files[-1]
-        if demo_mp4_file.suffix != ".mp4":
-            logger.error(f"mp4 file is {demo_mp4_file}")
+        if self.best_model_path == "":
+            logger.error("Best model not found")
             return
+        best_metrics = Path(self.best_model_path).stem.split("|")  # ['val_reward=-51.24', 'epoch=1', 'step=3000']
+        logger.debug(best_metrics)
+        best_epoch = best_metrics[1].strip("epoch=")
 
-        hf_mp4_path = f"{self.hf_model_run_dir}/demo.mp4"
-        mp4_commit = CommitOperationAdd(
-            path_in_repo=hf_mp4_path,
-            path_or_fileobj=str(demo_mp4_file),
-        )
-        self.model_operations.append(mp4_commit)
-        self._update_gif(demo_mp4_file)
+        for file in self.mp4_dir.iterdir():
+            logger.debug(file)
+            try:
+                _, key, value = file.stem.split("-")
+            except ValueError as e:
+                msg = f"problem processing {file.stem}"
+                raise ValueError(msg) from e
+            if key != "epoch":
+                logger.warning("unexpected format")
+                continue
+            if file.suffix != ".mp4":
+                logger.warning("unexpected format")
+                continue
+            if value == best_epoch:
+                hf_mp4_path = f"{self.hf_model_run_dir}/{file.stem}{file.suffix}"
+                mp4_commit = CommitOperationAdd(
+                    path_in_repo=hf_mp4_path,
+                    path_or_fileobj=str(file),
+                )
+                self.model_operations.append(mp4_commit)
+                self._update_gif(file)
 
     def _update_gif(self, demo_mp4_file: Path) -> None:
         video_clip = VideoFileClip(str(demo_mp4_file))
         demo_gif_file = demo_mp4_file.with_suffix(".gif")
         video_clip.write_gif(str(demo_gif_file))  # , fps=30)  # TODO check fps
 
-        hf_gif_path = f"{self.hf_model_run_dir}/demo.gif"
+        hf_gif_path = f"{self.hf_model_run_dir}/{demo_gif_file.stem}{demo_gif_file.suffix}"
         gif_commit = CommitOperationAdd(
             path_in_repo=hf_gif_path,
             path_or_fileobj=str(demo_gif_file),
@@ -331,6 +346,9 @@ class HuggingfaceCallback(ModelCheckpoint):
     def _update_model(self) -> None:
         hf_checkpoint_path = f"{self.hf_model_run_dir}/model.pt"
         logger.info(f"best model path is {self.best_model_path}")
+        if self.best_model_path == "":
+            logger.error("Best model not found")
+            return
         self.model_operations.append(
             CommitOperationAdd(
                 path_in_repo=hf_checkpoint_path,

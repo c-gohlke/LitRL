@@ -1,0 +1,14 @@
+_target_: litrl.model.alphago.model.AlphaGo
+
+cfg:
+  lr: 1e-4
+  gamma: 0.99
+  warm_start_steps: 1e4
+  hidden_size: 64
+  n_hidden_layers: 2
+  epsilon: 0
+  tau: 0.005
+  target_entropy: null # - n_actions, or - dimensions of continuous action space
+  buffer:
+    batch_size: 256
+    max_size: 1e6
