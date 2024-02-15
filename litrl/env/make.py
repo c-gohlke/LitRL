@@ -37,8 +37,8 @@ def make(
     if id not in [*GYM_IDS, *PETTINGZOO_IDS]:
         msg = f"Unsupported multiagent environment: {id}"
         raise NotImplementedError(msg)
-    logger.debug(f"Creating environment: {id}")
-    render_mode = "rgb_array" if val else kwargs.pop("render_mode", None)
+    logger.debug(f"Creating environment: {id} with kwargs {kwargs}")
+    render_mode = kwargs.pop("render_mode", "rgb_array") if val else kwargs.pop("render_mode", None)
     render_each_n_episodes = kwargs.pop("render_each_n_episodes", 1)
     opponent = kwargs.pop("opponent", None)
     env: gym.Env[Any, Any]

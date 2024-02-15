@@ -6,14 +6,9 @@ import numpy as np
 from loguru import logger
 
 if TYPE_CHECKING:
-    import sys
+    from typing_extensions import Self
 
     from litrl.env.connect_four import ConnectFour
-
-    if sys.version_info[:2] >= (3, 11):
-        from typing import Self
-    else:
-        from typing_extensions import Self
 
 from litrl import make_multiagent
 from litrl.algo.mcts.agent import MCTSAgent
@@ -73,7 +68,7 @@ class AppState:
                 mcts_config = (
                     MCTSConfigBuilder()
                     .set_simulations(self.cpu_config.simulations or 50)
-                    .set_rollout_strategy(VanillaRollout(rollout_agent=self.create_rollout(cpu_config.rollout_policy)))
+                    .set_evaluation_strategy(VanillaRollout(rollout_agent=self.create_rollout(cpu_config.rollout_policy)))
                 ).build()
                 # fmt: on
                 self.agent = MCTSAgent(cfg=mcts_config)

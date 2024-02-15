@@ -1,5 +1,4 @@
 MCTSAgent  # unused class (litrl/algo/mcts/agent.py:7)
-_.set_rollout_strategy  # unused method (litrl/algo/mcts/mcts_config.py:40)
 _.set_selection_strategy  # unused method (litrl/algo/mcts/mcts_config.py:44)
 _.set_simulations  # unused method (litrl/algo/mcts/mcts_config.py:48)
 RecommendWinrate  # unused class (litrl/algo/mcts/recommend.py:22)
@@ -56,3 +55,7 @@ endpoint_reset  # unused function (demo/backend/src/app.py:93)
 endpoint_get_huggingface_video  # unused function (demo/backend/src/app.py:100)
 endpoint_get_env_video  # unused function (demo/backend/src/app.py:108)
 validation_exception_handler  # unused function (demo/backend/src/app.py:132)
+
+_.set_seed  # unused method (litrl/algo/mcts/mcts_config.py:44)
+StochasticActor  # unused class (litrl/model/alphago/agents.py:12)
+AlphagoEvaluator  # unused class (litrl/model/alphago/agents.py:32)

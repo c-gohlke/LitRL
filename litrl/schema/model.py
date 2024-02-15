@@ -3,12 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Generic, Optional, Type
 
 if TYPE_CHECKING:
-    import sys
-
-    if sys.version_info[:2] >= (3, 11):
-        from typing import Self
-    else:
-        from typing_extensions import Self
+    from typing_extensions import Self
 
 from typing import Union
 

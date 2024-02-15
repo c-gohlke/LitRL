@@ -1,24 +1,32 @@
 from __future__ import annotations
 
-import sys
 import warnings
 from abc import ABC
-from typing import Generic, List, Literal, Protocol, TypeVar, Union, runtime_checkable
-
-if sys.version_info[:2] >= (3, 11):
-    from typing import Self, TypedDict
-else:
-    from typing_extensions import Self, TypedDict
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Generic,
+    List,
+    Literal,
+    Protocol,
+    TypeVar,
+    Union,
+    cast,
+    get_args,
+    runtime_checkable,
+)
 
 with warnings.catch_warnings():
     warnings.filterwarnings(action="ignore", category=DeprecationWarning)
     from nptyping import Shape
 
-from typing import TYPE_CHECKING, Any, cast, get_args
+from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
     from gymnasium.spaces import Space
     from pettingzoo.utils import agent_selector
+    from typing_extensions import Self
+
 
 ConfigSingleAgentId = Literal["cartpole", "lunar_lander", "breakout", "connect_four"]
 ConfigMultiAgentId = Literal["connect_four_ma"]
@@ -55,6 +63,13 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
     The API remains the same as in OpenAI Gym.
     """
 
+    render_mode: str
+    episode_steps: int
+
+    @property
+    def unwrapped(self) -> Self:
+        ...
+
     def get_wrapper_attr(self, attribute: str) -> Any:
         del attribute
         raise NotImplementedError
@@ -87,6 +102,9 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
     def close(self) -> None:
         ...
 
+    def render(self) -> Any:
+        ...
+
 
 class OpponentEnv(
     SingleAgentEnv[ObsType_co, ActType],
@@ -111,6 +129,7 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
     _cumulative_rewards: dict[str, float]
     _agent_selector: agent_selector
     episode_steps: int  # TODO update properly
+    render_mode: str | None
 
     def step(self, action: ActType) -> None:
         del action
@@ -136,4 +155,7 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
         raise NotImplementedError
 
     def close(self) -> None:
+        raise NotImplementedError
+
+    def render(self) -> None:
         raise NotImplementedError

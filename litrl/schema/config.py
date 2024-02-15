@@ -13,12 +13,7 @@ from litrl.schema.model import ModelConfigSchema
 from litrl.schema.trainer import TrainerSchema  # noqa: TCH001
 
 if TYPE_CHECKING:
-    import sys
-
-    if sys.version_info[:2] >= (3, 11):
-        from typing import Self
-    else:
-        from typing_extensions import Self
+    from typing_extensions import Self
 
 
 @pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))

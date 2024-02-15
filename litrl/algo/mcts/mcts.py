@@ -32,12 +32,13 @@ class MCTS:
 
     def simulate(self) -> None:
         temp_env = self.root.env.copy()
+        temp_env.render_mode = None
         node = self.cfg.selection_strategy.select_and_step(
             temp_env,
             self.root,
         )
         self.cfg.expansion_strategy.expand(temp_env, node)
-        reward = self.cfg.rollout_strategy.rollout(
+        reward = self.cfg.evaluation_strategy.evaluate(
             temp_env,
             self.root.env.unwrapped.agent_selection,
         )

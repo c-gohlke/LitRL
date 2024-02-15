@@ -9,5 +9,6 @@ env_fabric:
 val_env_fabric:
   _target_: litrl.make
   id: ${model.cfg.env_id}
+  render_mode: "rgb_array"
   val: True
   render_each_n_episodes: 1

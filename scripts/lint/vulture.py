@@ -4,5 +4,5 @@ from scripts.common.run import run
 if __name__ == "__main__":
     args = get_args()
     python_path = get_python_path(args.python_version)
-    command = f"{python_path} -m vulture litrl demo/backend scripts tests .vultureignore"
+    command = f"{python_path} -m vulture litrl demo/backend scripts tests .vultureignore --make-whitelist"
     run(command)
