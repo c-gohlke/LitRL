@@ -5,4 +5,4 @@ if __name__ == "__main__":
     for python_version in ["python38", "python39", "python310", "python311"]:
         test(python_version)
 
-    run(".venv.colab -m pytest --nbmake notebooks/colab")
+    run(".venv.colab/bin/python -m pytest --nbmake notebooks/colab")
