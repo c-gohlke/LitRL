@@ -106,7 +106,10 @@ class StaticOpponentWrapper(
             self._np_random = np.random.default_rng(seed)
 
         super().reset(seed, options)
-        self._agent_started = self._np_random.choice([True, False])
+        if options is not None and "agent_started" in options:
+            self._agent_started = options["agent_started"]
+        else:
+            self._agent_started = self._np_random.choice([True, False])
         if seed is not None:
             self.env.action_space(self._agent_name).seed(seed)
             self.env.action_space(self._opponent_name).seed(seed)

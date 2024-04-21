@@ -38,9 +38,8 @@ class AlphagoEvaluator(EvaluationStrategy):
         if not (terminated or truncated):
             x = torch.tensor(env.observe(env.agent_selection)["observation"]).float().flatten()
             reward = self.critic.forward(x).item()
-            if env.unwrapped.agent_selection == as_player:
-                reward = -reward
-            reward = reward / 2 + 0.5
+            if as_player != "player_0":
+                reward = 1-reward
         elif env.unwrapped.agent_selection != as_player:
             reward = max(-reward, 0)
         else:

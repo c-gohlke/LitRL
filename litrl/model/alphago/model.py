@@ -108,7 +108,7 @@ class AlphaGo(LightningModule):
             path = hf_hub_download(
                 repo_id=os.environ["HF_DATASET_REPO"],
                 repo_type=DATASET_REPO_TYPE,
-                filename="mcts_experience/c3c5b1d8-7c10-4aa8-94c1-64374acf1f21/experience.pt",
+                filename="mcts_experience/40ed3e50-b310-4dab-8578-a3809c9d20d3/experience.pt",
             )
         except requests.exceptions.HTTPError:
             experience = gen_dataset(buffer_size=self.cfg.warm_start_steps or 10_000)

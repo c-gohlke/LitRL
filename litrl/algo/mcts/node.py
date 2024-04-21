@@ -64,17 +64,6 @@ class Node(Generic[EdgeType], ABC):
     def children(self) -> dict[MctsActionType, ChildNode]:
         return {action: edge.child for action, edge in self.edges.items()}
 
-    def get_stats(self, actions: list[int]) -> Stats:
-        visits = (
-            np.array([self.edges[action].visits if action in self.edges else 0 for action in actions]) / self.visits
-        )
-        rewards = np.array([self.edges[action].reward_sum if action in self.edges else 0 for action in actions])
-        return Stats(
-            visit_distribution=(visits / self.visits).tolist(),
-            scores=(rewards / visits).tolist(),
-            root_value=sum(rewards) / self.visits,
-        )
-
 
 class Root(Node[None]):
     def __init__(self, env: MultiAgentMctsEnv) -> None:
@@ -91,6 +80,18 @@ class Root(Node[None]):
         new_root.parent_edge = None
         new_root.edges = child.edges
         return new_root
+
+    def get_stats(self) -> Stats:
+        actions = list(range(self.env.action_space(self.env.agent_selection).n))
+        visits = (
+            np.array([self.edges[action].visits if action in self.edges else 0 for action in actions]) / self.visits
+        )
+        rewards = np.array([self.edges[action].reward_sum if action in self.edges else 0 for action in actions])
+        return Stats(
+            visit_distribution=(visits / self.visits).tolist(),
+            scores=(rewards / visits).tolist(),
+            root_value=sum(rewards) / self.visits,
+        )
 
 
 class ChildNode(Node["Edge"]):

@@ -148,7 +148,7 @@ npm run dev --prefix demo/frontend
 
 ## Swig problems
 
-```
+```bash
 pip install swig
 pip install -e .
 ```

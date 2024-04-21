@@ -181,7 +181,7 @@ line-length = 120
     "INP001", # imports not at top of file
 ]
 
-## PYLINT  only used for duplicate code detection, rest is handled by ruff
+## PYLINT only used for duplicate code detection, rest is handled by ruff
 [tool.pylint.'MESSAGES CONTROL']
 max-line-length = 120
 disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"

@@ -14,7 +14,7 @@ class Critic(torch.nn.Module):
             torch.nn.Linear(hidden_size, hidden_size),
             torch.nn.ReLU(),
             torch.nn.Linear(hidden_size, 1),
-            torch.nn.Tanh(),
+            torch.nn.Sigmoid(),
         )
         # pylint: enable=duplicate-code
 
@@ -27,11 +27,13 @@ class Critic(torch.nn.Module):
         obs = env.observe(env.agent_selection)
         for action, mask in enumerate(obs["action_mask"]):
             if mask == 0:
-                scores.append(float("inf"))
-                continue
-            temp_env = env.copy().unwrapped
-            temp_env.step(action)
-            obs = temp_env.observe(temp_env.agent_selection)["observation"]
-            pred_value = self.forward(torch.tensor(obs).float().flatten())
-            scores.append(float(pred_value))
-        return int(np.argmin(scores))
+                pred_value = -float("inf")
+            else:
+                temp_env = env.copy().unwrapped
+                temp_env.step(action)
+                obs = temp_env.observe(temp_env.agent_selection)["observation"]
+                pred_value = self.forward(torch.tensor(obs).float().flatten()).item()
+                if env.agent_selection != "player_1":
+                    pred_value = 1-pred_value
+            scores.append(pred_value)
+        return int(np.argmax(scores))

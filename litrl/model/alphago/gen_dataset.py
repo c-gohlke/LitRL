@@ -4,7 +4,7 @@ import os
 import sys
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import torch
 import tqdm
@@ -49,8 +49,6 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
     env = make_multiagent("ConnectFour-v3")
     env.reset(seed=123)
 
-    actions = list(range(7))
-
     done = True
     experience_list: list[Experience] = []
     for _ in tqdm.tqdm(range(buffer_size)):
@@ -63,7 +61,8 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
         action = random_agent.get_action(env)
         if mcts_agent.mcts is None:
             raise ValueError
-        stats = mcts_agent.mcts.root.get_stats(actions)
+        stats = mcts_agent.mcts.root.get_stats()
+        root_value = stats.root_value if env.agent_selection == "player_0" else 1 - stats.root_value
         mcts_agent.step(env, action)
         next_obs, reward, terminated, truncated, _ = env.last()
         done = terminated or truncated
@@ -73,7 +72,7 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
                 mask=torch.tensor(obs["action_mask"]).unsqueeze(0),
                 action=torch.tensor(action).unsqueeze(0),
                 visits=torch.tensor(stats.visit_distribution).unsqueeze(0),
-                root_value=torch.tensor(stats.root_value).unsqueeze(0),
+                root_value=torch.tensor(root_value).unsqueeze(0),
                 reward=torch.tensor(reward).unsqueeze(0),
                 terminated=torch.tensor(terminated).unsqueeze(0),
                 truncated=torch.tensor(truncated).unsqueeze(0),
@@ -82,13 +81,18 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
             ),
         )  # pylint: disable=no-member
         obs = next_obs
-    experience: Experience = torch.stack(experience_list)  # type: ignore[arg-type]
-    upload_to_huggingface(experience)
-    return experience
+    return torch.stack(experience_list)  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--buffer-size", default=10_000)
+    parser.add_argument("--loops", default=1)
+    args = parser.parse_args()
     logger.remove()
     logger.add(sys.stdout, level="INFO")
-    for _ in range(20):
-        gen_dataset()
+    for _ in range(args.loops):
+        experience = gen_dataset(args.buffer_size)
+        upload_to_huggingface(experience)
