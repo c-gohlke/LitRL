@@ -9,7 +9,6 @@ from typing import (
     Literal,
     Protocol,
     TypeVar,
-    Union,
     cast,
     get_args,
     runtime_checkable,
@@ -23,12 +22,10 @@ if TYPE_CHECKING:
     from typing_extensions import Self
 
 
-ConfigSingleAgentId = Literal["cartpole", "lunar_lander", "breakout", "connect_four"]
-ConfigMultiAgentId = Literal["connect_four_ma"]
-ConfigEnvId = Union[ConfigSingleAgentId, ConfigMultiAgentId]
+ConfigEnvId = Literal["cartpole", "lunar_lander", "breakout", "connect_four"]
 PettingZooId = Literal["ConnectFour-v3"]
 GymId = Literal["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
-EnvId = Union[ConfigSingleAgentId, ConfigMultiAgentId]
+EnvId = ConfigEnvId
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
 MaskType = TypeVar("MaskType")

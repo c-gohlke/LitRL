@@ -1,7 +1,0 @@
-# @package model.cfg
-
-defaults:
-  - _self_
-  - default
-
-env_id: MinAtar/Breakout-v1
