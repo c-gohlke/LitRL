@@ -1,2 +1,2 @@
 source .env
-python3 -m twine upload --repository testpypi dist/* --username __token__ --password "${TEST_PYPY_TOKEN}"
+uv publish --publish-url https://test.pypi.org/legacy/ --token "${TEST_PYPY_TOKEN}"

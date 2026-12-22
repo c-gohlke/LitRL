@@ -1,3 +1,3 @@
-python scripts/huggingface/deploy_backend.py
+uv run python scripts/huggingface/deploy_backend.py
 npm run build --prefix demo/frontend
-python scripts/huggingface/deploy_frontend.py
+uv run python scripts/huggingface/deploy_frontend.py

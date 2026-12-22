@@ -1,2 +1,2 @@
 source .env
-python -m twine upload --repository pypi dist/* --username __token__ --password "${PYPY_TOKEN}"
+uv publish --token "${PYPY_TOKEN}"
