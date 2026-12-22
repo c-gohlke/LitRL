@@ -14,11 +14,15 @@ class Critic(torch.nn.Module):
             torch.nn.Linear(hidden_size, hidden_size),
             torch.nn.ReLU(),
             torch.nn.Linear(hidden_size, 1),
-            torch.nn.Tanh(),
+            torch.nn.Sigmoid(),
         )
         # pylint: enable=duplicate-code
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Predict the value in [0, 1] (loss to win) of an observation for the player about to move.
+
+        This is the scale of the MCTS root value the critic is trained on.
+        """
         out: torch.Tensor = self.net(x)
         return out
 
