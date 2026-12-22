@@ -4,13 +4,23 @@ from pathlib import Path
 from typing import TYPE_CHECKING, List, cast
 
 if TYPE_CHECKING:
+    import pytest
     from lightning.pytorch import Trainer
+import git
+from huggingface_hub.repocard import metadata_load
 from lightning.pytorch.callbacks import Callback
 from lightning.pytorch.callbacks.model_summary import ModelSummary
 from lightning.pytorch.loggers import MLFlowLogger
 
+from litrl import __version__
 from litrl.common.huggingface import HuggingfaceCallback
 from tests.fixtures.lightning.lightning import LightningFixtures
+
+
+def litrl_run_info(readme_path: Path) -> dict[str, str]:
+    metadata = metadata_load(readme_path)
+    assert metadata is not None
+    return metadata["run_info"]["litrl"]  # type: ignore[no-any-return]
 
 
 class TestHuggingfaceCallback(LightningFixtures):
@@ -69,6 +79,31 @@ class TestHuggingfaceCallback(LightningFixtures):
         assert local_readme_path.suffix == ".md"
         hf_path = Path(commit.path_in_repo)
         assert hf_path.suffix == ".md"
+
+    def test_readme_run_info(
+        self,
+        post_training_huggingface_callback: HuggingfaceCallback,
+        tmp_path: Path,
+    ) -> None:
+        readme_path = tmp_path.joinpath("README.md")
+        post_training_huggingface_callback._add_readme_metadata(readme_path)
+        run_info = litrl_run_info(readme_path)
+        assert run_info["version"] == __version__
+        assert run_info["commit_hash"] == git.Repo(search_parent_directories=True).head.object.hexsha
+
+    def test_readme_run_info_outside_git_checkout(
+        self,
+        post_training_huggingface_callback: HuggingfaceCallback,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        def no_repo(*args: object, **kwargs: object) -> git.Repo:
+            raise git.InvalidGitRepositoryError
+
+        monkeypatch.setattr(git, "Repo", no_repo)
+        readme_path = tmp_path.joinpath("README.md")
+        post_training_huggingface_callback._add_readme_metadata(readme_path)
+        assert litrl_run_info(readme_path) == {"version": __version__}
 
     def test_update_model(
         self,
