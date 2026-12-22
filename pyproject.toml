@@ -68,7 +68,7 @@ torchrl = [
 ]
 dev = [
   "commitizen==3.13.0",
-  "litrl[doc,test,lint]",
+  "litrl[test,lint]",
   "nbconvert==7.14.2", 
 ]
 lint = [
@@ -80,11 +80,6 @@ lint = [
   "types-PyYAML==6.0.12.12",
   "types-requests==2.31.0.20240106",
   "bandit==1.7.7",
-]
-doc  = [
-  "sphinx==7.1.2",
-  "sphinx-rtd-theme==2.0.0",
-  "myst-parser==2.0.0",
 ]
 test = [
   "pytest==9.2.0",
@@ -105,7 +100,6 @@ demo = [
 
 [project.urls]
 Homepage = "https://github.com/c-gohlke/LitRL"
-Documentation = "https://litrl.readthedocs.io/en/latest/"
 Repository = "https://github.com/c-gohlke/LitRL"
 Demo = "https://huggingface.co/spaces/c-gohlke/LitRL-Demo-Frontend"
 
