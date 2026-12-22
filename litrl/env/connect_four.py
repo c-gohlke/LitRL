@@ -48,8 +48,11 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
         return super().observe(agent)
 
     def step(self, action: int) -> None:
-        self.episode_steps += 1
-        return super().step(action)
+        """Play a move; `episode_steps` only counts moves that were put on the board."""
+        game_over = self.terminations[self.agent_selection] or self.truncations[self.agent_selection]
+        super().step(action)  # raises on an illegal move
+        if not game_over:
+            self.episode_steps += 1
 
     def copy(self) -> ConnectFour:
         new_env = deepcopy(self)
