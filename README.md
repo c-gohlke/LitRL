@@ -28,10 +28,10 @@
                 src="https://github.com/c-gohlke/LitRL/actions/workflows/lint.yaml/badge.svg"
                 alt="Lint">
             </a>
-            <a href="https://codecov.io/gh/c-gohlke/LitRL" >
+            <a href="https://codecov.io/gh/c-gohlke/LitRL" target="_blank">
                 <img
                 src="https://codecov.io/gh/c-gohlke/LitRL/graph/badge.svg?token=NDPHZERUJJ"
-                alt=coverage/>
+                alt="coverage">
             </a>
         </td>
     </tr>
