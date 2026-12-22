@@ -18,6 +18,8 @@ from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.model.sac.multi_agent import OnnxSacDeterministicMultiAgent
 from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
 
+DEFAULT_SIMULATIONS = 50
+
 
 class AppState:
     _instance: Self | None = None
@@ -59,7 +61,7 @@ class AppState:
             and isinstance(self.agent, MCTSAgent)
             and self.agent.mcts is not None
             and self.cpu_config.agent_type == AgentType.MCTS
-            and self.cpu_config.rollout_policy != cpu_config.rollout_policy
+            and self.cpu_config.rollout_policy == cpu_config.rollout_policy
         )
 
     def set_agent(self, cpu_config: CpuConfig) -> None:
@@ -68,7 +70,7 @@ class AppState:
                 # fmt: off
                 mcts_config = (
                     MCTSConfigBuilder()
-                    .set_simulations(self.cpu_config.simulations or 50)
+                    .set_simulations(cpu_config.simulations or DEFAULT_SIMULATIONS)
                     .set_evaluation_strategy(VanillaRollout(rollout_agent=self.create_rollout(cpu_config.rollout_policy)))
                 ).build()
                 # fmt: on
@@ -77,7 +79,8 @@ class AppState:
             else:
                 if self.agent is None or not isinstance(self.agent, MCTSAgent) or self.agent.mcts is None:
                     raise ValueError
-                self.agent.mcts.cfg.simulations = cpu_config.simulations
+                # same rollout policy: keep the search tree, only the budget changes
+                self.agent.mcts.cfg.simulations = cpu_config.simulations or DEFAULT_SIMULATIONS
         elif cpu_config.agent_type == AgentType.RANDOM:
             self.agent = RandomMultiAgent()
         elif cpu_config.agent_type == AgentType.SAC:
