@@ -11,19 +11,14 @@ env:
 
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ["ubuntu-latest", "macos-latest"]
-        python-version: ["3.13"]
-    name: "Test Python ${{ matrix.python-version }} on ${{ matrix.os }}"
-    runs-on: ${{ matrix.os }}
+    name: "Test Python 3.13 on ubuntu-latest"
+    runs-on: "ubuntu-latest"
     steps:
       - uses: actions/checkout@v4
-      - name: set up uv with python ${{ matrix.python-version }}
+      - name: set up uv with python "3.13"
         uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.13"
           enable-cache: true
       - name: Install python dependencies
         run: |

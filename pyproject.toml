@@ -26,7 +26,6 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: POSIX :: Linux",
-    "Operating System :: MacOS",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -177,7 +176,7 @@ line_length = 120
 
 ## UV
 [tool.uv]
-# Only Linux and macOS are supported, so the lockfile is not resolved for other platforms.
+# Linux is the supported platform. macOS stays so that the lockfile also resolves for local development.
 environments = [
     "sys_platform == 'linux'",
     "sys_platform == 'darwin'",
