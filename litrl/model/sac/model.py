@@ -119,18 +119,25 @@ class Actor(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net.forward(x)  # type: ignore[no-any-return]
 
-    def get_action(self, obs: torch.Tensor, mask: torch.Tensor | None) -> int:
+    def masked_logits(self, obs: torch.Tensor, mask: npt.NDArray[np.int8] | torch.Tensor | None) -> torch.Tensor:
+        """Return the flat action logits, with illegal actions pushed down so they are never picked.
+
+        Environments hand the mask over as a numpy array, so it is converted here.
+        """
         logits = self.forward(obs).flatten()
         if mask is not None:
-            logits[~mask.bool()] = ILLEGAL_LOGIT
+            legal = torch.as_tensor(mask, dtype=torch.bool, device=logits.device)
+            logits[~legal] = ILLEGAL_LOGIT
+        return logits
+
+    def get_action(self, obs: torch.Tensor, mask: npt.NDArray[np.int8] | torch.Tensor | None) -> int:
+        logits = self.masked_logits(obs, mask)
         policy_dist = Categorical(logits=logits)
         action = policy_dist.sample()
         return action.item()  # type: ignore[no-any-return]
 
-    def greedy_action(self, obs: torch.Tensor, mask: torch.Tensor | None) -> int:
-        logits = self.forward(obs).flatten()
-        if mask is not None:
-            logits[~mask.bool()] = ILLEGAL_LOGIT
+    def greedy_action(self, obs: torch.Tensor, mask: npt.NDArray[np.int8] | torch.Tensor | None) -> int:
+        logits = self.masked_logits(obs, mask)
         return int(logits.argmax().item())
 
 
