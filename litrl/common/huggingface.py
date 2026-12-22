@@ -60,7 +60,7 @@ class HuggingfaceCallback(ModelCheckpoint):
             mode=mode,
             monitor=monitor,
             dirpath=local_path,
-            filename="{val_reward:.2f}__{epoch}__{step}",  # "|" is not a legal filename character on Windows
+            filename="{val_reward:.2f}__{epoch}__{step}",
             **kwargs,
         )
         self.model_name = model_name
