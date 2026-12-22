@@ -4,13 +4,13 @@
     <tr>
         <td>Compatibility</td>
         <td>
-            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+            <a href="https://pypi.org/project/litrl/" target="_blank">
                 <img src="https://img.shields.io/pypi/pyversions/litrl?color=%2334D058" alt="Python">
             </a>
-            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+            <a href="https://pypi.org/project/litrl/" target="_blank">
                 <img src="https://img.shields.io/pypi/v/litrl.svg?color=%2334D058" alt="Pypi">
             </a>
-            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+            <a href="https://pypi.org/project/litrl/" target="_blank">
                 <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-%2334D058" alt="OS">
             </a>
         </td>
@@ -38,7 +38,7 @@
     <tr>
         <td>Powered by</td>
         <td>
-            <a href="https://github.com/Lightning-AI/lightning" target="_blank">
+            <a href="https://github.com/Lightning-AI/pytorch-lightning" target="_blank">
                 <img
                 src="https://img.shields.io/badge/-Lightning-792ee5?logo=pytorchlightning&logoColor=white"
                 alt="PyTorch Lightning">
@@ -51,10 +51,10 @@
                 src="https://img.shields.io/badge/mlflow-%23d9ead3.svg?logo=mlflow&logoColor=blue"
                 alt="MLFlow">
             </a>
-            <a href="https://github.com/facebookresearch/hydra" target="_blank">
+            <a href="https://github.com/hydra-ecosystem/hydra" target="_blank">
                 <img src="https://img.shields.io/badge/Hydra-green" alt="Hydra">
             </a>
-    </tr>
+        </td>
     </tr>
     <tr>
         <td>Contributing</td>
@@ -64,7 +64,7 @@
                 src="https://img.shields.io/readthedocs/litrl?color=%2334D058"
                 alt="Docs">
             </a>
-            <a href="https://pypi.python.org/pypi/litrl" target="_blank">
+            <a href="https://pypi.org/project/litrl/" target="_blank">
                 <img
                 src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058"
                 alt="License">
@@ -84,7 +84,6 @@
                 src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"
                 alt="ruff">
             </a>
-        </td>
         </td>
     </tr>
     <tr>
