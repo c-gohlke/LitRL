@@ -14,13 +14,13 @@ jobs:
     runs-on: "ubuntu-latest"
     steps:
       - uses: actions/checkout@v4
-      - name: set up python "3.13"
-        uses: actions/setup-python@v5
+      - name: set up uv with python "3.13"
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.13"
-          cache: 'pip'
+          enable-cache: true
       - name: Install python dependencies
         run: |
           make install-lint
       - name: Run ${{ matrix.tool }}
-        run: python -m scripts.lint.${{ matrix.tool }} --pipeline
+        run: uv run --no-sync python -m scripts.lint.${{ matrix.tool }} --pipeline

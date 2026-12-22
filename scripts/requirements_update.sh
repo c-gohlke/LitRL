@@ -1,1 +1,1 @@
-.venv.python313/bin/python -m pip freeze > requirements.txt
+uv export --locked --no-hashes --no-emit-project -o requirements.txt

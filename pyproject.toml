@@ -1,4 +1,8 @@
 # Project Metadata
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "litrl"
 version = "0.0.24"
@@ -63,12 +67,8 @@ torchrl = [
 ]
 dev = [
   "commitizen==3.13.0",
-  "litrl[doc,test,lint,build]",
+  "litrl[doc,test,lint]",
   "nbconvert==7.14.2", 
-]
-build = [
-  "build==1.0.3",
-  "twine==4.0.2"
 ]
 lint = [
   "mypy==2.5.0",
@@ -182,16 +182,3 @@ disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
 ## BLACK
 [tool.black]
 line_length = 120
-
-[tool.uv.workspace]
-members = [
-    ".",
-]
-
-[tool.uv.sources]
-litrl = { workspace = true }
-
-[dependency-groups]
-dev = [
-    "litrl",
-]
