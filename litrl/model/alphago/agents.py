@@ -2,7 +2,7 @@ from typing import Any
 
 import torch
 
-from litrl.algo.mcts.rollout import EvaluationStrategy
+from litrl.algo.mcts.rollout import EvaluationStrategy, outcome_to_value
 from litrl.common.agent import Agent
 from litrl.env.typing import MultiAgentEnv
 from litrl.model.alphago.actor import Actor
@@ -42,7 +42,7 @@ class AlphagoEvaluator(EvaluationStrategy):
                 reward = -reward
             reward = reward / 2 + 0.5
         elif env.unwrapped.agent_selection != as_player:
-            reward = max(-reward, 0)
+            reward = outcome_to_value(-reward)
         else:
-            reward = max(reward, 0)
+            reward = outcome_to_value(reward)
         return reward
