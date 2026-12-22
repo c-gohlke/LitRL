@@ -38,7 +38,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         post_training_huggingface_callback._update_onnx_model()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
-        local_onnx_path = Path(commit.path_or_fileobj)
+        local_onnx_path = Path(str(commit.path_or_fileobj))
         assert local_onnx_path.exists()
         assert local_onnx_path.suffix == ".onnx"
         hf_path = Path(commit.path_in_repo)
@@ -51,7 +51,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         post_training_huggingface_callback._update_cfg()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
-        local_readme_path = Path(commit.path_or_fileobj)
+        local_readme_path = Path(str(commit.path_or_fileobj))
         assert local_readme_path.exists()
         assert local_readme_path.suffix == ".yaml"
         hf_path = Path(commit.path_in_repo)
@@ -64,7 +64,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         post_training_huggingface_callback._update_readme()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
-        local_readme_path = Path(commit.path_or_fileobj)
+        local_readme_path = Path(str(commit.path_or_fileobj))
         assert local_readme_path.exists()
         assert local_readme_path.suffix == ".md"
         hf_path = Path(commit.path_in_repo)
@@ -77,7 +77,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         post_training_huggingface_callback._update_model()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
-        local_model_path = Path(commit.path_or_fileobj)
+        local_model_path = Path(str(commit.path_or_fileobj))
         assert local_model_path.exists()
         assert local_model_path == Path(
             post_training_huggingface_callback.best_model_path,
@@ -92,7 +92,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         post_training_huggingface_callback._update_dataset()
         assert len(post_training_huggingface_callback.dataset_operations) == 1
         commit = post_training_huggingface_callback.dataset_operations[0]
-        local_buffer_path = Path(commit.path_or_fileobj)
+        local_buffer_path = Path(str(commit.path_or_fileobj))
         assert local_buffer_path.exists()
         assert local_buffer_path.suffix == ".pt"
         hf_path = Path(commit.path_in_repo)
@@ -106,7 +106,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
         assert isinstance(commit.path_or_fileobj, str)
-        local_buffer_path = Path(commit.path_or_fileobj)
+        local_buffer_path = Path(str(commit.path_or_fileobj))
         assert local_buffer_path.exists()
         assert local_buffer_path.suffix == ".yaml"
 
@@ -118,7 +118,7 @@ class TestHuggingfaceCallback(LightningFixtures):
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
         assert isinstance(commit.path_or_fileobj, str)
-        local_buffer_path = Path(commit.path_or_fileobj)
+        local_buffer_path = Path(str(commit.path_or_fileobj))
         assert local_buffer_path.exists()
         assert local_buffer_path.suffix == ".yaml"
 

@@ -44,5 +44,5 @@ class RandomMultiAgent(
         env: MultiAgentEnv[MaskedObs[ObsShape, MaskShape], ActType, AgentID],
     ) -> ActType:
         obs = env.observe(env.unwrapped.agent_selection)
-        valid_actions = obs["action_mask"] == 1
-        return self._np_random.choice(np.where(valid_actions)[0])  # type: ignore[no-any-return]
+        valid_actions = np.asarray(obs["action_mask"]) == 1
+        return self._np_random.choice(np.where(valid_actions)[0])  # type: ignore[return-value]

@@ -4,10 +4,12 @@ from typing import Any
 
 import gymnasium as gym
 import stable_baselines3.common.atari_wrappers as sb3_wrappers
-from gymnasium.wrappers.frame_stack import FrameStack
-from gymnasium.wrappers.gray_scale_observation import GrayScaleObservation
-from gymnasium.wrappers.record_episode_statistics import RecordEpisodeStatistics
-from gymnasium.wrappers.resize_observation import ResizeObservation
+from gymnasium.wrappers import (
+    FrameStackObservation,
+    GrayscaleObservation,
+    RecordEpisodeStatistics,
+    ResizeObservation,
+)
 from loguru import logger
 from stable_baselines3.common.atari_wrappers import ClipRewardEnv, EpisodicLifeEnv, MaxAndSkipEnv, NoopResetEnv
 
@@ -53,8 +55,8 @@ def make(
             env = sb3_wrappers.FireResetEnv(env)
         env = ClipRewardEnv(env)
         env = ResizeObservation(env, (84, 84))
-        env = GrayScaleObservation(env)
-        env = FrameStack(env, 4)
+        env = GrayscaleObservation(env)
+        env = FrameStackObservation(env, stack_size=4)
     elif id == "ConnectFour-v3":
         env = StaticOpponentWrapper(
             make_multiagent("ConnectFour-v3", render_mode=render_mode, **kwargs),
@@ -62,7 +64,8 @@ def make(
         )
     elif id == "LunarLander-v2":
         env = ClipRewardWrapper(
-            env=gym.make(id="LunarLander-v2", render_mode=render_mode, **kwargs),
+            # Gymnasium 1.x only ships v3; "LunarLander-v2" stays as the LitRL id (configs, model repo paths).
+            env=gym.make(id="LunarLander-v3", render_mode=render_mode, **kwargs),
             min_reward=-1,
         )
     else:

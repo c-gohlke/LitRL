@@ -129,13 +129,13 @@ class AlphaGo(LightningModule):
 
     @staticmethod
     def process_obs(obs: ObsType) -> ProcessedObsType:
-        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)  # type: ignore[no-any-return]
+        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 
     @torch.no_grad()
     def validation_step(self, batch: Any) -> None:
         """Play against benchmark static opponent."""
         del batch
-        rewards = {"actor": 0, "critic": 0}
+        rewards = {"actor": 0.0, "critic": 0.0}
         for opponent_name, opponent in self.opponents.items():
             self.val_env.get_wrapper_attr("set_opponent")(opponent)
             # eval actor
@@ -147,15 +147,16 @@ class AlphaGo(LightningModule):
                 )
                 terminated, truncated = False, False
                 while not (terminated or truncated):
-                    action = agent.get_action(self.val_env)
+                    # gymnasium 1.x wrappers no longer forward attributes, agents need the raw env
+                    action = agent.get_action(self.val_env.unwrapped)  # type: ignore[operator]
                     _, _, terminated, truncated, info = self.val_env.step(action)
                 self.log(
                     f"{agent_name}_reward_{opponent_name}",
-                    torch.tensor(info["episode"]["r"].item()),
+                    torch.tensor(float(info["episode"]["r"])),
                     prog_bar=False,
                     batch_size=1,
                 )
-                rewards[agent_name] += info["episode"]["r"].item()
+                rewards[agent_name] += float(info["episode"]["r"])
         for agent_name, reward in rewards.items():
             self.log(
                 f"{agent_name}_reward",

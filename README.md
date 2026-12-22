@@ -116,16 +116,10 @@ LitRL is optimized for code readability and expandability. It also provides a st
 
 ## Get Started
 
+LitRL requires Python 3.13.
+
 ```bash
 pip install LitRL[torchrl]
-```
-
-TorchRL may not be found in PyPI depending on your Python version/OS. If that occurs,
- you can download the package using:
-
-```bash
-bash scripts/install_torchrl
-pip install LitRL
 ```
 
 ## Run demo locally

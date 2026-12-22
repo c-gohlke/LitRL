@@ -1,6 +1,8 @@
+from typing import SupportsFloat
+
 import gymnasium as gym
 from gymnasium.core import ActType, ObsType
-from gymnasium.wrappers.transform_reward import TransformReward
+from gymnasium.wrappers import TransformReward
 
 
 class ClipRewardWrapper(TransformReward):
@@ -10,7 +12,7 @@ class ClipRewardWrapper(TransformReward):
         min_reward: float = -float("inf"),
         max_reward: float = float("inf"),
     ) -> None:
-        def transform_reward(reward: float) -> float:
-            return max(min(reward, max_reward), min_reward)
+        def transform_reward(reward: SupportsFloat) -> SupportsFloat:
+            return max(min(float(reward), max_reward), min_reward)
 
         super().__init__(env, transform_reward)

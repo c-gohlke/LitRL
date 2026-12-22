@@ -1,9 +1,7 @@
 install-lint:
 	pip install --upgrade pip
-	bash scripts/install_torchrl.sh
-	pip install -e ".[lint]"
+	pip install -e ".[torchrl,lint]"
 
 install-test:
 	pip install --upgrade pip
-	bash scripts/install_torchrl.sh
-	pip install -e ".[test]"
+	pip install -e ".[torchrl,test]"

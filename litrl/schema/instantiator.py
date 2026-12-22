@@ -81,7 +81,7 @@ class InstantiatorClass(Generic[InstanceClass]):
                 )
 
     def to_dict(self, pydantic_model: RootModel[Any]) -> dict[str, Any]:
-        return pydantic_model.model_dump(exclude="_target_")  # type: ignore[no-any-return]
+        return pydantic_model.model_dump(exclude={"_target_"})  # type: ignore[no-any-return]
 
     def instantiate(self, *, _recursive_: bool | None = None, **kwargs: dict[str, Any]) -> InstanceClass:
         pydantic_model = RootModel(root=self)

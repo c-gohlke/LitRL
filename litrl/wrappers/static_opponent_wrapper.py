@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, Union
 
+import gymnasium as gym
 import numpy as np
 from pettingzoo.utils.wrappers import BaseWrapper
 
@@ -19,9 +20,13 @@ AgentType = TypeVar(
 
 class StaticOpponentWrapper(
     BaseWrapper[AgentID, ObsType, ActType],  # type: ignore[misc]
+    gym.Env[ObsType, ActType],
     Generic[ObsType, ActType, AgentType],
 ):
-    """Used to use MultiAgent environments (e.g. connect4) with the same API as farama's gym."""
+    """Used to use MultiAgent environments (e.g. connect4) with the same API as farama's gym.
+
+    It also subclasses `gym.Env` because gymnasium wrappers refuse to wrap anything else.
+    """
 
     def __init__(
         self,
@@ -29,7 +34,7 @@ class StaticOpponentWrapper(
         opponent: AgentType | None = None,
     ) -> None:
         super().__init__(env=env)
-        self._opponent: AgentType = opponent if opponent is not None else RandomMultiAgent()
+        self._opponent: AgentType = opponent if opponent is not None else RandomMultiAgent()  # type: ignore[assignment]
         self._agent_started: bool
         self._np_random: np.random.Generator
 
@@ -42,6 +47,16 @@ class StaticOpponentWrapper(
         except AttributeError as e:
             message = f"wrapper {self.__class__.__name__} has no attribute {name!r}"
             raise AttributeError(message) from e
+
+    @property
+    def render_mode(self) -> str | None:  # type: ignore[override]
+        """Forward to the wrapped env, otherwise `gym.Env.render_mode = None` would shadow it."""
+        return self.env.render_mode  # type: ignore[no-any-return]
+
+    @property
+    def metadata(self) -> dict[str, Any]:  # type: ignore[override]
+        """Forward to the wrapped env, otherwise the empty `gym.Env.metadata` would shadow it."""
+        return self.env.metadata  # type: ignore[no-any-return]
 
     @property
     def opponent(self) -> AgentType:
@@ -60,14 +75,14 @@ class StaticOpponentWrapper(
         return "player_0" if self._agent_started else "player_1"
 
     @property
-    def action_space(self) -> Space[ActType]:
+    def action_space(self) -> Space[ActType]:  # type: ignore[override]
         return self.env.action_space(self._agent_name)  # type: ignore[no-any-return]
 
     @property
-    def observation_space(self) -> Space[ObsType]:
+    def observation_space(self) -> Space[ObsType]:  # type: ignore[override]
         return self.env.observation_space(self._agent_name)["observation"]  # type: ignore[no-any-return]
 
-    def step(
+    def step(  # type: ignore[override]
         self,
         action: ActType,
         *,
@@ -92,12 +107,12 @@ class StaticOpponentWrapper(
         )
 
     def _opponent_step(self) -> None:
-        action = self._opponent.get_action(self.unwrapped)
+        action = self._opponent.get_action(self.unwrapped)  # type: ignore[arg-type]
         super().step(action)
         if self.render_mode is not None:
             self.render()
 
-    def reset(
+    def reset(  # type: ignore[override]
         self,
         seed: int | None = None,
         options: dict[Any, Any] | None = None,
@@ -105,8 +120,8 @@ class StaticOpponentWrapper(
         if seed is not None:
             self._np_random = np.random.default_rng(seed)
 
-        super().reset(seed, options)
-        self._agent_started = self._np_random.choice([True, False])
+        super().reset(seed=seed, options=options)
+        self._agent_started = bool(self._np_random.choice([True, False]))
         if seed is not None:
             self.env.action_space(self._agent_name).seed(seed)
             self.env.action_space(self._opponent_name).seed(seed)

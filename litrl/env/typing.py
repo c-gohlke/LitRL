@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import warnings
 from abc import ABC
 from typing import (
     TYPE_CHECKING,
@@ -15,10 +14,6 @@ from typing import (
     get_args,
     runtime_checkable,
 )
-
-with warnings.catch_warnings():
-    warnings.filterwarnings(action="ignore", category=DeprecationWarning)
-    from nptyping import Shape
 
 from typing_extensions import TypedDict
 
@@ -39,7 +34,7 @@ ObsType = TypeVar("ObsType")
 MaskType = TypeVar("MaskType")
 ObsType_co = TypeVar("ObsType_co", covariant=True)
 
-ObsShape = TypeVar("ObsShape", bound=Shape)
+ObsShape = TypeVar("ObsShape")
 MaskShape = TypeVar("MaskShape")
 AgentID = TypeVar("AgentID")
 PETTINGZOO_IDS = cast(List[PettingZooId], get_args(PettingZooId))

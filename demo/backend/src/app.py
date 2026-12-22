@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
-from gymnasium.wrappers.record_video import RecordVideo
+from gymnasium.wrappers import RecordVideo
 from loguru import logger
 
 from litrl.algo.mcts.agent import MCTSAgent
@@ -104,24 +104,23 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         env_id: GymId,
     ) -> StreamingResponse:
         env = make(id=env_id, render_mode="rgb_array")
+        video_name = f"{env_id}-random-agent"
         env = RecordVideo(
             env=env,
             video_folder="tmp",
+            episode_trigger=lambda _: True,
+            name_prefix=video_name,
         )
         env.reset(seed=123)
-
-        if env.video_recorder is None:
-            msg = "env.video_recorder is None"
-            raise ValueError(msg)
 
         agent = RandomAgent[Any, Any]()
         terminated, truncated = False, False
         while not (terminated or truncated):
             action = agent.get_action(env=env)  # type: ignore[arg-type]
             _, _, terminated, truncated, _ = env.step(action=action)
-            env.render()
-        env.video_recorder.close()
-        return stream_mp4(mp4_path=Path(env.video_recorder.path))
+        video_folder = Path(env.video_folder)
+        env.close()  # writes the recording to disk
+        return stream_mp4(mp4_path=video_folder.joinpath(f"{video_name}-episode-0.mp4"))
 
     @app.exception_handler(exc_class_or_status_code=RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:

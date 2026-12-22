@@ -82,7 +82,7 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
             ),
         )  # pylint: disable=no-member
         obs = next_obs
-    experience: Experience = torch.stack(experience_list)  # type: ignore[arg-type]
+    experience: Experience = torch.stack(experience_list)  # type: ignore[assignment,arg-type]
     upload_to_huggingface(experience)
     return experience
 
