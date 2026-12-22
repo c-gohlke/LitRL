@@ -1,8 +1,4 @@
 # Project Metadata
-[build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "litrl"
 version = "0.0.24"
@@ -11,7 +7,7 @@ authors = [
 ]
 description = "Implementation of RL algorithms in PyTorch Lightning"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 keywords = [
   "pytorch",
   "reinforcement-learning",
@@ -23,10 +19,9 @@ keywords = [
 ]
 classifiers = [
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
@@ -40,32 +35,36 @@ classifiers = [
 ]
 dependencies = [
   "swig==4.1.1",
-  "Pillow==10.2.0",
-  "lightning==2.1.2",
+  "lightning==2.6.1",
   "hydra-core==1.3.2",
   "nptyping==2.5.0",
   "gymnasium[box2d]==0.29.1",
   "loguru==0.7.2",
   "pettingzoo==1.24.2",
-  "pygame==2.5.2",
+  "pygame==2.6.1",
   "python-dateutil==2.8.2",
-  "onnxruntime==1.16.3",
-  "scipy==1.10.1",
+  "onnxruntime==1.24.2",
+  "scipy==1.17.0",
   "huggingface-hub==0.19.4",
-  "mlflow==2.9.2",
+  "mlflow==3.10.0",
   "stable-baselines3==2.2.1",
-  "pydantic==2.5.2",
+  "pydantic==2.12.5",
   "moviepy==1.0.3",
-  "onnx==1.15.0",
   "pyrootutils==1.0.4",
   "torchsnapshot==0.1.0",
-  "torchmetrics==1.3.0"
+  "torchmetrics==1.3.0",
+  "pillow==12.1.1",
+  "pydantic==2.12.5",
+  "mlflow==3.10.0",
+  "tensordict==0.11.0",
+  "torchrl>=0.11.1",
 ]
 
 [project.optional-dependencies]
 torchrl = [
-  "torchrl==0.2.1",
-  "tensordict==0.2.1"
+  "torchrl==0.11.1",
+  "tensordict==0.11.0"
+  
 ]
 dev = [
   "commitizen==3.13.0",
@@ -189,3 +188,16 @@ disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
 ## BLACK
 [tool.black]
 line_length = 120
+
+[tool.uv.workspace]
+members = [
+    ".",
+]
+
+[tool.uv.sources]
+litrl = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "litrl",
+]

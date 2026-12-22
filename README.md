@@ -111,9 +111,7 @@
     </tr>
 </table>
 
-LitRL is optimized for code readability and expandability. It also provides a structure
-
- for Reinforcement Learning research.
+LitRL is optimized for code readability and expandability. It also provides a structure for Reinforcement Learning research.
 
 ## Get Started
 
@@ -156,8 +154,16 @@ pip install -e .
 ## Train
 
 ```bash
-python -m litrl model=sac env=cartpole trainer.limit_train_batches=500
+uv run -m litrl model=sac env=cartpole trainer.limit_train_batches=500
 ```
+
+## Contributing
+
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+brew install cmake
+
+uv run pip install .
 
 ## Acknowledgments
 
