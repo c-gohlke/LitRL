@@ -1,6 +1,7 @@
 import pytest
 
 from litrl.algo.mcts.agent import MCTSAgent
+from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
@@ -96,3 +97,25 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         assert agent.mcts.root.depth == 1
         assert agent.mcts.root.visits > 0
         assert agent.mcts.root.visits < simulations
+
+    @pytest.mark.parametrize("n_steps", [1, 2])
+    def test_agent_reset_restores_root_perspective(
+        self,
+        connect_four: ConnectFour,
+        n_steps: int,
+        simulations: int = 20,
+    ) -> None:
+        """After a reset the rewards must be scored for the player to move at the game root again."""
+        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        agent = MCTSAgent(mcts_config)
+        for _ in range(n_steps):
+            agent.step(connect_four, agent.get_action(connect_four))
+        assert agent.mcts is not None
+        backpropagate = agent.mcts.cfg.backpropagate_strategy
+        assert isinstance(backpropagate, VanillaBackpropagate)
+        assert backpropagate.root_depth == n_steps
+
+        agent.reset(connect_four)
+        assert agent.mcts.root is agent.game_root
+        assert agent.mcts.root.depth == 0
+        assert backpropagate.root_depth == 0
