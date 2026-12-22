@@ -92,13 +92,6 @@ npm install --prefix demo/frontend
 npm run dev --prefix demo/frontend
 ```
 
-## Swig problems
-
-```bash
-uv pip install swig
-uv sync
-```
-
 ## Train
 
 ```bash
