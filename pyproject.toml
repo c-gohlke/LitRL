@@ -74,7 +74,6 @@ lint = [
   "mypy==2.5.0",
   "ruff==0.1.7",
   "black==23.11.0",
-  "vulture==2.11",
   "pylint==3.0.2",
   "types-python-dateutil==2.8.19.20240106",
   "types-PyYAML==6.0.12.12",
@@ -92,7 +91,6 @@ test = [
   "types-PyYAML==6.0.12.12",
   "types-requests==2.31.0.20240106",
   "pytest-cov==7.1.0",
-  "vulture==2.11",
   "pytest-html==4.2.0",
   "nbmake==1.5.5",
   "litrl[demo]",
@@ -115,7 +113,6 @@ include = ["litrl*"]
 
 [tool.commitizen]
 version = "0.0.24"
-update_changelog_on_bump = true
 version_files = [
     "litrl/_version.py:__version__",
     "pyproject.toml:version"
