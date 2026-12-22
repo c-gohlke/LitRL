@@ -18,7 +18,7 @@ EdgeType = TypeVar("EdgeType", Edge, None)
 @dataclass
 class Stats:
     visit_distribution: list[int]
-    scores: list[float]
+    mean_reward: list[float]
     root_value: float
 
 
@@ -67,7 +67,7 @@ class Node(Generic[EdgeType], ABC):
     def get_stats(self, actions: list[int]) -> Stats:
         """Summarise the search below this node for the given actions.
 
-        Actions without an edge (illegal moves) or without visits get a visit share and a score of 0.
+        Actions without an edge (illegal moves) or without visits get a visit share and a mean reward of 0.
         """
         visits = np.array(
             [self.edges[action].visits if action in self.edges else 0 for action in actions],
@@ -81,13 +81,13 @@ class Node(Generic[EdgeType], ABC):
         if total_visits == 0:
             return Stats(
                 visit_distribution=np.zeros_like(visits).tolist(),
-                scores=np.zeros_like(rewards).tolist(),
+                mean_reward=np.zeros_like(rewards).tolist(),
                 root_value=0.0,
             )
-        scores = np.divide(rewards, visits, out=np.zeros_like(rewards), where=visits > 0)
+        mean_reward = np.divide(rewards, visits, out=np.zeros_like(rewards), where=visits > 0)
         return Stats(
             visit_distribution=(visits / total_visits).tolist(),
-            scores=scores.tolist(),
+            mean_reward=mean_reward.tolist(),
             root_value=float(self.reward_sum) / total_visits,
         )
 

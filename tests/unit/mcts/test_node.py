@@ -42,7 +42,7 @@ class TestMCTS(NodeFixtures):
         total_visits = sum(actions)
         assert stats.visit_distribution == pytest.approx([action / total_visits for action in actions])
         assert sum(stats.visit_distribution) == pytest.approx(1)
-        assert stats.scores == pytest.approx([0, *[0.5] * 6])
+        assert stats.mean_reward == pytest.approx([0, *[0.5] * 6])
         assert stats.root_value == pytest.approx(0.5)
 
     @pytest.mark.parametrize("connect_four", ["full_board0_p0"], indirect=["connect_four"])
@@ -52,11 +52,11 @@ class TestMCTS(NodeFixtures):
             edge.reward_sum = 1
         stats = expanded_root.get_stats(list(range(7)))
         assert stats.visit_distribution[0] == 0
-        assert stats.scores[0] == 0
+        assert stats.mean_reward[0] == 0
         assert sum(stats.visit_distribution) == pytest.approx(1)
 
     def test_get_stats_unvisited(self, expanded_root: Root) -> None:
         stats = expanded_root.get_stats(list(range(7)))
         assert stats.visit_distribution == [0] * 7
-        assert stats.scores == [0] * 7
+        assert stats.mean_reward == [0] * 7
         assert stats.root_value == 0
