@@ -1,1 +1,0 @@
-.venv.python313/bin/python -m pip freeze > requirements.txt
