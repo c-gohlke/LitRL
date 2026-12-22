@@ -5,7 +5,7 @@
         <td>Compatibility</td>
         <td>
             <a href="https://pypi.org/project/litrl/" target="_blank">
-                <img src="https://img.shields.io/pypi/pyversions/litrl?color=%2334D058" alt="Python">
+                <img src="https://img.shields.io/pypi/pyversions/litrl.svg?color=%2334D058" alt="Python">
             </a>
             <a href="https://pypi.org/project/litrl/" target="_blank">
                 <img src="https://img.shields.io/pypi/v/litrl.svg?color=%2334D058" alt="Pypi">
@@ -40,7 +40,7 @@
         <td>
             <a href="https://pypi.org/project/litrl/" target="_blank">
                 <img
-                src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058"
+                src="https://img.shields.io/pypi/l/litrl?color=%2334D058"
                 alt="License">
             </a>
         </td>
