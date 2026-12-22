@@ -60,7 +60,7 @@ class HuggingfaceCallback(ModelCheckpoint):
             mode=mode,
             monitor=monitor,
             dirpath=local_path,
-            filename="{val_reward:.2f}|{epoch}|{step}",
+            filename="{val_reward:.2f}__{epoch}__{step}",  # "|" is not a legal filename character on Windows
             **kwargs,
         )
         self.model_name = model_name
@@ -293,7 +293,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         if self.best_model_path == "":
             logger.error("Best model not found")
             return
-        best_metrics = Path(self.best_model_path).stem.split("|")  # ['val_reward=-51.24', 'epoch=1', 'step=3000']
+        best_metrics = Path(self.best_model_path).stem.split("__")  # ['val_reward=-51.24', 'epoch=1', 'step=3000']
         logger.debug(best_metrics)
         best_epoch = best_metrics[1].strip("epoch=")
 

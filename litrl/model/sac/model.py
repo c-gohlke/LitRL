@@ -11,7 +11,7 @@ import torch.nn.functional as F
 from gymnasium.spaces import Box, Discrete
 from lightning.pytorch.core.optimizer import LightningOptimizer
 from loguru import logger
-from tensordict import tensorclass
+from tensordict import TensorDictBase, tensorclass
 from torch import nn
 from torch.distributions.categorical import Categorical
 from torchmetrics import MeanSquaredError
@@ -216,7 +216,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             truncated=torch.tensor(truncated, dtype=torch.int8).unsqueeze(0),
             batch_size=(1,),
         )
-        self.buffer.extend(experience)  # pylint: disable=no-member
+        self.buffer.extend(experience.to_tensordict())  # type: ignore[attr-defined]  # pylint: disable=no-member
         if terminated or truncated:
             episode_reward = torch.tensor(float(info["episode"]["r"]))
             next_obs, info = self.reset(self.env)
@@ -260,7 +260,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
                 prog_bar=True,
             )
 
-    def training_step(self, batch: Experience, _: int) -> None:
+    def training_step(self, tensordict: TensorDictBase, _: int) -> None:
+        # The buffer stores plain tensordicts: torchrl can neither sample nor checkpoint tensorclass storage.
+        batch = Experience.from_tensordict(tensordict.exclude("index"))  # type: ignore[attr-defined]
         optimizers = cast(List[LightningOptimizer], self.optimizers())
         actor_optimizer, critic_optimizer, alpha_optimizer = optimizers
         self.acquire_experience()
@@ -273,7 +275,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             action_probs: torch.Tensor = Categorical(logits=logits).probs
             action_values = next_q - self.alpha * log_prob
             next_q_target = (action_probs * action_values).sum(1)  # weighted averaging
-            q_target = batch.reward + (1 - batch.terminated) * self.cfg.gamma * next_q_target  # type: ignore[operator]
+            q_target = batch.reward + (1 - batch.terminated) * self.cfg.gamma * next_q_target
 
         q1: torch.Tensor = self.critic.q1(batch.obs)
         q1 = q1.gather(1, batch.action.unsqueeze(1)).squeeze(1)
