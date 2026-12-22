@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Start one org agent in the current directory. Run by org/launch.sh inside a tmux pane.
+# Needs ORG_AGENT (chief, r1, r2, ...), ORG_DIR and ORG_SESSION in the environment.
+set -euo pipefail
+
+: "${ORG_AGENT:?ORG_AGENT is not set}"
+: "${ORG_DIR:?ORG_DIR is not set}"
+: "${ORG_SESSION:?ORG_SESSION is not set}"
+
+org_src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export ORG_BIN="$org_src/bin"
+
+if [[ "$ORG_AGENT" == "chief" ]]; then
+    role="chief"
+else
+    role="researcher"
+fi
+
+prompt="$(cat "$org_src/roles/$role.md")
+
+$(cat "$org_src/program.md")
+
+# Your place in the org
+
+- Your agent name (ORG_AGENT): $ORG_AGENT
+- Your worktree: $PWD
+- Your branch: org/$ORG_AGENT
+- Shared org directory (ORG_DIR): $ORG_DIR
+- Helper scripts (ORG_BIN): $ORG_BIN
+- Agents in this org: ${ORG_AGENTS:-unknown}"
+
+# ORG_AGENT_CMD and ORG_CLAUDE_ARGS are split on spaces on purpose, so they can carry flags.
+# shellcheck disable=SC2086
+exec ${ORG_AGENT_CMD:-claude} \
+    --name "org-$ORG_AGENT" \
+    --add-dir "$ORG_DIR" \
+    --append-system-prompt "$prompt" \
+    ${ORG_CLAUDE_ARGS:-}

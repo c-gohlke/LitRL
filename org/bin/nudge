@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Type a one-line message into another org agent's tmux pane.
+# Usage: nudge <agent> <message...>
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+    echo "usage: nudge <agent> <message...>" >&2
+    exit 2
+fi
+
+: "${ORG_SESSION:?ORG_SESSION is not set}"
+
+target="$1"
+shift
+message="[from ${ORG_AGENT:-human}] $*"
+
+pane="$(tmux list-panes -s -t "$ORG_SESSION" -F '#{@agent} #{pane_id}' | awk -v a="$target" '$1 == a { print $2; exit }')"
+if [[ -z "$pane" ]]; then
+    echo "nudge: no pane for agent '$target' in tmux session '$ORG_SESSION'" >&2
+    exit 1
+fi
+
+tmux send-keys -t "$pane" -l -- "$message"
+# The agent's input box needs a moment to take the text before Enter submits it.
+sleep 0.5
+tmux send-keys -t "$pane" Enter
