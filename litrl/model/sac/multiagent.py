@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from loguru import logger
 
-from litrl.common.agent import RandomAgent
 from litrl.env.typing import OpponentEnv
 from litrl.model.sac.model import Sac
 from litrl.model.sac.multi_agent import SacMultiAgent, SacStochasticAgent
 from litrl.schema.model import ModelConfigSchema
+
+if TYPE_CHECKING:
+    from litrl.common.agent import Agent
 
 EnvType = OpponentEnv[Any, Any]
 
@@ -25,19 +27,20 @@ class MaSac(Sac[MultiagentConfigSchema]):
     ) -> None:
         super().__init__(cfg)
 
-    def get_opponent(self, env: EnvType) -> SacMultiAgent | RandomAgent[Any, Any]:
+    def get_opponent(self, env: EnvType) -> Agent[Any, Any]:
         return env.get_wrapper_attr("opponent")  # type: ignore[no-any-return]
 
     def update_actor(self, env: EnvType) -> None:
         opponent = self.get_opponent(env)
-        if isinstance(opponent, RandomAgent):
-            logger.info("updating random opponent to SAC agent")
-            env.get_wrapper_attr("set_opponent")(
-                SacStochasticAgent(deepcopy(self.actor)),
-            )
+        if isinstance(opponent, SacMultiAgent):
+            logger.info("Updating the opponent")
+            opponent.update(deepcopy(self.actor))
             return
-        logger.info("Updating the opponent")
-        opponent.update(deepcopy(self.actor))
+        # Any other opponent (the default is a random one) cannot take the actor, so it is replaced.
+        logger.info(f"replacing opponent {opponent} with a SAC agent")
+        env.get_wrapper_attr("set_opponent")(
+            SacStochasticAgent(deepcopy(self.actor)),
+        )
 
     def update_train_opponent_if_good_training_performance(self) -> None:
         score = self.train_reward_metric.compute()
