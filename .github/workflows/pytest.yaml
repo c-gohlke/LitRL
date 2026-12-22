@@ -1,8 +1,13 @@
 name: Pytest
-on: 
+on:
   push:
-    tags-ignore:
-      - "*"
+    branches:
+      - "**"
+
+env:
+  # Public Hugging Face repos the tests read from; no token is needed for that.
+  HF_MODEL_REPO: c-gohlke/LitRL
+  HF_DATASET_REPO: c-gohlke/LitRL
 
 jobs:
   test:
@@ -10,11 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         os: ["ubuntu-latest", "macos-latest", "windows-latest"]
-        python-version: ["3.8", "3.9", "3.10", "3.11"]
+        python-version: ["3.13"]
     name: "Test Python ${{ matrix.python-version }} on ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: set up python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
@@ -26,17 +31,23 @@ jobs:
       - name: Run tests
         run: python -m scripts.test.test_pipeline
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
   colab:
     name: "Test Colab notebooks Python"
     runs-on: "ubuntu-latest"
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - name: set up python "3.13"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: 'pip'
       - name: Install python dependencies
+        # Installing the checkout first makes the notebook's own `pip install litrl[torchrl]` a no-op,
+        # so the notebook is tested against this commit instead of the last PyPI release.
         run: |
-          pip install pytest==7.4.6
-          pip install nbmake==1.4.6
+          make install-test
       - name: Run tests
         run: python -m scripts.test.test_colab

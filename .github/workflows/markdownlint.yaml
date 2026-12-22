@@ -1,8 +1,8 @@
 name: Lint Markdown
 on: 
   push:
-    tags-ignore:
-      - "*"
+    branches:
+      - "**"
 
 jobs:
   build:
