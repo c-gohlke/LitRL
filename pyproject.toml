@@ -1,8 +1,4 @@
 # Project Metadata
-[build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "litrl"
 version = "0.0.24"
@@ -55,7 +51,9 @@ dependencies = [
   "onnx==1.19.0",
   "onnxscript==0.7.2",
   "pyrootutils==1.0.4",
-  "torchmetrics==1.9.0"
+  "torchmetrics==1.9.0",
+  "tensordict==0.15.7",
+  "torchrl==0.15.0",
 ]
 
 [project.optional-dependencies]
@@ -184,3 +182,16 @@ disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
 ## BLACK
 [tool.black]
 line_length = 120
+
+[tool.uv.workspace]
+members = [
+    ".",
+]
+
+[tool.uv.sources]
+litrl = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "litrl",
+]
