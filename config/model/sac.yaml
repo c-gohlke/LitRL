@@ -8,7 +8,7 @@ cfg:
   n_hidden_layers: 2
   epsilon: 0
   tau: 0.005
-  target_entropy: null # null: 0.89 * log(n_actions), a fraction of the maximum entropy of a discrete policy
+  target_entropy_scale: 0.89 # entropy target as a fraction of the maximum, log(n_actions)
   buffer:
     batch_size: 256
     max_size: 1e6

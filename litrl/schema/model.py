@@ -31,10 +31,10 @@ class ModelConfigSchema(Generic[EnvType]):
     buffer: BufferSchema
     env_fabric: EnvSchema[EnvType]
     val_env_fabric: EnvSchema[EnvType]
+    target_entropy_scale: float
     warm_start_steps: Optional[int] = None  # noqa: UP007
     epsilon: Optional[float] = None  # noqa: UP007
     gamma: Optional[float] = None  # noqa: UP007
-    target_entropy: Optional[float] = None  # noqa: UP007
     tau: Optional[float] = None  # noqa: UP007
 
     @field_validator("lr")
