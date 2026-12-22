@@ -25,7 +25,8 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -173,3 +174,11 @@ disable = "C,W,E,F,R0901,R0902,R0903,R0913,R0914"
 ## BLACK
 [tool.black]
 line_length = 120
+
+## UV
+[tool.uv]
+# Only Linux and macOS are supported, so the lockfile is not resolved for other platforms.
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'darwin'",
+]
