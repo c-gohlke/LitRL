@@ -30,20 +30,14 @@ jobs:
       HF_FRONTEND_STATIC_REPO: c-gohlke/LitRL-Demo-Static
     steps:
       - uses: actions/checkout@v4
-      - name: set up python 3.13
-        uses: actions/setup-python@v5
+      - name: set up uv with python 3.13
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.13"
-          cache: 'pip'
-      - name: Install python dependencies
-        run: |
-          pip install --upgrade pip
-          pip install huggingface-hub==2.8.0
-          pip install pyrootutils==1.0.4
       - name: Deploy Backend
         env:
           HUGGINGFACE_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
-        run: python -m scripts.huggingface.deploy_backend
+        run: uv run --no-project --with huggingface-hub==2.8.0 --with pyrootutils==1.0.4 python -m scripts.huggingface.deploy_backend
       - name: Build Frontend
         run: |
           npm install --prefix demo/frontend
@@ -51,7 +45,7 @@ jobs:
       - name: Deploy Frontend
         env:
           HUGGINGFACE_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
-        run: python -m scripts.huggingface.deploy_frontend
+        run: uv run --no-project --with huggingface-hub==2.8.0 --with pyrootutils==1.0.4 python -m scripts.huggingface.deploy_frontend
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact

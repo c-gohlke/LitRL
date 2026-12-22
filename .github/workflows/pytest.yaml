@@ -20,16 +20,16 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: set up python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - name: set up uv with python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-          cache: 'pip'
+          enable-cache: true
       - name: Install python dependencies
         run: |
           make install-test
       - name: Run tests
-        run: python -m scripts.test.test_pipeline
+        run: uv run --no-sync python -m scripts.test.test_pipeline
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5
         with:
@@ -39,15 +39,16 @@ jobs:
     runs-on: "ubuntu-latest"
     steps:
       - uses: actions/checkout@v4
-      - name: set up python "3.13"
-        uses: actions/setup-python@v5
+      - name: set up uv with python "3.13"
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.13"
-          cache: 'pip'
+          enable-cache: true
       - name: Install python dependencies
-        # Installing the checkout first makes the notebook's own `pip install litrl[torchrl]` a no-op,
-        # so the notebook is tested against this commit instead of the last PyPI release.
+        # The notebook's own `!pip install litrl[torchrl]` is there for Colab. The uv environment has no pip,
+        # so that cell cannot replace the checkout: the notebook is tested against this commit, not the last
+        # PyPI release.
         run: |
           make install-test
       - name: Run tests
-        run: python -m scripts.test.test_colab
+        run: uv run --no-sync python -m scripts.test.test_colab

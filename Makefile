@@ -1,11 +1,8 @@
 install-lint:
-	pip install --upgrade pip
-	pip install -e ".[torchrl,lint]"
+	uv sync --locked --extra lint
 
 install-test:
-	pip install --upgrade pip
-	pip install -e ".[torchrl,test]"
+	uv sync --locked --extra test
 
-.venv:
-	uv venv --python 3.13
-	uv run pip install pip .
+install-dev:
+	uv sync --locked --extra dev

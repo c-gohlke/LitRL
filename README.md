@@ -117,13 +117,13 @@ LitRL is optimized for code readability and expandability. It also provides a st
 LitRL requires Python 3.13.
 
 ```bash
-pip install LitRL[torchrl]
+uv pip install "LitRL[torchrl]"
 ```
 
 ## Run demo locally
 
 ```bash
-python demo/backend/run.py
+uv run --extra demo python demo/backend/run.py
 ```
 
 In a separate terminal
@@ -139,9 +139,9 @@ npm run dev --prefix demo/frontend
 
 ## Swig problems
 
-```
-pip install swig
-pip install -e .
+```bash
+uv pip install swig
+uv sync
 ```
 
 ## Train
@@ -152,11 +152,16 @@ uv run -m litrl model=sac env=cartpole trainer.limit_train_batches=500
 
 ## Contributing
 
+LitRL is developed with [uv](https://docs.astral.sh/uv/); `uv.lock` pins every dependency.
+
+```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-
 brew install cmake
+make install-dev
+```
 
-uv run pip install .
+Run anything inside the environment with `uv run`, for example `uv run python -m scripts.test.test_pipeline`.
+After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`.
 
 ## Acknowledgments
 
