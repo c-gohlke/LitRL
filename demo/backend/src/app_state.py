@@ -35,9 +35,10 @@ class AppState:
 
     def __new__(cls: type[AppState]) -> AppState:  # noqa: PYI034
         if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance.setup()
-        return cls._instance
+            instance = super().__new__(cls)
+            instance.setup()
+            cls._instance = instance  # type: ignore[assignment]
+        return cls._instance  # type: ignore[return-value]
 
     def set_config(self, cpu_config: CpuConfig) -> None:
         logger.info(f"new cpu_config: {cpu_config}")

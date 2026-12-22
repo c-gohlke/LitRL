@@ -9,4 +9,9 @@ export default defineConfig({
     svgr(),
     react(),
   ],
+  preview: {
+    // The Hugging Face Space serves the app from <space>.hf.space; without this
+    // `vite preview` answers every request with "403 Blocked request".
+    allowedHosts: ['.hf.space'],
+  },
 })

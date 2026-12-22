@@ -18,7 +18,7 @@ def main(env_name: EnvId, model_name: ModelId, run_id: str) -> None:
     experiment_path = local_path.joinpath(experiment_id)
     snapshot_path = Path(
         snapshot_download(
-            repo_id=os.environ.get("HF_MODEL_REPO"),
+            repo_id=os.environ["HF_MODEL_REPO"],
             allow_patterns=f"{mlruns_path}*",
             repo_type=MODEL_REPO_TYPE,
         ),

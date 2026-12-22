@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING, Any, List, Literal
 if TYPE_CHECKING:
     from typing_extensions import Self, TypeAlias
 
-from nptyping import Shape
+import numpy as np
+import numpy.typing as npt
 from pettingzoo.classic.connect_four_v3 import raw_env as ConnectFourRaw
 
 from litrl.env.typing import MaskedObs, MultiAgentEnv
@@ -17,8 +18,8 @@ if TYPE_CHECKING:
 Board: TypeAlias = List[List[int]]
 FlatBoard: TypeAlias = List[int]
 ConnectFourActType: TypeAlias = int
-ConnectFourObsShape: TypeAlias = Shape["7, 6"]
-ConnectFourMaskShape: TypeAlias = Shape["7"]
+ConnectFourObsShape: TypeAlias = npt.NDArray[np.int8]  # shape (7, 6)
+ConnectFourMaskShape: TypeAlias = npt.NDArray[np.int8]  # shape (7,)
 ConnectFourMaskedObs: TypeAlias = MaskedObs[ConnectFourObsShape, ConnectFourMaskShape]
 ConnectFourAgentID: TypeAlias = Literal["player_0", "player_1"]
 

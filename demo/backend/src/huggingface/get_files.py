@@ -18,7 +18,7 @@ def get_mp4_paths(environments: list[str]) -> dict[str, Path]:
 
 
 def get_best(env: str, filename: str = "demo.mp4") -> Path:
-    hf_api = HfApi(token=os.environ["HUGGINGFACE_TOKEN"])
+    hf_api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))  # the model repo is public; a token is optional
     hf_env_results_path = f"models/{env}/results.yaml"
     local_env_results_path = hf_api.hf_hub_download(
         repo_id=os.environ["HF_MODEL_REPO"],

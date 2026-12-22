@@ -14,17 +14,21 @@ from litrl.env.connect_four import ConnectFour
 
 if TYPE_CHECKING:
     from litrl.algo.mcts.node import Root
+    from litrl.schema.agent import MCTSConfigSchema
 
 
 class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
     def __init__(
         self,
-        cfg: MCTSConfig | None = None,
+        cfg: MCTSConfig | MCTSConfigSchema | None = None,
         *,
         prompt_action: bool = False,
     ) -> None:
         if cfg is None:
             cfg = MCTSConfigBuilder().build()
+        elif not isinstance(cfg, MCTSConfig):
+            # Hydra configs only carry `simulations`; the strategies and seed keep their defaults.
+            cfg = MCTSConfigBuilder().set_simulations(cfg.simulations).build()
         super().__init__()
         self._cfg = cfg
         self._prompt_action = prompt_action

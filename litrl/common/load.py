@@ -44,7 +44,7 @@ def load(
         node: yaml.MappingNode,
         pydantic_model: type[BaseModel],
     ) -> Any:
-        return pydantic_model(**loader.construct_mapping(node, deep=True))  # type: ignore[misc]
+        return pydantic_model(**loader.construct_mapping(node, deep=True))  # type: ignore[arg-type]
 
     from functools import partial
 

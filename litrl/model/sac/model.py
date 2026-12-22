@@ -11,7 +11,7 @@ import torch.nn.functional as F
 from gymnasium.spaces import Box, Discrete
 from lightning.pytorch.core.optimizer import LightningOptimizer
 from loguru import logger
-from tensordict import tensorclass
+from tensordict import TensorDictBase, tensorclass
 from torch import nn
 from torch.distributions.categorical import Categorical
 from torchmetrics import MeanSquaredError
@@ -131,7 +131,7 @@ class Actor(nn.Module):
         logits = self.forward(obs).flatten()
         if mask is not None:
             logits[~mask.bool()] = ILLEGAL_LOGIT
-        return logits.argmax().item()  # type: ignore[no-any-return]
+        return int(logits.argmax().item())
 
 
 @tensorclass
@@ -195,7 +195,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
     @property
     def alpha(self) -> float:
-        return self.log_alpha.exp().item()  # type: ignore[no-any-return]
+        return self.log_alpha.exp().item()
 
     def build_network(self) -> None:
         n_actions, observation_shape = self.get_shapes()
@@ -216,9 +216,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             truncated=torch.tensor(truncated, dtype=torch.int8).unsqueeze(0),
             batch_size=(1,),
         )
-        self.buffer.extend(experience)  # pylint: disable=no-member
+        self.buffer.extend(experience.to_tensordict())  # type: ignore[attr-defined]  # pylint: disable=no-member
         if terminated or truncated:
-            episode_reward = torch.tensor(info["episode"]["r"].item())
+            episode_reward = torch.tensor(float(info["episode"]["r"]))
             next_obs, info = self.reset(self.env)
         else:
             episode_reward = None
@@ -260,7 +260,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
                 prog_bar=True,
             )
 
-    def training_step(self, batch: Experience, _: int) -> None:
+    def training_step(self, tensordict: TensorDictBase, _: int) -> None:
+        # The buffer stores plain tensordicts: torchrl can neither sample nor checkpoint tensorclass storage.
+        batch = Experience.from_tensordict(tensordict.exclude("index"))  # type: ignore[attr-defined]
         optimizers = cast(List[LightningOptimizer], self.optimizers())
         actor_optimizer, critic_optimizer, alpha_optimizer = optimizers
         self.acquire_experience()
@@ -302,7 +304,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
         # ALPHA training
         action_p = action_probs.detach()
-        entropy_error = cast(torch.Tensor, (log_prob + self.target_entropy)).detach()
+        entropy_error = (log_prob + self.target_entropy).detach()
         alpha_loss = (action_p * (-self.log_alpha.exp() * entropy_error)).mean()
         alpha_optimizer.zero_grad()
         self.manual_backward(alpha_loss)
@@ -331,7 +333,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
                 np.int64(action),
             )
 
-        return torch.tensor(info["episode"]["r"].item())
+        return torch.tensor(float(info["episode"]["r"]))
 
     def random_action(self, mask: Mask) -> ActionType:
         return self.env.action_space.sample(mask)
@@ -353,9 +355,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def process_obs(obs: ObsType) -> ProcessedObsType:
         # for flat observation spaces
         if len(obs.shape) == 1:
-            return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)  # type: ignore[no-any-return]
+            return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
         # for breakout
-        return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255  # type: ignore[no-any-return]
+        return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
 
     def polyak_update(
         self,

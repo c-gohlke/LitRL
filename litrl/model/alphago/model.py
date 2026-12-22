@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import pickle  # nosec B403
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, Generator, List, Optional, cast
 
@@ -23,13 +24,14 @@ from litrl.common.huggingface import DATASET_REPO_TYPE
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
+from litrl.model.alphago.experience import Experience
 from litrl.model.alphago.gen_dataset import gen_dataset
 
 if TYPE_CHECKING:
     from lightning.pytorch.utilities.types import OptimizerLRScheduler
+    from tensordict import TensorDictBase
     from torch.utils.data import DataLoader
 
-    from litrl.model.alphago.experience import Experience
     from litrl.schema.model import ModelConfigSchema
 ObsType = npt.NDArray[np.float64]
 Mask = Optional[npt.NDArray[np.int8]]
@@ -80,7 +82,9 @@ class AlphaGo(LightningModule):
     def configure_optimizers(self) -> OptimizerLRScheduler:
         return torch.optim.Adam(self.actor.parameters()), torch.optim.Adam(self.critic.parameters())
 
-    def training_step(self, batch: Experience, _: int) -> None:
+    def training_step(self, tensordict: TensorDictBase, _: int) -> None:
+        # The buffer stores plain tensordicts: torchrl can neither sample nor checkpoint tensorclass storage.
+        batch = Experience.from_tensordict(tensordict.exclude("index"))  # type: ignore[attr-defined]
         actor_optimizer, critic_optimizer = cast(List[torch.optim.Optimizer], self.optimizers())
         predicted_distribution = self.actor(batch.obs.squeeze(1).float())
         target_distribution = batch.visits.squeeze(1)
@@ -113,14 +117,20 @@ class AlphaGo(LightningModule):
         except requests.exceptions.HTTPError:
             experience = gen_dataset(buffer_size=self.cfg.warm_start_steps or 10_000)
         else:
-            with Path(path).open("rb") as f:
-                experience = torch.load(f)
+            try:
+                with Path(path).open("rb") as f:
+                    # The dataset is a pickled tensorclass from our own HF dataset repo, not a plain state dict.
+                    experience = torch.load(f, weights_only=False)  # nosec B614
+            except (AttributeError, pickle.UnpicklingError, RuntimeError):
+                # Datasets pickled with tensordict 0.2 cannot be read by current tensordict releases.
+                logger.warning("Stored MCTS dataset is not readable with this tensordict version, generating a new one")
+                experience = gen_dataset(buffer_size=self.cfg.warm_start_steps or 10_000)
 
         buffer = TensorDictReplayBuffer(
             storage=LazyMemmapStorage(max_size=self.cfg.buffer.max_size),
             batch_size=self.cfg.buffer.batch_size,
         )
-        buffer.extend(experience)
+        buffer.extend(experience.to_tensordict())  # type: ignore[attr-defined]
         return buffer  # type: ignore[no-any-return]
 
     def val_dataloader(self) -> DataLoader[Generator[None, None, None]]:
@@ -129,13 +139,13 @@ class AlphaGo(LightningModule):
 
     @staticmethod
     def process_obs(obs: ObsType) -> ProcessedObsType:
-        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)  # type: ignore[no-any-return]
+        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 
     @torch.no_grad()
     def validation_step(self, batch: Any) -> None:
         """Play against benchmark static opponent."""
         del batch
-        rewards = {"actor": 0, "critic": 0}
+        rewards = {"actor": 0.0, "critic": 0.0}
         for opponent_name, opponent in self.opponents.items():
             self.val_env.get_wrapper_attr("set_opponent")(opponent)
             # eval actor
@@ -147,15 +157,16 @@ class AlphaGo(LightningModule):
                 )
                 terminated, truncated = False, False
                 while not (terminated or truncated):
-                    action = agent.get_action(self.val_env)
+                    # gymnasium 1.x wrappers no longer forward attributes, agents need the raw env
+                    action = agent.get_action(self.val_env.unwrapped)  # type: ignore[operator]
                     _, _, terminated, truncated, info = self.val_env.step(action)
                 self.log(
                     f"{agent_name}_reward_{opponent_name}",
-                    torch.tensor(info["episode"]["r"].item()),
+                    torch.tensor(float(info["episode"]["r"])),
                     prog_bar=False,
                     batch_size=1,
                 )
-                rewards[agent_name] += info["episode"]["r"].item()
+                rewards[agent_name] += float(info["episode"]["r"])
         for agent_name, reward in rewards.items():
             self.log(
                 f"{agent_name}_reward",

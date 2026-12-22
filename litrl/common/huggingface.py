@@ -10,13 +10,13 @@ import git
 import torch
 import yaml
 from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download, metadata_eval_result
+from huggingface_hub.errors import RepositoryNotFoundError
 from huggingface_hub.repocard import metadata_save
-from huggingface_hub.utils._errors import RepositoryNotFoundError
 from hydra.core.hydra_config import HydraConfig
 from lightning.pytorch.callbacks import ModelCheckpoint
 from lightning.pytorch.loggers import MLFlowLogger
 from loguru import logger
-from moviepy.editor import VideoFileClip
+from moviepy import VideoFileClip
 from pydantic import RootModel
 
 from litrl import _version as litrl_version
@@ -60,7 +60,7 @@ class HuggingfaceCallback(ModelCheckpoint):
             mode=mode,
             monitor=monitor,
             dirpath=local_path,
-            filename="{val_reward:.2f}|{epoch}|{step}",
+            filename="{val_reward:.2f}__{epoch}__{step}",  # "|" is not a legal filename character on Windows
             **kwargs,
         )
         self.model_name = model_name
@@ -111,7 +111,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         )
         self.tempdir.mkdir(parents=True, exist_ok=True)
         try:
-            self.mp4_dir = Path(pl_module.val_env.video_folder)
+            self.mp4_dir = Path(pl_module.val_env.video_folder)  # type: ignore[union-attr,arg-type]
         except AttributeError:
             self.mp4_dir = None
 
@@ -242,7 +242,7 @@ class HuggingfaceCallback(ModelCheckpoint):
                 logger.info(msg)
                 return
         else:
-            local_env_results_path = self.tempdir.joinpath("env_results.yaml")
+            local_env_results_path = str(self.tempdir.joinpath("env_results.yaml"))
             results = {}
 
         results[self.model_identifier] = float(self.best_model_score)
@@ -271,7 +271,7 @@ class HuggingfaceCallback(ModelCheckpoint):
                     f,
                 )
         else:
-            local_model_results_path = self.tempdir.joinpath("model_results.yaml")
+            local_model_results_path = str(self.tempdir.joinpath("model_results.yaml"))
             results = {}
         results[self.run_id] = float(self.best_model_score)
         with Path(local_model_results_path).open("w") as f:
@@ -293,7 +293,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         if self.best_model_path == "":
             logger.error("Best model not found")
             return
-        best_metrics = Path(self.best_model_path).stem.split("|")  # ['val_reward=-51.24', 'epoch=1', 'step=3000']
+        best_metrics = Path(self.best_model_path).stem.split("__")  # ['val_reward=-51.24', 'epoch=1', 'step=3000']
         logger.debug(best_metrics)
         best_epoch = best_metrics[1].strip("epoch=")
 
@@ -448,7 +448,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         onnx_path = self.tempdir.joinpath("model.onnx")
         torch.onnx.export(
             model=self.model,
-            args=self.dummy_input,
+            args=(self.dummy_input,),
             f=str(onnx_path),
             input_names=["input"],
             output_names=["output"],

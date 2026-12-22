@@ -1,10 +1,10 @@
-TENSORDICT_VERSION = "0.2.1"
-TORCHRL_VERSION = "0.2.1"
+TENSORDICT_VERSION = "0.15.7"
+TORCHRL_VERSION = "0.15.0"
 
 if __name__ == "__main__":
     import os
 
-    for python in ["python38", "python39", "python310", "python311"]:
+    for python in ["python313"]:
         os.system(f".venv.{python}/bin/pip install --upgrade pip")
         versions = os.popen(f".venv.{python}/bin/pip index versions tensordict").read()
         if TENSORDICT_VERSION in versions:
