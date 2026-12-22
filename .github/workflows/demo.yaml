@@ -18,6 +18,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  model-card:
+    name: "Deploy model card to huggingface"
+    runs-on: "ubuntu-latest"
+    env:
+      HF_MODEL_REPO: c-gohlke/LitRL
+    steps:
+      - uses: actions/checkout@v4
+      - name: set up uv with python 3.13
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+      - name: Deploy Model Card
+        env:
+          HUGGINGFACE_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+        run: uv run --no-project --with huggingface-hub==2.8.0 --with pyrootutils==1.0.4 python -m scripts.huggingface.deploy_model_card
   deploy:
     name: "Deploy demo to huggingface"
     runs-on: "ubuntu-latest"
