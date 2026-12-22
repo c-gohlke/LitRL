@@ -1846,7 +1846,6 @@ dev = [
     { name = "types-pyyaml" },
     { name = "types-requests" },
     { name = "uvicorn" },
-    { name = "vulture" },
 ]
 doc = [
     { name = "myst-parser" },
@@ -1862,7 +1861,6 @@ lint = [
     { name = "types-python-dateutil" },
     { name = "types-pyyaml" },
     { name = "types-requests" },
-    { name = "vulture" },
 ]
 test = [
     { name = "fastapi" },
@@ -1876,7 +1874,6 @@ test = [
     { name = "types-pyyaml" },
     { name = "types-requests" },
     { name = "uvicorn" },
-    { name = "vulture" },
 ]
 torchrl = [
     { name = "tensordict" },
@@ -1935,8 +1932,6 @@ requires-dist = [
     { name = "types-requests", marker = "extra == 'lint'", specifier = "==2.31.0.20240106" },
     { name = "types-requests", marker = "extra == 'test'", specifier = "==2.31.0.20240106" },
     { name = "uvicorn", marker = "extra == 'demo'", specifier = "==0.58.0" },
-    { name = "vulture", marker = "extra == 'lint'", specifier = "==2.11" },
-    { name = "vulture", marker = "extra == 'test'", specifier = "==2.11" },
 ]
 provides-extras = ["torchrl", "dev", "lint", "doc", "test", "demo"]
 
@@ -4516,15 +4511,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2c/8f/89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749/uvicorn-0.58.0.tar.gz", hash = "sha256:fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f", size = 119380, upload-time = "2026-12-16T10:15:27.532Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl", hash = "sha256:438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e", size = 89603, upload-time = "2026-12-16T10:15:26.102Z" },
-]
-
-[[package]]
-name = "vulture"
-version = "2.11"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/da/70/29f296be6353598dfbbdf994f5496e6bf0776be6811c8491611a31aa15da/vulture-2.11.tar.gz", hash = "sha256:f0fbb60bce6511aad87ee0736c502456737490a82d919a44e6d92262cb35f1c2", size = 55532, upload-time = "2024-01-19T19:42:36.772Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/47/13/e7ae7ec4beb4b0b1b26249719adb310e201ac9d020ac01d983d9df8478b0/vulture-2.11-py2.py3-none-any.whl", hash = "sha256:12d745f7710ffbf6aeb8279ba9068a24d4e52e8ed333b8b044035c9d6b823aba", size = 27373, upload-time = "2024-01-19T19:42:34.18Z" },
 ]
 
 [[package]]
