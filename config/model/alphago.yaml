@@ -8,7 +8,7 @@ cfg:
   n_hidden_layers: 2
   epsilon: 0
   tau: 0.005
-  target_entropy: null # - n_actions, or - dimensions of continuous action space
+  target_entropy: null # null: 0.89 * log(n_actions), a fraction of the maximum entropy of a discrete policy
   buffer:
     batch_size: 256
     max_size: 1e6

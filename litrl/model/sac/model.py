@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import warnings
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any, Dict, Generator, Generic, List, Optional, TypeVar, cast
@@ -42,6 +43,20 @@ EnvType = SingleAgentEnv[Any, np.int64]
 
 
 ModelSchemaType = TypeVar("ModelSchemaType", bound=ModelConfigSchema[EnvType])
+
+
+# Fraction of the maximum policy entropy to aim for, the value CleanRL uses for discrete SAC.
+TARGET_ENTROPY_SCALE = 0.89
+
+
+def default_target_entropy(n_actions: int) -> float:
+    """Return the default entropy target for a discrete policy.
+
+    A discrete policy's entropy lies in [0, log(n_actions)], so the target is a fraction of that maximum.
+    The `-n_actions` heuristic is for continuous actions: here it is below any reachable entropy and
+    drives alpha to zero.
+    """
+    return TARGET_ENTROPY_SCALE * math.log(n_actions)
 
 
 def init_module(
@@ -165,7 +180,11 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.val_env = cfg.val_env_fabric.instantiate()
         if not isinstance(self.env.action_space, Discrete):
             raise TypeError
-        self.target_entropy = cfg.target_entropy or -self.env.action_space.n
+        self.target_entropy = (
+            cfg.target_entropy
+            if cfg.target_entropy is not None
+            else default_target_entropy(int(self.env.action_space.n))
+        )
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")
