@@ -41,7 +41,7 @@ def deploy_server(root: Path, api: HfApi) -> None:
             path_in_repo=file,
             path_or_fileobj=root.joinpath("demo", "frontend", file),
         )
-        for file in ["Dockerfile", "package.json"]
+        for file in ["Dockerfile", "package.json", "vite.config.ts"]
     ]
     api.create_commit(
         repo_id=os.environ["HF_FRONTEND_SERVER_REPO"],
