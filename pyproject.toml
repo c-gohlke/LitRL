@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.24"
+version = "0.0.25"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -107,7 +107,7 @@ Demo = "https://huggingface.co/spaces/c-gohlke/LitRL-Demo-Frontend"
 include = ["litrl*"]
 
 [tool.commitizen]
-version = "0.0.24"
+version = "0.0.25"
 version_files = [
     "litrl/_version.py:__version__",
     "pyproject.toml:version"
