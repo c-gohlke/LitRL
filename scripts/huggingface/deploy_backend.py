@@ -3,7 +3,7 @@ if __name__ == "__main__":
 
     import pyrootutils
     from huggingface_hub import CommitOperationAdd, HfApi
-    from huggingface_hub.utils._errors import RepositoryNotFoundError
+    from huggingface_hub.errors import RepositoryNotFoundError
 
     root = pyrootutils.setup_root(search_from=__file__)
     api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
@@ -19,7 +19,7 @@ if __name__ == "__main__":
             os.environ["HF_BACKEND_REPO"],
             repo_type=SPACE_REPO_TYPE,
             space_sdk=SPACE_REPO_SDK,
-            space_secrets=[{"HUGGINGFACE_TOKEN", os.environ.get("HUGGINGFACE_TOKEN")}],
+            space_secrets=[{"key": "HUGGINGFACE_TOKEN", "value": os.environ["HUGGINGFACE_TOKEN"]}],
         )
 
     operations = [
