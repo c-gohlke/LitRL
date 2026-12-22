@@ -33,7 +33,8 @@ Agents never push or open pull requests on their own; `org/chief` is yours to re
 
 ## Running it
 
-Requires `tmux` and the `claude` CLI.
+Requires `tmux` and the `claude` CLI. From a Claude Code session in this repo, the `launch-org` skill
+(`.claude/skills/launch-org/`) runs these steps for you.
 
 ```bash
 org/launch.sh            # chief + 3 researchers

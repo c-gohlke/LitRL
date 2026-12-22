@@ -17,4 +17,5 @@ draft
 local*
 .venv*
 lightning_logs
-.claude/
+.claude/*
+!.claude/skills/
