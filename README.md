@@ -69,9 +69,9 @@
                 src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058"
                 alt="License">
             </a>
-            <a href="http://mypy-lang.org" target="_blank">
+            <a href="https://mypy-lang.org" target="_blank">
                 <img
-                src="http://www.mypy-lang.org/static/mypy_badge.svg"
+                src="https://www.mypy-lang.org/static/mypy_badge.svg"
                 alt="mypy">
             </a>
             <a href="https://github.com/psf/black" target="_blank">
