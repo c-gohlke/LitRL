@@ -19,7 +19,7 @@ from loguru import logger
 from moviepy import VideoFileClip
 from pydantic import RootModel
 
-from litrl import _version as litrl_version
+from litrl._version import __version__
 
 if TYPE_CHECKING:
     from hydra.conf import HydraConf
@@ -430,14 +430,15 @@ class HuggingfaceCallback(ModelCheckpoint):
             "custom-implementation",
             "generic",
         ]
-        repo = git.Repo(search_parent_directories=True)
-        metadata["run_info"] = {
-            "litrl": {
-                "version": litrl_version,
-                "repo_url": repo.remotes.origin.url,
-                "commit_hash": repo.head.object.hexsha,
-            },
-        }
+        litrl_info = {"version": __version__}
+        try:
+            repo = git.Repo(search_parent_directories=True)
+        except git.InvalidGitRepositoryError:
+            logger.info("Not running from a git checkout, the model card will only carry the litrl version")
+        else:
+            litrl_info["repo_url"] = repo.remotes.origin.url
+            litrl_info["commit_hash"] = repo.head.object.hexsha
+        metadata["run_info"] = {"litrl": litrl_info}
         metadata_save(local_path=readme_path, data=metadata)
 
     def _export_onnx_model(
