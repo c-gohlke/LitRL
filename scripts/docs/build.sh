@@ -1,1 +1,0 @@
-make html -C docs
