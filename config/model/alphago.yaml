@@ -8,7 +8,7 @@ cfg:
   n_hidden_layers: 2
   epsilon: 0
   tau: 0.005
-  target_entropy: null # - n_actions, or - dimensions of continuous action space
+  target_entropy_scale: 0.89 # entropy target as a fraction of the maximum, log(n_actions)
   buffer:
     batch_size: 256
     max_size: 1e6

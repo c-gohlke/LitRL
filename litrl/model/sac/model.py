@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import warnings
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any, Dict, Generator, Generic, List, Optional, TypeVar, cast
@@ -165,7 +166,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.val_env = cfg.val_env_fabric.instantiate()
         if not isinstance(self.env.action_space, Discrete):
             raise TypeError
-        self.target_entropy = cfg.target_entropy or -self.env.action_space.n
+        # A discrete policy's entropy lies in [0, log(n_actions)]: aim for a fraction of that maximum.
+        self.target_entropy = cfg.target_entropy_scale * math.log(int(self.env.action_space.n))
         self.seed_all()
         self.obs, info = self.reset(self.env)
         self.mask = info.get("action_mask")

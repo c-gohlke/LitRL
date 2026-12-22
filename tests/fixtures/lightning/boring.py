@@ -24,7 +24,7 @@ class BoringValRewardLoggingActor(BoringModel):
             batch_size=2,
             max_size=2,
         ),
-        target_entropy=0,
+        target_entropy_scale=0,
         env_id="CartPole-v1",
         env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
         val_env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
