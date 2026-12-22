@@ -17,3 +17,4 @@ draft
 local*
 .venv*
 lightning_logs
+.claude/
