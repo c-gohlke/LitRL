@@ -8,7 +8,7 @@ from litrl.type_vars.config import ModelConfigSchemaType
 if TYPE_CHECKING:
     import torch
     from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
-ConfigModelId = Literal["sac", "rainbow", "alphago"]
+ConfigModelId = Literal["sac", "masac", "alphago"]
 
 
 class LitRLModule(LightningModule, ABC, Generic[ModelConfigSchemaType]):

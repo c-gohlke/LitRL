@@ -1,7 +1,7 @@
 defaults:
   - _self_
-  - env: default
-  - model: dqn
+  - env: cartpole
+  - model: sac
   - override hydra/hydra_logging: disabled
   - override hydra/job_logging: disabled  
 
