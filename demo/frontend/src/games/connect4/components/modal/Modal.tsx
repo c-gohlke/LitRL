@@ -7,7 +7,7 @@ import {
   IonSelectOption,
 } from "@ionic/react";
 import { IonRange } from "@ionic/react";
-import { CpuConfig } from "../game/Game";
+import { CpuConfig, DEFAULT_CPU_CONFIG } from "../game/Game";
 import {
   IonSelectCustomEvent,
   SelectChangeEventDetail,
@@ -23,41 +23,13 @@ import {
 
 import "./modal.css";
 
-function handleSelectChange(
-  event: IonSelectCustomEvent<SelectChangeEventDetail>,
-  setOpponent: React.Dispatch<React.SetStateAction<string>>,
-  setCpuConfig: React.Dispatch<React.SetStateAction<CpuConfig>>,
-  setShowMctsConfig: React.Dispatch<React.SetStateAction<boolean>>
-): void {
-  setOpponent(event.detail.value);
-  setCpuConfig((prev: CpuConfig) => ({
-    ...prev,
-    agentType: event.detail.value,
-  }));
-  if (event.detail.value === "mcts") {
-    setShowMctsConfig(true);
-  } else {
-    setShowMctsConfig(false);
-  }
+interface ModalProps {
+  cpuConfig: CpuConfig;
+  setCpuConfig: React.Dispatch<React.SetStateAction<CpuConfig>>;
 }
 
-function handleSelectMctsConfigChange(
-  event: IonSelectCustomEvent<SelectChangeEventDetail>,
-  setRolloutPolicy: React.Dispatch<React.SetStateAction<string>>,
-  setCpuConfig: React.Dispatch<React.SetStateAction<CpuConfig>>
-): void {
-  setRolloutPolicy(event.detail.value);
-  setCpuConfig((prev: CpuConfig) => ({
-    ...prev,
-    rolloutPolicy: event.detail.value,
-  }));
-}
-
-function Modal({ setCpuConfig }: {setCpuConfig: React.Dispatch<React.SetStateAction<CpuConfig>>}) {
-  const [opponent, setOpponent] = React.useState("random");
-  const [showMctsConfig, setShowMctsConfig] = React.useState(false);
-  const [rolloutPolicy, setRolloutPolicy] = React.useState("random");
-  const [simulations, setSimulations] = React.useState(500);
+// The modal shows and edits the game's cpuConfig directly, so what it displays is what is sent to the backend.
+function Modal({ cpuConfig, setCpuConfig }: ModalProps) {
   const modal = useRef<HTMLIonModalElement>(null);
 
   function dismiss() {
@@ -73,13 +45,12 @@ function Modal({ setCpuConfig }: {setCpuConfig: React.Dispatch<React.SetStateAct
               aria-label="Custom range"
               min={50}
               max={5000}
-              value={simulations}
+              value={cpuConfig.simulations ?? DEFAULT_CPU_CONFIG.simulations!}
               pin={true}
               ticks={true}
               snaps={true}
               label="Amount of simulations"
               onIonChange={(event) => {
-                setSimulations(Number(event.detail.value));
                 setCpuConfig((prev: CpuConfig) => ({
                   ...prev,
                   simulations: Number(event.detail.value),
@@ -89,13 +60,16 @@ function Modal({ setCpuConfig }: {setCpuConfig: React.Dispatch<React.SetStateAct
           </IonItem>
           <IonItem>
             <IonSelect
-              value={rolloutPolicy}
+              value={cpuConfig.rolloutPolicy}
               placeholder="Select rollout policy"
               interface="popover"
               onIonChange={(
                 e: IonSelectCustomEvent<SelectChangeEventDetail>
               ) => {
-                handleSelectMctsConfigChange(e, setRolloutPolicy, setCpuConfig);
+                setCpuConfig((prev: CpuConfig) => ({
+                  ...prev,
+                  rolloutPolicy: e.detail.value,
+                }));
               }}
             >
               <IonSelectOption value="random">Random</IonSelectOption>
@@ -122,17 +96,15 @@ function Modal({ setCpuConfig }: {setCpuConfig: React.Dispatch<React.SetStateAct
           <IonList>
             <IonItem>
               <IonSelect
-                value={opponent}
+                value={cpuConfig.agentType}
                 interface="popover"
                 onIonChange={(
                   e: IonSelectCustomEvent<SelectChangeEventDetail>
                 ) => {
-                  handleSelectChange(
-                    e,
-                    setOpponent,
-                    setCpuConfig,
-                    setShowMctsConfig
-                  );
+                  setCpuConfig((prev: CpuConfig) => ({
+                    ...prev,
+                    agentType: e.detail.value,
+                  }));
                 }}
               >
                 <IonSelectOption value="random">Random</IonSelectOption>
@@ -140,7 +112,7 @@ function Modal({ setCpuConfig }: {setCpuConfig: React.Dispatch<React.SetStateAct
                 <IonSelectOption value="sac">SAC</IonSelectOption>
               </IonSelect>
             </IonItem>
-            {showMctsConfig ? <MCTSConfig /> : null}
+            {cpuConfig.agentType === "mcts" ? <MCTSConfig /> : null}
           </IonList>
         </div>
       </IonModal>

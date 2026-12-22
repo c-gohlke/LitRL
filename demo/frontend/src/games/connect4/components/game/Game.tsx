@@ -29,6 +29,12 @@ interface CpuConfig {
   rolloutPolicy?: string | null;
 }
 
+const DEFAULT_CPU_CONFIG: CpuConfig = {
+  agentType: "mcts",
+  simulations: 500,
+  rolloutPolicy: "random",
+};
+
 const leftOffset = 2.5
 const rowOffset = 13.9
 const topOffset = 4
@@ -212,10 +218,7 @@ const Game = () => {
   const [done, setDone] = useState<null | number[][][]>(null);
   const [playerTurn, setPlayerTurn] = useState<number>(1);
   const [cpuProgress, setCpuProgress] = useState(0);
-  const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>({
-    agentType: "mcts",
-    simulations: 500,
-  });
+  const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>(DEFAULT_CPU_CONFIG);
 
   useEffect(() => {
     axios.get(apiUrl + "/connect_four/observe").then((res) => {
@@ -274,11 +277,12 @@ const Game = () => {
         <>
         {setDisks(grid)}
         </>
-        <Modal setCpuConfig={setCpuConfig} />
+        <Modal cpuConfig={cpuConfig} setCpuConfig={setCpuConfig} />
       </div>
     </>
   );
 };
 
 export default Game;
+export { DEFAULT_CPU_CONFIG };
 export type { CpuConfig };
