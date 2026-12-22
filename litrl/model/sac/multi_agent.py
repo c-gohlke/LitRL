@@ -43,8 +43,14 @@ class SacStochasticAgent(SacMultiAgent):
         )
 
 
-class OnnxSacMultiAgent(SacMultiAgent, ABC):
-    def __init__(self, onnx_path: Path | None = None) -> None:
+class OnnxSacMultiAgent(Agent[SacMultiAgentEnv, SacActionType], ABC):
+    """Play with an exported SAC policy.
+
+    Not a `SacMultiAgent`: it holds an ONNX session rather than a torch actor that could be swapped.
+    """
+
+    def __init__(self, onnx_path: Path | None = None, np_random: np.random.Generator | None = None) -> None:
+        super().__init__(np_random)
         if onnx_path is None:
             onnx_path = Path(
                 hf_hub_download(repo_id="c-gohlke/connect4SAC", filename="model.onnx"),  # TODO fix
