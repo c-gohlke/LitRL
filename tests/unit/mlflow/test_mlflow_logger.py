@@ -21,4 +21,4 @@ class TestMLFlow(LightningFixtures):
 
         for path in mlflow_trainer.logger._logged_model_time:
             assert Path(path).exists()
-            assert "temp/tests" in path
+            assert "temp/tests" in Path(path).as_posix()
