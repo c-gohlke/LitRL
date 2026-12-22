@@ -38,11 +38,6 @@
     <tr>
         <td>Contributing</td>
         <td>
-            <a href="https://litrl.readthedocs.io/en/latest/" target="_blank">
-                <img
-                src="https://img.shields.io/readthedocs/litrl?color=%2334D058"
-                alt="Docs">
-            </a>
             <a href="https://pypi.org/project/litrl/" target="_blank">
                 <img
                 src="https://img.shields.io/pypi/l/litrl.svg?color=%2334D058"
