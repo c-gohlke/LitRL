@@ -35,6 +35,7 @@ const topOffset = 4
 const colOffset = 14.8
 const human_player = 1;
 const bot_player = 2;
+const PROGRESS_POLL_MS = 100;
 const apiUrl = import.meta.env.VITE_API_URL; // "https://c-gohlke-litrl-api.hf.space" or "http://0.0.0.0:7860"
 
 async function reset(setGrid: any, setDone: any, setPlayerTurn: any): Promise<void> {//TODO  remove any
@@ -77,8 +78,9 @@ async function sendPlay(
       },
     };
     setProgress(0);
-    let done = false
-    axios.post(
+    let botDone = false;
+    // Turn a failure into a value, so that the polling loop below always ends.
+    const botPlay = axios.post(
       apiUrl + "/connect_four/bot_play",
       {
         agent_type: cpuConfig.agentType,
@@ -86,19 +88,34 @@ async function sendPlay(
         simulations: cpuConfig.simulations,
       },
       config
-    ).then((res)=>{
-      setProgress(1);
-      setGrid(res.data["grid"]);
-      setDone(res.data["done"]);
-      setPlayerTurn(human_player)
-      done = true
-    })
-    const ms = 1
-    while (!done){
-      res = await axios.get(apiUrl + "/connect_four/bot_progress")
-      setProgress(res.data);
-      await new Promise((r)=>setTimeout(r, ms))
+    ).then(
+      (response) => ({ response, error: null }),
+      (error: unknown) => ({ response: null, error }),
+    );
+    botPlay.then(() => { botDone = true; });
+
+    while (!botDone) {
+      await new Promise((r) => setTimeout(r, PROGRESS_POLL_MS));
+      if (botDone) {
+        break;
+      }
+      try {
+        const progress = await axios.get(apiUrl + "/connect_four/bot_progress");
+        setProgress(progress.data);
+      } catch (error) {
+        console.warn("could not read the bot's progress", error); // the bar is cosmetic, keep waiting for the move
+      }
     }
+
+    const { response, error } = await botPlay;
+    if (response === null) {
+      console.error("The bot could not play. Restart the game to continue.", error);
+      setProgress(0);
+      return;
+    }
+    setGrid(response.data["grid"]);
+    setDone(response.data["done"]);
+    setPlayerTurn(human_player);
     setProgress(1);
   }
 }
