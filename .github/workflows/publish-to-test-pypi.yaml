@@ -32,8 +32,6 @@ jobs:
     environment:
       name: pypi
       url: https://pypi.org/p/LitRL
-    permissions:
-      id-token: write  # IMPORTANT: mandatory for trusted publishing
     steps:
       - name: Download all the distributions
         uses: actions/download-artifact@v4
@@ -43,6 +41,10 @@ jobs:
       - name: Publish distribution 📦 to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          # An account-scoped API token: unlike a trusted publisher, it may create the project.
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          # Attestations need trusted publishing.
+          attestations: false
           # main is pushed more often than the version is bumped
           skip-existing: true
   github-release:
@@ -94,9 +96,6 @@ jobs:
       name: test-pypi
       url: https://test.pypi.org/p/LitRL
 
-    permissions:
-      id-token: write  # IMPORTANT: mandatory for trusted publishing
-
     steps:
     - name: Download all the distributions
       uses: actions/download-artifact@v4
@@ -107,4 +106,6 @@ jobs:
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         repository-url: https://test.pypi.org/legacy/
+        password: ${{ secrets.TEST_PYPI_API_TOKEN }}
+        attestations: false
         skip-existing: true
