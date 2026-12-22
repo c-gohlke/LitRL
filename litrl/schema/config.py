@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, Generic, Literal, Optional
+from typing import TYPE_CHECKING, Dict, Generic, Literal, Optional, Union
 
 from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
@@ -9,7 +9,7 @@ from pydantic.dataclasses import dataclass as pydantic_dataclass
 from litrl.env.type_vars import EnvType
 from litrl.model.base_module import LitRLModule
 from litrl.schema.instantiator import InstantiatorClass
-from litrl.schema.model import ModelConfigSchema
+from litrl.schema.model import ModelConfigSchema, MultiagentConfigSchema
 from litrl.schema.trainer import TrainerSchema  # noqa: TCH001
 
 if TYPE_CHECKING:
@@ -22,7 +22,7 @@ class ModelSchema(
     Generic[EnvType],
 ):
     _target_: str
-    cfg: ModelConfigSchema[EnvType]
+    cfg: Union[MultiagentConfigSchema[EnvType], ModelConfigSchema[EnvType]]  # noqa: UP007
     _recursive_: Literal[False] = False
 
 

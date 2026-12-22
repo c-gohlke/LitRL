@@ -8,7 +8,7 @@ from loguru import logger
 from litrl.env.typing import OpponentEnv
 from litrl.model.sac.model import Sac
 from litrl.model.sac.multi_agent import SacMultiAgent, SacStochasticAgent
-from litrl.schema.model import ModelConfigSchema
+from litrl.schema.model import MultiagentConfigSchema
 
 if TYPE_CHECKING:
     from litrl.common.agent import Agent
@@ -16,14 +16,10 @@ if TYPE_CHECKING:
 EnvType = OpponentEnv[Any, Any]
 
 
-class MultiagentConfigSchema(ModelConfigSchema[EnvType]):
-    update_opponent_score: float
-
-
-class MaSac(Sac[MultiagentConfigSchema]):
+class MaSac(Sac[MultiagentConfigSchema[EnvType]]):
     def __init__(
         self,
-        cfg: MultiagentConfigSchema,
+        cfg: MultiagentConfigSchema[EnvType],
     ) -> None:
         super().__init__(cfg)
 
