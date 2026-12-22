@@ -11,7 +11,7 @@
                 <img src="https://img.shields.io/pypi/v/litrl.svg?color=%2334D058" alt="Pypi">
             </a>
             <a href="https://pypi.python.org/pypi/litrl" target="_blank">
-                <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-2334D058" alt="Pypi">
+                <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-%2334D058" alt="OS">
             </a>
         </td>
     </tr>
