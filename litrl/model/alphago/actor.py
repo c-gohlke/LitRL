@@ -14,10 +14,10 @@ class Actor(torch.nn.Module):
             torch.nn.Linear(hidden_size, hidden_size),
             torch.nn.ReLU(),
             torch.nn.Linear(hidden_size, n_actions),
-            torch.nn.Softmax(dim=-1),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Return unnormalised action logits; `CrossEntropyLoss` and the agents apply the softmax."""
         out: torch.Tensor = self.net(x)
         return out
 
@@ -26,7 +26,7 @@ class Actor(torch.nn.Module):
         mask = torch.tensor(obs["action_mask"], dtype=torch.bool)
         out = self.net(torch.tensor(obs["observation"]).float().flatten()).flatten()
         out[~mask] = -float("inf")
-        action: int = out.argmax()
+        action = int(out.argmax().item())
         if not mask[action]:
             msg = "Took illegal action!"
             raise ValueError(msg)
