@@ -66,8 +66,8 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.model_name = model_name
         self.model_operations: list[CommitOperationAdd] = []
         self.dataset_operations: list[CommitOperationAdd] = []
-        self.upload_model = upload_model and self._repo_is_configured("HF_MODEL_REPO", "model")
-        self.upload_dataset = upload_dataset and self._repo_is_configured("HF_DATASET_REPO", "dataset")
+        self.upload_model = upload_model and self._repo_is_configured("HF_MODEL_REPO")
+        self.upload_dataset = upload_dataset and self._repo_is_configured("HF_DATASET_REPO")
         self.upload_space = upload_space
         self.local_path = local_path
 
@@ -83,11 +83,11 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.hf_api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
 
     @staticmethod
-    def _repo_is_configured(env_var: str, content: str) -> bool:
+    def _repo_is_configured(env_var: str) -> bool:
         """Tell whether the repository to upload to is known, so training can go on without uploads if not."""
         if os.environ.get(env_var):
             return True
-        logger.warning(f"{env_var} is not set, the {content} will not be uploaded to huggingface")
+        logger.warning(f"{env_var} is not set, skipping the upload to that huggingface repository")
         return False
 
     def _ensure_repo(self, repo_id: str, repo_type: str) -> None:
