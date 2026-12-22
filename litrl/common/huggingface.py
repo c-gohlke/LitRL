@@ -66,8 +66,8 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.model_name = model_name
         self.model_operations: list[CommitOperationAdd] = []
         self.dataset_operations: list[CommitOperationAdd] = []
-        self.upload_model = upload_model
-        self.upload_dataset = upload_dataset
+        self.upload_model = upload_model and self._repo_is_configured("HF_MODEL_REPO")
+        self.upload_dataset = upload_dataset and self._repo_is_configured("HF_DATASET_REPO")
         self.upload_space = upload_space
         self.local_path = local_path
 
@@ -81,6 +81,21 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.tempdir: Path
         self.mp4_dir: Path | None
         self.hf_api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
+
+    @staticmethod
+    def _repo_is_configured(env_var: str) -> bool:
+        """Tell whether the repository to upload to is known, so training can go on without uploads if not."""
+        if os.environ.get(env_var):
+            return True
+        logger.warning(f"{env_var} is not set, skipping the upload to that huggingface repository")
+        return False
+
+    def _ensure_repo(self, repo_id: str, repo_type: str) -> None:
+        """Create the repository if it does not exist yet."""
+        try:
+            self.hf_api.repo_info(repo_id, repo_type=repo_type)
+        except RepositoryNotFoundError:
+            self.hf_api.create_repo(repo_id, repo_type=repo_type)
 
     def get_run_id(self, trainer: Trainer) -> str:
         if isinstance(trainer.logger, MLFlowLogger):
@@ -153,6 +168,8 @@ class HuggingfaceCallback(ModelCheckpoint):
 
     def _upload_run(self) -> None:
         if self.upload_model:
+            # The results files below are read from the repository, so it has to exist first.
+            self._ensure_repo(os.environ["HF_MODEL_REPO"], MODEL_REPO_TYPE)
             self._update_env_results()
             self._update_model_results()
             self._update_onnx_model()
@@ -162,15 +179,6 @@ class HuggingfaceCallback(ModelCheckpoint):
             self._update_hydra()
             self._update_mp4()
             self._update_logs()
-            try:
-                files = self.hf_api.list_repo_files(
-                    os.environ["HF_MODEL_REPO"],
-                    repo_type=MODEL_REPO_TYPE,
-                )
-                del files
-            except RepositoryNotFoundError:
-                self.hf_api.create_repo(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
-
             try:
                 self.hf_api.create_commit(
                     repo_id=os.environ["HF_MODEL_REPO"],
@@ -182,15 +190,7 @@ class HuggingfaceCallback(ModelCheckpoint):
                 logger.error(f"Can't upload model to huggingface! {e}")
 
         if self.upload_dataset:
-            try:
-                files = self.hf_api.list_repo_files(
-                    os.environ["HF_DATASET_REPO"],
-                    repo_type=DATASET_REPO_TYPE,
-                )
-                del files
-            except RepositoryNotFoundError:
-                self.hf_api.create_repo(os.environ["HF_DATASET_REPO"], repo_type=DATASET_REPO_TYPE)
-
+            self._ensure_repo(os.environ["HF_DATASET_REPO"], DATASET_REPO_TYPE)
             self._update_dataset()
             try:
                 self.hf_api.create_commit(
