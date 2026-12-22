@@ -325,15 +325,16 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         alpha_optimizer = torch.optim.Adam([self.log_alpha], lr=self.cfg.lr)
         return actor_optimizer, critic_optimizer, alpha_optimizer
 
-    def reset(self, env: EnvType) -> tuple[ProcessedObsType, InfoType]:
-        obs, info = env.reset()
+    def reset(self, env: EnvType, options: dict[str, Any] | None = None) -> tuple[ProcessedObsType, InfoType]:
+        obs, info = env.reset(options=options)
         return self.process_obs(obs), info
 
     @torch.no_grad()
     def validation_step(self, batch: Any) -> torch.Tensor:
         """Play against benchmark static opponent."""
         del batch
-        obs, info = self.reset(self.val_env)
+        # The validation env names its video after the epoch; the upload picks the best epoch's video by that name.
+        obs, info = self.reset(self.val_env, options={"epoch": self.current_epoch})
         terminated, truncated = False, False
         while not (terminated or truncated):
             action = self.actor.greedy_action(obs, info.get("action_mask"))
