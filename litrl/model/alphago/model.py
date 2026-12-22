@@ -80,7 +80,10 @@ class AlphaGo(LightningModule):
         self.critic = Critic(obs_size, self.cfg.hidden_size)
 
     def configure_optimizers(self) -> OptimizerLRScheduler:
-        return torch.optim.Adam(self.actor.parameters()), torch.optim.Adam(self.critic.parameters())
+        return (
+            torch.optim.Adam(self.actor.parameters(), lr=self.cfg.lr),
+            torch.optim.Adam(self.critic.parameters(), lr=self.cfg.lr),
+        )
 
     def training_step(self, tensordict: TensorDictBase, _: int) -> None:
         # The buffer stores plain tensordicts: torchrl can neither sample nor checkpoint tensorclass storage.
