@@ -29,6 +29,10 @@ class LitRLLogger(MLFlowLogger):
             run_id=run_id,
         )
         self._save_dir = str(save_dir)
+        if run_id is not None and tags is not None:
+            # Lightning only applies the tags to runs it creates itself, and this run already exists.
+            for key, value in tags.items():
+                self.experiment.set_tag(run_id, key, value)
 
     @property
     def save_dir(self) -> str:
