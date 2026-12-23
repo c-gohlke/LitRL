@@ -8,24 +8,18 @@ from huggingface_hub import HfApi
 
 from src.constants import MODEL_REPO_TYPE
 
-DEMO_VIDEO = "demo.mp4"
-
 
 def get_mp4_paths(environments: list[str]) -> dict[str, Path]:
     return {env: get_best(env) for env in environments}
 
 
 def pick_video(files: list[str], run_dir: str) -> str:
-    """Pick the video of a run: `demo.mp4` if it has one, otherwise its first video by name.
-
-    Older runs were uploaded with a `demo.mp4`; newer ones carry `<prefix>-epoch-<n>.mp4` validation videos.
-    """
+    """Pick the video of a run: its first video by name, so the choice does not depend on the listing order."""
     videos = sorted(file for file in files if file.startswith(f"{run_dir}/") and Path(file).suffix == ".mp4")
     if len(videos) == 0:
         msg = f"No video found in {run_dir}"
         raise FileNotFoundError(msg)
-    demo_video = f"{run_dir}/{DEMO_VIDEO}"
-    return demo_video if demo_video in videos else videos[0]
+    return videos[0]
 
 
 def get_best(env: str) -> Path:
