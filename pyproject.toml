@@ -58,6 +58,15 @@ dependencies = [
   "torchmetrics==1.9.0",
   "tensordict==0.15.7",
   "torchrl==0.15.0",
+  # imported directly, so declared here and not left to the packages above to bring along
+  "numpy==2.5.5",
+  "torch==2.16.0",
+  "PyYAML==6.0.3",
+  "tqdm==4.67.3",
+  "typing-extensions==4.16.0",
+  "requests==2.32.5",
+  "omegaconf==2.3.0",
+  "GitPython==3.1.46",
 ]
 
 [project.optional-dependencies]
