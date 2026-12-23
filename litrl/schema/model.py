@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from enum import Enum
 from typing import TYPE_CHECKING, Generic, Optional, Type
 
 if TYPE_CHECKING:
@@ -13,6 +14,11 @@ from pydantic.dataclasses import dataclass as pydantic_dataclass
 from litrl.env.type_vars import EnvType
 from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
 from litrl.schema.env import EnvSchema  # noqa: TCH001
+
+
+class NetworkType(Enum):
+    MLP = "mlp"  # dense layers on the flattened observation
+    CNN = "cnn"  # convolutions on stacked frames of pixels
 
 
 @pydantic_dataclass(frozen=True)
@@ -32,6 +38,7 @@ class ModelConfigSchema(Generic[EnvType]):
     env_fabric: EnvSchema[EnvType]
     val_env_fabric: EnvSchema[EnvType]
     target_entropy_scale: float
+    network: NetworkType
     warm_start_steps: Optional[int] = None  # noqa: UP007
     epsilon: Optional[float] = None  # noqa: UP007
     gamma: Optional[float] = None  # noqa: UP007

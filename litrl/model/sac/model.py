@@ -25,7 +25,7 @@ from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
-from litrl.schema.model import ModelConfigSchema
+from litrl.schema.model import ModelConfigSchema, NetworkType
 
 # pylint: disable=duplicate-code
 if TYPE_CHECKING:
@@ -50,10 +50,12 @@ def init_module(
     hidden_size: int,
     n_actions: np.int64,
     n_hidden_layers: int,
+    network: NetworkType,
 ) -> nn.Sequential:
-    if len(observation_shape) == 1:
+    """Build the network the config asks for: `mlp` on the flattened observation, `cnn` on stacked frames."""
+    if network is NetworkType.MLP:
         layers = [
-            nn.Linear(observation_shape[0], hidden_size),
+            nn.Linear(math.prod(observation_shape), hidden_size),
             nn.ReLU(),
         ]
         for _ in range(n_hidden_layers):
@@ -91,31 +93,33 @@ def init_module(
 
 
 class Critic(nn.Module):
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         observation_shape: tuple[int, ...],
         n_actions: np.int64,
         hidden_size: int,
         n_hidden_layers: int,
+        network: NetworkType,
     ) -> None:
         super().__init__()
-        self.q1 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers)
-        self.q2 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers)
+        self.q1 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers, network)
+        self.q2 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers, network)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return torch.min(self.q1(x), self.q2(x))  # type: ignore[no-any-return]
 
 
 class Actor(nn.Module):
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         observation_shape: tuple[int, ...],
         n_actions: np.int64,
         hidden_size: int,
         n_hidden_layers: int,
+        network: NetworkType,
     ) -> None:
         super().__init__()
-        self.net = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers)
+        self.net = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers, network)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net.forward(x)  # type: ignore[no-any-return]
@@ -210,8 +214,20 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def build_network(self) -> None:
         n_actions, observation_shape = self.get_shapes()
 
-        self.actor = Actor(observation_shape, n_actions, self.cfg.hidden_size, self.cfg.n_hidden_layers)
-        self.critic = Critic(observation_shape, n_actions, self.cfg.hidden_size, self.cfg.n_hidden_layers)
+        self.actor = Actor(
+            observation_shape,
+            n_actions,
+            self.cfg.hidden_size,
+            self.cfg.n_hidden_layers,
+            self.cfg.network,
+        )
+        self.critic = Critic(
+            observation_shape,
+            n_actions,
+            self.cfg.hidden_size,
+            self.cfg.n_hidden_layers,
+            self.cfg.network,
+        )
         self.critic_target = deepcopy(self.critic)
 
     def experience_step(self, action: ActionType) -> torch.Tensor | None:
@@ -363,13 +379,10 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         """Return a dummy dataset that will be ignored."""
         return DummyLoader()
 
-    @staticmethod
-    def process_obs(obs: ObsType) -> ProcessedObsType:
-        # for flat observation spaces
-        if len(obs.shape) == 1:
-            return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
-        # for breakout
-        return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
+    def process_obs(self, obs: ObsType) -> ProcessedObsType:
+        if self.cfg.network is NetworkType.CNN:  # stacked frames of pixel values, e.g. breakout
+            return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
+        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 
     def polyak_update(
         self,

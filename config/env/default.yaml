@@ -1,6 +1,7 @@
 # @package model.cfg
 
 env_id: ???
+network: mlp # dense layers on the flattened observation
 
 env_fabric:
   _target_: litrl.make

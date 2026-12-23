@@ -8,13 +8,16 @@ from litrl.common.agent import RandomMultiAgent
 from litrl.model.sac.model import Actor
 from litrl.model.sac.multi_agent import SacStochasticAgent
 from litrl.model.sac.multiagent import MaSac
+from litrl.schema.model import NetworkType
 
 
 def masac_with_actor() -> MaSac:
     """Build a MaSac holding only an actor: `update_actor` needs nothing else."""
     model = MaSac.__new__(MaSac)
     torch.nn.Module.__init__(model)
-    model.actor = Actor(observation_shape=(84,), n_actions=np.int64(7), hidden_size=8, n_hidden_layers=1)
+    model.actor = Actor(
+        observation_shape=(84,), n_actions=np.int64(7), hidden_size=8, n_hidden_layers=1, network=NetworkType.MLP
+    )
     return model
 
 
