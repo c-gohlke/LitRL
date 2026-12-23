@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
@@ -8,6 +9,7 @@ import numpy as np
 import numpy.typing as npt
 import onnxruntime
 import scipy
+import yaml
 from huggingface_hub import hf_hub_download
 
 from litrl.common.agent import Agent
@@ -17,6 +19,19 @@ from litrl.model.sac.model import ActionType as SacActionType
 from litrl.model.sac.model import Actor
 
 SacMultiAgentEnv = MultiAgentEnv[Any, SacActionType, Any]
+
+DEFAULT_MODEL_REPO = "c-gohlke/LitRL"
+CONNECT_FOUR_MASAC_DIR = "models/ConnectFour-v3/MaSac"
+
+
+def download_best_connect_four_policy() -> Path:
+    """Fetch the best published Connect Four policy from the model repository."""
+    repo_id = os.environ.get("HF_MODEL_REPO", DEFAULT_MODEL_REPO)
+    results_path = hf_hub_download(repo_id=repo_id, filename=f"{CONNECT_FOUR_MASAC_DIR}/results.yaml")
+    with Path(results_path).open() as file:
+        results: dict[str, float] = yaml.safe_load(file)
+    best_run_id = max(results, key=lambda run_id: results[run_id])
+    return Path(hf_hub_download(repo_id=repo_id, filename=f"{CONNECT_FOUR_MASAC_DIR}/{best_run_id}/model.onnx"))
 
 
 class SacMultiAgent(Agent[SacMultiAgentEnv, SacActionType], ABC):
@@ -52,9 +67,7 @@ class OnnxSacMultiAgent(Agent[SacMultiAgentEnv, SacActionType], ABC):
     def __init__(self, onnx_path: Path | None = None, np_random: np.random.Generator | None = None) -> None:
         super().__init__(np_random)
         if onnx_path is None:
-            onnx_path = Path(
-                hf_hub_download(repo_id="c-gohlke/connect4SAC", filename="model.onnx"),  # TODO fix
-            )
+            onnx_path = download_best_connect_four_policy()
         self.onnx_model = onnxruntime.InferenceSession(onnx_path)
 
     def get_logits(self, env: SacMultiAgentEnv) -> npt.NDArray[np.float64]:

@@ -1631,7 +1631,7 @@ wheels = [
 
 [[package]]
 name = "litrl"
-version = "0.0.25"
+version = "0.0.26"
 source = { editable = "." }
 dependencies = [
     { name = "gymnasium", extra = ["box2d"], marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
