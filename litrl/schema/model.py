@@ -44,3 +44,10 @@ class ModelConfigSchema(Generic[EnvType]):
             msg = f"'lr' can't be less than 0, got: {lr}"
             raise ValueError(msg)
         return lr
+
+
+@pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
+class MultiagentConfigSchema(ModelConfigSchema[EnvType]):
+    """Config of a model that trains against an opponent it periodically replaces with itself."""
+
+    update_opponent_score: float
