@@ -9,18 +9,10 @@ if TYPE_CHECKING:
 from litrl.common.agent import Agent, RandomMultiAgent
 
 
-def outcome_to_value(reward: float) -> float:
-    """Map a game outcome in [-1, 1] (loss, draw, win) to a value in [0, 1].
-
-    A draw is worth 0.5 to both players, so `1 - value` is the opponent's value of the same outcome.
-    """
-    return (reward + 1) / 2
-
-
 class EvaluationStrategy(ABC):
     @abstractmethod
     def evaluate(self, env: MultiAgentEnv[Any, Any, Any], as_player: str) -> float:
-        ...
+        """Return the outcome for `as_player`, in [-1, 1] (loss, draw, win)."""
 
 
 class VanillaRollout(EvaluationStrategy):
@@ -42,7 +34,7 @@ class VanillaRollout(EvaluationStrategy):
 
         if env.unwrapped.agent_selection != as_player:
             reward = -reward
-        return outcome_to_value(reward)
+        return reward
 
 
 class HardcodedRolloutAgent(Agent[Any, Any]):

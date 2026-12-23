@@ -19,12 +19,12 @@ class VanillaBackpropagate(BackpropagateStrategy):
         self.root_depth = root_depth
 
     def backpropagate(self, node: AnyNode, reward: float) -> None:
-        """Update the node statistics of the tree with the reward as observed by root's player turn."""
+        """Update the tree with the outcome in [-1, 1], as seen by the player to move at the root."""
         if not isinstance(node, ChildNode):  # root node
             return
 
         if node.parent.depth % N_PLAYERS == self.root_depth % N_PLAYERS:  # see reward from root's perspective
             node.parent_edge.update(reward)
         else:
-            node.parent_edge.update(1 - reward)
+            node.parent_edge.update(-reward)
         self.backpropagate(node.parent, reward)

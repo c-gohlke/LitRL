@@ -67,6 +67,7 @@ class Node(Generic[EdgeType], ABC):
     def get_stats(self, actions: list[int]) -> Stats:
         """Summarise the search below this node for the given actions.
 
+        Rewards are game outcomes in [-1, 1] (loss, draw, win) for the player to move at this node.
         Actions without an edge (illegal moves) or without visits get a visit share and a mean reward of 0.
         """
         visits = np.array(
