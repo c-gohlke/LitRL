@@ -35,7 +35,9 @@ class StaticOpponentWrapper(
     ) -> None:
         super().__init__(env=env)
         self._opponent: AgentType = opponent if opponent is not None else RandomMultiAgent()  # type: ignore[assignment]
-        self._agent_started: bool
+        # The seat is drawn at reset. Until then a default keeps the spaces, which are the same for both
+        # seats, readable: models build their networks from them before the first reset.
+        self._agent_started: bool = True
         self._np_random: np.random.Generator
 
     def get_wrapper_attr(self, name: str) -> Any:
