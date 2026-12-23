@@ -1,7 +1,8 @@
 # @package model.cfg
 
 defaults:
-  - _self_
   - default
+  - _self_
 
 env_id: BreakoutNoFrameskip-v4
+network: cnn # convolutions on the stacked frames

@@ -25,7 +25,7 @@ from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
-from litrl.schema.model import ModelConfigSchema
+from litrl.schema.model import ModelConfigSchema, NetworkType
 
 # pylint: disable=duplicate-code
 if TYPE_CHECKING:
@@ -45,27 +45,15 @@ EnvType = SingleAgentEnv[Any, np.int64]
 ModelSchemaType = TypeVar("ModelSchemaType", bound=ModelConfigSchema[EnvType])
 
 
-# Smallest height and width the convolution stack in `init_module` accepts.
-MIN_IMAGE_SIDE = 36
-IMAGE_DIMENSIONS = 3
-
-
-def is_image(observation_shape: tuple[int, ...]) -> bool:
-    """Tell stacked frames (channels, height, width) apart from other observations.
-
-    A board such as ConnectFour's (6, 7, 2) is also 3-dimensional, but far too small to convolve:
-    it is flattened and fed to the dense network like any vector.
-    """
-    return len(observation_shape) == IMAGE_DIMENSIONS and min(observation_shape[1:]) >= MIN_IMAGE_SIDE
-
-
 def init_module(
     observation_shape: tuple[int, ...],
     hidden_size: int,
     n_actions: np.int64,
     n_hidden_layers: int,
+    network: NetworkType,
 ) -> nn.Sequential:
-    if not is_image(observation_shape):
+    """Build the network the config asks for: `mlp` on the flattened observation, `cnn` on stacked frames."""
+    if network == "mlp":
         layers = [
             nn.Linear(math.prod(observation_shape), hidden_size),
             nn.ReLU(),
@@ -105,31 +93,33 @@ def init_module(
 
 
 class Critic(nn.Module):
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         observation_shape: tuple[int, ...],
         n_actions: np.int64,
         hidden_size: int,
         n_hidden_layers: int,
+        network: NetworkType,
     ) -> None:
         super().__init__()
-        self.q1 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers)
-        self.q2 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers)
+        self.q1 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers, network)
+        self.q2 = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers, network)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return torch.min(self.q1(x), self.q2(x))  # type: ignore[no-any-return]
 
 
 class Actor(nn.Module):
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         observation_shape: tuple[int, ...],
         n_actions: np.int64,
         hidden_size: int,
         n_hidden_layers: int,
+        network: NetworkType,
     ) -> None:
         super().__init__()
-        self.net = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers)
+        self.net = init_module(observation_shape, hidden_size, n_actions, n_hidden_layers, network)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net.forward(x)  # type: ignore[no-any-return]
@@ -224,8 +214,20 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def build_network(self) -> None:
         n_actions, observation_shape = self.get_shapes()
 
-        self.actor = Actor(observation_shape, n_actions, self.cfg.hidden_size, self.cfg.n_hidden_layers)
-        self.critic = Critic(observation_shape, n_actions, self.cfg.hidden_size, self.cfg.n_hidden_layers)
+        self.actor = Actor(
+            observation_shape,
+            n_actions,
+            self.cfg.hidden_size,
+            self.cfg.n_hidden_layers,
+            self.cfg.network,
+        )
+        self.critic = Critic(
+            observation_shape,
+            n_actions,
+            self.cfg.hidden_size,
+            self.cfg.n_hidden_layers,
+            self.cfg.network,
+        )
         self.critic_target = deepcopy(self.critic)
 
     def experience_step(self, action: ActionType) -> torch.Tensor | None:
@@ -377,11 +379,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         """Return a dummy dataset that will be ignored."""
         return DummyLoader()
 
-    @staticmethod
-    def process_obs(obs: ObsType) -> ProcessedObsType:
-        if is_image(obs.shape):  # pixel values, e.g. breakout
+    def process_obs(self, obs: ObsType) -> ProcessedObsType:
+        if self.cfg.network == "cnn":  # stacked frames of pixel values, e.g. breakout
             return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
-        # vectors, and boards such as ConnectFour's
         return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 
     def polyak_update(

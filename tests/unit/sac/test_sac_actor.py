@@ -11,7 +11,9 @@ LEGAL_ACTION = 2
 
 @pytest.fixture()
 def actor() -> Actor:
-    return Actor(observation_shape=(OBS_SIZE,), n_actions=np.int64(N_ACTIONS), hidden_size=8, n_hidden_layers=1)
+    return Actor(
+        observation_shape=(OBS_SIZE,), n_actions=np.int64(N_ACTIONS), hidden_size=8, n_hidden_layers=1, network="mlp"
+    )
 
 
 @pytest.fixture()
