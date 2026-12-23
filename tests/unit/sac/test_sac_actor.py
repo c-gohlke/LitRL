@@ -3,6 +3,7 @@ import pytest
 import torch
 
 from litrl.model.sac.model import Actor
+from litrl.schema.model import NetworkType
 
 N_ACTIONS = 7
 OBS_SIZE = 84
@@ -12,7 +13,11 @@ LEGAL_ACTION = 2
 @pytest.fixture()
 def actor() -> Actor:
     return Actor(
-        observation_shape=(OBS_SIZE,), n_actions=np.int64(N_ACTIONS), hidden_size=8, n_hidden_layers=1, network="mlp"
+        observation_shape=(OBS_SIZE,),
+        n_actions=np.int64(N_ACTIONS),
+        hidden_size=8,
+        n_hidden_layers=1,
+        network=NetworkType.MLP,
     )
 
 

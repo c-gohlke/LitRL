@@ -53,7 +53,7 @@ def init_module(
     network: NetworkType,
 ) -> nn.Sequential:
     """Build the network the config asks for: `mlp` on the flattened observation, `cnn` on stacked frames."""
-    if network == "mlp":
+    if network is NetworkType.MLP:
         layers = [
             nn.Linear(math.prod(observation_shape), hidden_size),
             nn.ReLU(),
@@ -380,7 +380,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         return DummyLoader()
 
     def process_obs(self, obs: ObsType) -> ProcessedObsType:
-        if self.cfg.network == "cnn":  # stacked frames of pixel values, e.g. breakout
+        if self.cfg.network is NetworkType.CNN:  # stacked frames of pixel values, e.g. breakout
             return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
         return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 

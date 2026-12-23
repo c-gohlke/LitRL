@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from enum import Enum
 from typing import TYPE_CHECKING, Generic, Optional, Type
 
 if TYPE_CHECKING:
     from typing_extensions import Self
 
-from typing import Literal, Union
+from typing import Union
 
 from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
@@ -14,8 +15,10 @@ from litrl.env.type_vars import EnvType
 from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
 from litrl.schema.env import EnvSchema  # noqa: TCH001
 
-# `mlp`: dense layers on the flattened observation. `cnn`: convolutions on stacked frames of pixels.
-NetworkType = Literal["mlp", "cnn"]
+
+class NetworkType(Enum):
+    MLP = "mlp"  # dense layers on the flattened observation
+    CNN = "cnn"  # convolutions on stacked frames of pixels
 
 
 @pydantic_dataclass(frozen=True)

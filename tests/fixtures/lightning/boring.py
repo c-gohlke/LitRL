@@ -7,7 +7,7 @@ from tensordict import TensorDict
 from torchrl.data import LazyMemmapStorage, TensorDictReplayBuffer
 
 from litrl.schema.env import EnvSchema
-from litrl.schema.model import BufferSchema, ModelConfigSchema
+from litrl.schema.model import BufferSchema, ModelConfigSchema, NetworkType
 
 
 class BoringValRewardLoggingActor(BoringModel):
@@ -25,7 +25,7 @@ class BoringValRewardLoggingActor(BoringModel):
             max_size=2,
         ),
         target_entropy_scale=0,
-        network="mlp",
+        network=NetworkType.MLP,
         env_id="CartPole-v1",
         env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
         val_env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
