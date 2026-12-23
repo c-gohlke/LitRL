@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sys
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Generator, Union
 
@@ -38,7 +38,7 @@ def get_app_state() -> AppState:
     return AppState()
 
 
-@lru_cache(maxsize=1)
+@cache
 def get_hf_client() -> HuggingFaceClient:
     """Build the client once: creating it lists the model repo and downloads every environment's video."""
     return HuggingFaceClient()
