@@ -1,0 +1,33 @@
+name: Frontend
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "demo/frontend/**"
+      - ".github/workflows/frontend.yaml"
+
+jobs:
+  test:
+    name: "Test the demo frontend"
+    runs-on: "ubuntu-latest"
+    defaults:
+      run:
+        working-directory: demo/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: set up node 20
+        uses: actions/setup-node@v4
+        with:
+          # the version the frontend's Dockerfile runs
+          node-version: "20.10.0"
+          cache: npm
+          cache-dependency-path: demo/frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Run unit tests
+        run: npx vitest run
+      - name: Build
+        run: npm run build
