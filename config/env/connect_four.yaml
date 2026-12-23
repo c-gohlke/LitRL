@@ -11,6 +11,5 @@ val_env_fabric:
   opponent:
     _target_: litrl.algo.mcts.agent.MCTSAgent
     cfg:
-      _target_: litrl.algo.mcts.mcts.MCTSConfig
       simulations: 500
 env_id: ConnectFour-v3
