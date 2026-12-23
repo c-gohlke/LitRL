@@ -38,6 +38,7 @@ jobs:
     runs-on: "ubuntu-latest"
     env:
       HF_BACKEND_REPO: c-gohlke/LitRL-Inference
+      HF_MODEL_REPO: c-gohlke/LitRL
       HF_FRONTEND_SERVER_REPO: c-gohlke/LitRL-Demo-Frontend
       HF_FRONTEND_STATIC_REPO: c-gohlke/LitRL-Demo-Static
     steps:

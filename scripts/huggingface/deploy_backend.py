@@ -43,3 +43,10 @@ if __name__ == "__main__":
         folder_path=root.joinpath("demo", "backend", "src"),
         ignore_patterns=["**cache**", "*.egg-info"],
     )
+
+    # The backend reads the models it serves from this repository.
+    api.add_space_variable(os.environ["HF_BACKEND_REPO"], "HF_MODEL_REPO", os.environ["HF_MODEL_REPO"])
+
+    # The image installs litrl from PyPI, so it can change or fail to build while these files stay the same.
+    # Unchanged files make no commit, and without a commit the Space would never build again.
+    api.restart_space(os.environ["HF_BACKEND_REPO"], factory_reboot=True)
