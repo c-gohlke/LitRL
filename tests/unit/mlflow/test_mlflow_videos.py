@@ -1,0 +1,29 @@
+from pathlib import Path
+
+from lightning import Trainer
+
+from litrl.common.hydra import get_config
+from litrl.common.logger import LitRLLogger
+
+MAX_EPOCHS = 2
+
+
+def test_validation_videos_are_logged_to_the_run(tmp_path: Path) -> None:
+    model = get_config("cartpole", "sac", overrides=["model.cfg.warm_start_steps=10"]).model.instantiate()
+    mlflow_logger = LitRLLogger(save_dir=tmp_path.joinpath("mlruns").as_uri())
+    trainer = Trainer(
+        max_epochs=MAX_EPOCHS,
+        limit_train_batches=2,
+        num_sanity_val_steps=1,
+        logger=mlflow_logger,
+        enable_checkpointing=False,
+        enable_progress_bar=False,
+        accelerator="cpu",
+    )
+    trainer.fit(model)
+
+    videos = mlflow_logger.experiment.list_artifacts(mlflow_logger.run_id, "videos")
+    assert sorted(Path(video.path).name for video in videos) == [
+        f"rl_video-epoch-{epoch}.mp4" for epoch in range(MAX_EPOCHS)
+    ]
+    assert all(video.file_size > 0 for video in videos)

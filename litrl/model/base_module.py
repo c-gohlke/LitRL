@@ -1,11 +1,14 @@
 from abc import ABC
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic, Literal
 
 from lightning import LightningModule
+from lightning.pytorch.loggers import MLFlowLogger
 
 from litrl.type_vars.config import ModelConfigSchemaType
 
 if TYPE_CHECKING:
+    import gymnasium as gym
     import torch
     from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 ConfigModelId = Literal["sac", "masac", "alphago"]
@@ -19,3 +22,16 @@ class LitRLModule(LightningModule, ABC, Generic[ModelConfigSchemaType]):
         self.buffer: "TensorDictReplayBuffer"
         self.obs: "torch.Tensor"
         self.cfg: "ModelConfigSchemaType"
+
+    def on_validation_epoch_end(self) -> None:
+        """Log the epoch's validation videos to the MLflow run."""
+        super().on_validation_epoch_end()
+        if self.trainer.sanity_checking or not isinstance(self.logger, MLFlowLogger):
+            return
+        val_env: gym.Env[Any, Any] = self.val_env  # type: ignore[assignment]  # each model builds its own
+        if val_env.get_wrapper_attr("recording"):
+            # The last episode's video is otherwise only written at the next reset.
+            val_env.get_wrapper_attr("stop_recording")()
+        video_folder = Path(val_env.get_wrapper_attr("video_folder"))
+        for video in sorted(video_folder.glob(f"*-epoch-{self.current_epoch}.mp4")):
+            self.logger.experiment.log_artifact(self.logger.run_id, str(video), artifact_path="videos")
