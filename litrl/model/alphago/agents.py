@@ -2,7 +2,7 @@ from typing import Any
 
 import torch
 
-from litrl.algo.mcts.rollout import EvaluationStrategy, outcome_to_value
+from litrl.algo.mcts.rollout import EvaluationStrategy
 from litrl.common.agent import Agent
 from litrl.env.typing import MultiAgentEnv
 from litrl.model.alphago.actor import Actor
@@ -38,11 +38,7 @@ class AlphagoEvaluator(EvaluationStrategy):
         if not (terminated or truncated):
             x = torch.tensor(env.observe(env.agent_selection)["observation"]).float().flatten()
             reward = self.critic.forward(x).item()
-            if env.unwrapped.agent_selection == as_player:
-                reward = -reward
-            reward = reward / 2 + 0.5
-        elif env.unwrapped.agent_selection != as_player:
-            reward = outcome_to_value(-reward)
-        else:
-            reward = outcome_to_value(reward)
+        # Both the game's reward and the critic's prediction are for the player about to move.
+        if env.unwrapped.agent_selection != as_player:
+            reward = -reward
         return reward

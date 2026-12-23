@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 
-from litrl.algo.mcts.value import Minmax
+from litrl.algo.mcts.value import Minmax, Winrate
 
 if TYPE_CHECKING:
     from litrl.algo.mcts.node import Root
@@ -32,13 +32,12 @@ class VanillaRecommend(RecommendStrategy):
 
 
 class RecommendWinrate(RecommendStrategy):
+    def __init__(self) -> None:
+        super().__init__()
+        self.winrate = Winrate()
+
     def get_action(self, node: Root) -> MctsActionType:
-        return max(
-            node.edges,
-            key=lambda action: node.edges[action].reward_sum / node.edges[action].visits
-            if node.edges[action].visits > 0
-            else 0,
-        )
+        return max(node.edges, key=lambda action: self.winrate.value(node.edges[action]) or 0)
 
 
 class RecommendMinimax(RecommendStrategy):

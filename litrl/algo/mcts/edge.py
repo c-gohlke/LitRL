@@ -21,6 +21,7 @@ class Edge:
         return sqrt(log(self.parent.visits) / self.visits)
 
     def update(self, reward: float) -> None:
+        """Count a visit and add its outcome, in [-1, 1] for the player choosing this edge."""
         self.visits += 1
         self.reward_sum += reward
 

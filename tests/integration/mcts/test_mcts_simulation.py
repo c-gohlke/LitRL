@@ -30,7 +30,7 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.simulate()
         assert mcts.root.visits == 1
-        assert mcts.root.reward_sum == 0
+        assert mcts.root.reward_sum == -1
 
     @pytest.mark.parametrize("connect_four", ["board34_p0"], indirect=True)
     def test_mcts_winning_rollout(self, connect_four: ConnectFour) -> None:
@@ -61,7 +61,7 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.simulate()
         assert mcts.root.visits == 1
-        assert mcts.root.reward_sum == 0
+        assert mcts.root.reward_sum == -1
 
     def test_run_n_simulations(
         self,

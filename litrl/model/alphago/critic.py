@@ -19,6 +19,10 @@ class Critic(torch.nn.Module):
         # pylint: enable=duplicate-code
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Predict the outcome in [-1, 1] (loss to win) of an observation for the player about to move.
+
+        This is the scale of the MCTS root value the critic is trained on.
+        """
         out: torch.Tensor = self.net(x)
         return out
 
