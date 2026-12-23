@@ -32,17 +32,21 @@ def get_load_path(tags: dict[str, str], load: str | None) -> Path | None:
     return get_latest_path(tags)
 
 
+# Tags that identify one run rather than the kind of run to resume.
+RUN_SPECIFIC_TAGS = frozenset({"run_id"})
+
+
 def get_latest_path(tags: dict[str, str]) -> Path | None:
-    filter_string = ""
-    for i, (key, value) in enumerate(tags.items()):
-        if i > 0:
-            filter_string += " AND "
-        filter_string += f"tags.{key} = '{value}'"
-    filter_string += " AND metrics.epoch > 10"
+    """Find the checkpoint of the run that ended last among earlier runs with the same tags.
+
+    The new run's own `run_id` tag is left out of the search: with it, only the new run could match.
+    """
+    conditions = [f"tags.{key} = '{value}'" for key, value in tags.items() if key not in RUN_SPECIFIC_TAGS]
+    conditions.append("metrics.epoch > 10")
     recent_run: pd.DataFrame = mlflow.search_runs(
         search_all_experiments=True,
-        filter_string=filter_string,
-        order_by=["metrics.end_time DESC"],
+        filter_string=" AND ".join(conditions),
+        order_by=["attributes.end_time DESC"],
         max_results=1,
     )
     checkpoint_dir = get_checkpoint_dir(recent_run)
