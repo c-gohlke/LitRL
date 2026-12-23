@@ -5,7 +5,7 @@ cfg:
   gamma: 0.99
   warm_start_steps: 1e4
   hidden_size: 64
-  n_hidden_layers: 2
+  n_hidden_layers: 1 # hidden-to-hidden layers, as in SAC
   epsilon: 0
   tau: 0.005
   target_entropy_scale: 0.89 # entropy target as a fraction of the maximum, log(n_actions)
