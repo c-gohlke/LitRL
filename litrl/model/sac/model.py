@@ -125,24 +125,24 @@ class Actor(nn.Module):
         return self.net.forward(x)  # type: ignore[no-any-return]
 
     def masked_logits(self, obs: torch.Tensor, mask: npt.NDArray[np.int8] | torch.Tensor | None) -> torch.Tensor:
-        """Return the flat action logits, with illegal actions pushed down so they are never picked.
+        """Return the action logits, with illegal actions pushed down so they are never picked.
 
         Environments hand the mask over as a numpy array, so it is converted here.
         """
-        logits = self.forward(obs).flatten()
-        if mask is not None:
-            legal = torch.as_tensor(mask, dtype=torch.bool, device=logits.device)
-            logits[~legal] = ILLEGAL_LOGIT
-        return logits
+        logits: torch.Tensor = self.forward(obs)
+        if mask is None:
+            return logits
+        legal = torch.as_tensor(mask, dtype=torch.bool, device=logits.device).reshape(logits.shape)
+        return logits.masked_fill(~legal, ILLEGAL_LOGIT)
 
     def get_action(self, obs: torch.Tensor, mask: npt.NDArray[np.int8] | torch.Tensor | None) -> int:
-        logits = self.masked_logits(obs, mask)
+        logits = self.masked_logits(obs, mask).flatten()
         policy_dist = Categorical(logits=logits)
         action = policy_dist.sample()
         return action.item()  # type: ignore[no-any-return]
 
     def greedy_action(self, obs: torch.Tensor, mask: npt.NDArray[np.int8] | torch.Tensor | None) -> int:
-        logits = self.masked_logits(obs, mask)
+        logits = self.masked_logits(obs, mask).flatten()
         return int(logits.argmax().item())
 
 
@@ -152,6 +152,7 @@ class Experience:
     mask: torch.Tensor | None
     action: torch.Tensor
     next_obs: torch.Tensor
+    next_mask: torch.Tensor | None
     reward: torch.Tensor
     terminated: torch.Tensor
     truncated: torch.Tensor
@@ -232,11 +233,13 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
     def experience_step(self, action: ActionType) -> torch.Tensor | None:
         next_obs, reward, terminated, truncated, info = self.env_step(self.env, action)
+        next_mask = info.get("action_mask")
         experience = Experience(  # type: ignore[call-arg]
             obs=self.obs,
             mask=torch.tensor(self.mask).unsqueeze(0) if self.mask is not None else None,
             action=torch.tensor(action, dtype=torch.int64).unsqueeze(0),
             next_obs=next_obs,
+            next_mask=torch.tensor(next_mask).unsqueeze(0) if next_mask is not None else None,
             reward=torch.tensor(reward, dtype=torch.float32).unsqueeze(0),
             terminated=torch.tensor(terminated, dtype=torch.int8).unsqueeze(0),
             truncated=torch.tensor(truncated, dtype=torch.int8).unsqueeze(0),
@@ -296,7 +299,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
         # CRITIC training
         with torch.no_grad():
-            logits = self.actor(batch.next_obs)
+            # Illegal actions get no probability, in the target as when acting.
+            logits = self.actor.masked_logits(batch.next_obs, batch.next_mask)
             next_q = self.critic_target(batch.next_obs)
             log_prob = F.log_softmax(logits, dim=1)
             action_probs: torch.Tensor = Categorical(logits=logits).probs
@@ -319,7 +323,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         critic_optimizer.step()
 
         # ACTOR training
-        logits = self.actor(batch.obs)
+        logits = self.actor.masked_logits(batch.obs, batch.mask)
         log_prob = F.log_softmax(logits, dim=1)
         action_probs = Categorical(logits=logits).probs
         with torch.no_grad():
