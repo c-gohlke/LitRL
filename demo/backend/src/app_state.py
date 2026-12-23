@@ -6,8 +6,6 @@ import numpy as np
 from loguru import logger
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
-
     from litrl.env.connect_four import ConnectFour
 
 from litrl import make_multiagent
@@ -22,25 +20,18 @@ DEFAULT_SIMULATIONS = 50
 
 
 class AppState:
-    _instance: Self | None = None
+    """One visitor's game: its board, its opponent and the opponent's settings."""
+
     env: ConnectFour
     cpu_config: CpuConfig
     agent: Agent[Any, int] | None = None
 
-    def setup(self) -> None:
-        logger.debug("AppState setup called")
+    def __init__(self) -> None:
         self.env = make_multiagent(id="ConnectFour-v3", render_mode="rgb_array")
         self.env.reset(seed=123)
 
         self.cpu_config: CpuConfig = CpuConfig(agent_type=AgentType.MCTS, simulations=500)
         self.set_agent(self.cpu_config)  # TODO in properties setter.
-
-    def __new__(cls: type[AppState]) -> AppState:  # noqa: PYI034
-        if cls._instance is None:
-            instance = super().__new__(cls)
-            instance.setup()
-            cls._instance = instance  # type: ignore[assignment]
-        return cls._instance  # type: ignore[return-value]
 
     def set_config(self, cpu_config: CpuConfig) -> None:
         logger.info(f"new cpu_config: {cpu_config}")

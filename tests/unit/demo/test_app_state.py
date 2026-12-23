@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Generator
-
 import pytest
 
 # The backend imports its own modules as `src.*`, the enums must come from the same module objects.
@@ -12,10 +10,8 @@ from litrl.algo.mcts.agent import MCTSAgent
 
 
 @pytest.fixture()
-def app_state() -> Generator[AppState, None, None]:
-    AppState._instance = None
-    yield AppState()
-    AppState._instance = None
+def app_state() -> AppState:
+    return AppState()
 
 
 def mcts_agent(app_state: AppState) -> MCTSAgent:

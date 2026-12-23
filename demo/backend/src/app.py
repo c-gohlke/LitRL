@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import sys
+from collections import OrderedDict
 from functools import cache
 from pathlib import Path
+from threading import Lock
 from typing import Any, Generator, Union
 
 if sys.version_info[:2] >= (3, 11):
@@ -10,7 +12,7 @@ if sys.version_info[:2] >= (3, 11):
 else:
     from typing_extensions import Annotated  # noqa: TCH002
 
-from fastapi import Depends, FastAPI, Request, status
+from fastapi import Depends, FastAPI, Header, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
@@ -34,8 +36,25 @@ def stream_mp4(mp4_path: Path) -> StreamingResponse:
     return StreamingResponse(content=iter_file(), media_type="video/mp4")
 
 
-def get_app_state() -> AppState:
-    return AppState()
+MAX_GAMES = 64
+GAME_ID_MAX_LENGTH = 64
+_games: OrderedDict[str, AppState] = OrderedDict()
+_games_lock = Lock()
+
+
+def get_app_state(x_game_id: Annotated[str, Header(min_length=1, max_length=GAME_ID_MAX_LENGTH)]) -> AppState:
+    """Return the game of the visitor named by the `X-Game-Id` header, starting one on their first request.
+
+    Only the `MAX_GAMES` most recently played games are kept; an evicted visitor starts over on an empty board.
+    """
+    with _games_lock:
+        if x_game_id in _games:
+            _games.move_to_end(x_game_id)
+        else:
+            if len(_games) >= MAX_GAMES:
+                _games.popitem(last=False)
+            _games[x_game_id] = AppState()
+        return _games[x_game_id]
 
 
 @cache
