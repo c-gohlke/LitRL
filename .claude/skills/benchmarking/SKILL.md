@@ -72,14 +72,13 @@ Report a comparison as mean and spread over seeds per variant, with the budget a
 
 ## Traps
 
-1. **`load_path` defaults to `latest`.** A new run then resumes from the last earlier run with the same model and env tags that logged more than 10 epochs, so it is not a fresh run and its curve does not start at zero. Always pass `load_path=null` in a benchmark.
-2. **The default budget is 500 epochs of 5000 steps.** At roughly 5 to 6 minutes per epoch for SAC on a laptop CPU that is about two days. Set `trainer.max_epochs` on purpose.
-3. **The seed is fixed at 123.** Repeating a command gives a repeat, not a second sample. Vary `model.cfg.seed`.
-4. **Hugging Face uploads.** With `HF_MODEL_REPO` or `HF_DATASET_REPO` set, the checkpoint callback uploads the run to that repository. Unset both for benchmark runs unless publishing is the point.
-5. **The store path is relative.** `temp/mlruns` resolves against the current directory, so each worktree has its own store. Start runs and query them from the same directory, or pass an absolute path when querying.
-6. **MLflow refuses the file store outside LitRL.** `import litrl` sets `MLFLOW_ALLOW_FILE_STORE=true`; a standalone script or `mlflow ui` has to set it itself or fails with a "maintenance mode" error.
-7. **Param filters compare strings.** ``params.`cfg/lr` = '1e-4'`` matches nothing; the stored value is `'0.0001'`. Look the exact string up in the `params.*` columns of an unfiltered `search_runs` first.
-8. **Resolving the config creates a run.** `run_id: ${mlflow:null}` starts an MLflow run as soon as the config is composed, including through `litrl.common.hydra.get_config` in a script or test. These runs have no params and no metrics. The param filter drops them; an unfiltered listing shows them.
-9. **Killed and live runs look the same.** Both have status `RUNNING` and no end time. Filter on `attributes.status = 'FINISHED'`, or check that the process is alive before reading a `RUNNING` run as in progress.
-10. **`metrics.val_reward` in `search_runs` is the last value, not the best.** Use `get_metric_history` for the best value or the curve. The checkpoint file name carries the best value.
-11. **`metrics.epoch > 10` is part of the `latest` lookup.** Short benchmark runs are never picked up as a checkpoint to resume from. That is fine for benchmarks, and surprising when a short run was meant to be continued.
+1. **The default budget is 500 epochs of 5000 steps.** At roughly 5 to 6 minutes per epoch for SAC on a laptop CPU that is about two days. Set `trainer.max_epochs` on purpose.
+2. **The seed is fixed at 123.** Repeating a command gives a repeat, not a second sample. Vary `model.cfg.seed`.
+3. **Hugging Face uploads.** With `HF_MODEL_REPO` or `HF_DATASET_REPO` set, the checkpoint callback uploads the run to that repository. Unset both for benchmark runs unless publishing is the point.
+4. **The store path is relative.** `temp/mlruns` resolves against the current directory, so each worktree has its own store. Start runs and query them from the same directory, or pass an absolute path when querying.
+5. **MLflow refuses the file store outside LitRL.** `import litrl` sets `MLFLOW_ALLOW_FILE_STORE=true`; a standalone script or `mlflow ui` has to set it itself or fails with a "maintenance mode" error.
+6. **Param filters compare strings.** ``params.`cfg/lr` = '1e-4'`` matches nothing; the stored value is `'0.0001'`. Look the exact string up in the `params.*` columns of an unfiltered `search_runs` first.
+7. **Resolving the config creates a run.** `run_id: ${mlflow:null}` starts an MLflow run as soon as the config is composed, including through `litrl.common.hydra.get_config` in a script or test. These runs have no params and no metrics. The param filter drops them; an unfiltered listing shows them.
+8. **Killed and live runs look the same.** Both have status `RUNNING` and no end time. Filter on `attributes.status = 'FINISHED'`, or check that the process is alive before reading a `RUNNING` run as in progress.
+9. **`metrics.val_reward` in `search_runs` is the last value, not the best.** Use `get_metric_history` for the best value or the curve. The checkpoint file name carries the best value.
+10. **`metrics.epoch > 10` is part of the `latest` lookup.** Short benchmark runs are never picked up as a checkpoint to resume from. That is fine for benchmarks, and surprising when a short run was meant to be continued.
