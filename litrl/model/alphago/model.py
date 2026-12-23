@@ -76,8 +76,8 @@ class AlphaGo(LightningModule):
         obs_size = 1
         for s in obs_shape:
             obs_size *= s
-        self.actor = Actor(obs_size, self.cfg.hidden_size, n_actions)
-        self.critic = Critic(obs_size, self.cfg.hidden_size)
+        self.actor = Actor(obs_size, self.cfg.hidden_size, n_actions, self.cfg.n_hidden_layers)
+        self.critic = Critic(obs_size, self.cfg.hidden_size, self.cfg.n_hidden_layers)
 
     def configure_optimizers(self) -> OptimizerLRScheduler:
         return (

@@ -3,18 +3,13 @@ from typing import Any
 import torch
 
 from litrl.env.typing import MultiAgentEnv
+from litrl.model.alphago.network import mlp
 
 
 class Actor(torch.nn.Module):
-    def __init__(self, obs_shape: int, hidden_size: int, n_actions: int) -> None:
+    def __init__(self, obs_shape: int, hidden_size: int, n_actions: int, n_hidden_layers: int = 1) -> None:
         super().__init__()
-        self.net = torch.nn.Sequential(
-            torch.nn.Linear(obs_shape, hidden_size),
-            torch.nn.ReLU(),
-            torch.nn.Linear(hidden_size, hidden_size),
-            torch.nn.ReLU(),
-            torch.nn.Linear(hidden_size, n_actions),
-        )
+        self.net = torch.nn.Sequential(*mlp(obs_shape, hidden_size, n_hidden_layers, n_actions))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Return unnormalised action logits; `CrossEntropyLoss` and the agents apply the softmax."""
