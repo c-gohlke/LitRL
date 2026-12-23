@@ -75,12 +75,17 @@ class StaticOpponentWrapper(
         return "player_0" if self._agent_started else "player_1"
 
     @property
+    def _any_agent(self) -> AgentID:
+        """Both seats share the same spaces, and which one the agent gets is only known after a reset."""
+        return self.env.possible_agents[0]  # type: ignore[no-any-return]
+
+    @property
     def action_space(self) -> Space[ActType]:  # type: ignore[override]
-        return self.env.action_space(self._agent_name)  # type: ignore[no-any-return]
+        return self.env.action_space(self._any_agent)  # type: ignore[no-any-return]
 
     @property
     def observation_space(self) -> Space[ObsType]:  # type: ignore[override]
-        return self.env.observation_space(self._agent_name)["observation"]  # type: ignore[no-any-return]
+        return self.env.observation_space(self._any_agent)["observation"]  # type: ignore[no-any-return]
 
     def step(  # type: ignore[override]
         self,
