@@ -2,16 +2,13 @@ from __future__ import annotations
 
 from typing import get_args
 
-import pyrootutils
 import pytest
 from hydra import compose, initialize_config_dir
 
-from litrl.common.hydra import VERSION_BASE, omegaconf_to_schema, register_resolvers
+from litrl.common.hydra import CONFIG_DIR, VERSION_BASE, omegaconf_to_schema, register_resolvers
 from litrl.env.typing import ConfigEnvId
 from litrl.model.base_module import ConfigModelId
 from litrl.model.sac.model import Sac
-
-CONFIG_DIR = pyrootutils.find_root().joinpath("config")
 
 
 def test_default_config_trains_sac_on_cartpole() -> None:

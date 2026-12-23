@@ -105,6 +105,9 @@ Demo = "https://huggingface.co/spaces/c-gohlke/LitRL-Demo-Frontend"
 [tool.setuptools.packages.find]
 include = ["litrl*"]
 
+[tool.setuptools.package-data]
+litrl = ["config/**/*.yaml"]
+
 [tool.commitizen]
 version = "0.0.26"
 version_files = [
