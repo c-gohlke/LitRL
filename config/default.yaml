@@ -17,7 +17,7 @@ tags:
   env: ${model.cfg.env_id}
   run_id: ${run_id}
 
-load_path: latest
+load_path: null
 model:
   _target_: ???  # taken from model
   cfg:
