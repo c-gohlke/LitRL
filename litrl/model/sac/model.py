@@ -45,15 +45,29 @@ EnvType = SingleAgentEnv[Any, np.int64]
 ModelSchemaType = TypeVar("ModelSchemaType", bound=ModelConfigSchema[EnvType])
 
 
+# Smallest height and width the convolution stack in `init_module` accepts.
+MIN_IMAGE_SIDE = 36
+IMAGE_DIMENSIONS = 3
+
+
+def is_image(observation_shape: tuple[int, ...]) -> bool:
+    """Tell stacked frames (channels, height, width) apart from other observations.
+
+    A board such as ConnectFour's (6, 7, 2) is also 3-dimensional, but far too small to convolve:
+    it is flattened and fed to the dense network like any vector.
+    """
+    return len(observation_shape) == IMAGE_DIMENSIONS and min(observation_shape[1:]) >= MIN_IMAGE_SIDE
+
+
 def init_module(
     observation_shape: tuple[int, ...],
     hidden_size: int,
     n_actions: np.int64,
     n_hidden_layers: int,
 ) -> nn.Sequential:
-    if len(observation_shape) == 1:
+    if not is_image(observation_shape):
         layers = [
-            nn.Linear(observation_shape[0], hidden_size),
+            nn.Linear(math.prod(observation_shape), hidden_size),
             nn.ReLU(),
         ]
         for _ in range(n_hidden_layers):
@@ -364,11 +378,10 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
     @staticmethod
     def process_obs(obs: ObsType) -> ProcessedObsType:
-        # for flat observation spaces
-        if len(obs.shape) == 1:
-            return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
-        # for breakout
-        return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
+        if is_image(obs.shape):  # pixel values, e.g. breakout
+            return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
+        # vectors, and boards such as ConnectFour's
+        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
 
     def polyak_update(
         self,
