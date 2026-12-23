@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+from functools import cache
 from pathlib import Path
 from typing import Any, Generator, Union
 
@@ -21,7 +22,7 @@ from litrl.common.agent import RandomAgent
 from litrl.env.make import make
 from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
 from src.app_state import AppState
-from src.huggingface.huggingface_client import HuggingFaceClient  # noqa: TCH001
+from src.huggingface.huggingface_client import HuggingFaceClient
 from src.typing import BotResponseType, CpuConfig, GridResponseType
 
 
@@ -35,6 +36,12 @@ def stream_mp4(mp4_path: Path) -> StreamingResponse:
 
 def get_app_state() -> AppState:
     return AppState()
+
+
+@cache
+def get_hf_client() -> HuggingFaceClient:
+    """Build the client once: creating it lists the model repo and downloads every environment's video."""
+    return HuggingFaceClient()
 
 
 def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
@@ -94,9 +101,8 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     @app.get(path="/get_huggingface_video")
     def endpoint_get_huggingface_video(
         env_id: Union[GymId, PettingZooId],  # noqa: UP007
-        hf_client: Annotated[HuggingFaceClient, Depends(dependency=HuggingFaceClient)],
+        hf_client: Annotated[HuggingFaceClient, Depends(dependency=get_hf_client)],
     ) -> StreamingResponse:
-        hf_client.mp4_paths[env_id]
         return stream_mp4(mp4_path=hf_client.mp4_paths[env_id])
 
     @app.get(path="/get_env_video")

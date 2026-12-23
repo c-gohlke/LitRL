@@ -274,7 +274,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         if self.cfg.epsilon is not None and self.np_random.random() < self.cfg.epsilon:
             action = self.random_action(self.mask)
         else:
-            action = np.int64(self.actor.get_action(self.obs, self.mask))
+            # Observations are kept on the CPU for the replay buffer, the networks may be elsewhere.
+            action = np.int64(self.actor.get_action(self.obs.to(self.device), self.mask))
         episode_reward = self.experience_step(action)
         if episode_reward is not None:
             self.train_reward_metric.update(episode_reward)
@@ -352,7 +353,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         obs, info = self.reset(self.val_env, options={"epoch": self.current_epoch})
         terminated, truncated = False, False
         while not (terminated or truncated):
-            action = self.actor.greedy_action(obs, info.get("action_mask"))
+            action = self.actor.greedy_action(obs.to(self.device), info.get("action_mask"))
             obs, _, terminated, truncated, info = self.env_step(
                 self.val_env,
                 np.int64(action),
