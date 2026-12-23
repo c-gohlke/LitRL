@@ -187,7 +187,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.val_metric = RunningMean(window=5)
         self.net: torch.nn.Module
         self.automatic_optimization = False
-        self.log_alpha = torch.tensor(0.0, requires_grad=True)
+        # A parameter, so that it is saved in checkpoints and follows the module to its device.
+        self.log_alpha = torch.nn.Parameter(torch.tensor(0.0))
 
     def teardown(self, stage: str) -> None:
         self.env.close()
