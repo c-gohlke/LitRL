@@ -16,7 +16,7 @@ There is no separate benchmark script: a run is `python -m litrl` with Hydra ove
 - **Metrics**: `val_reward` (once per epoch), `episode_reward` and `epoch`. The x axis is the training step.
 - **Config as params**: the whole `model.cfg` block is logged as MLflow params named `cfg/<key>`,
   nested keys with slashes: `cfg/lr`, `cfg/seed`, `cfg/env_id`, `cfg/buffer/batch_size`.
-- **Config as tags**: `config/default.yaml` defines `tags.model` (`model._target_`), `tags.env` (`model.cfg.env_id`) and `tags.run_id`,
+- **Config as tags**: `litrl/config/default.yaml` defines `tags.model` (`model._target_`), `tags.env` (`model.cfg.env_id`) and `tags.run_id`,
   and `load_path: latest` searches on them (`litrl/common/mlflow.py`).
 - **Checkpoint**: the best one, in `temp/mlruns/<experiment_id>/<run_id>/checkpoints/`, named `val_reward=…__epoch=…__step=….ckpt`.
 
@@ -31,7 +31,7 @@ uv run -m litrl env=cartpole model=sac load_path=null \
 
 - By default benchmark runs upload to Hugging Face: keep `HF_MODEL_REPO`, `HF_DATASET_REPO` and `HUGGINGFACE_TOKEN` set.
   If a repo variable is missing the run still trains and only logs a warning that the upload is skipped.
-- `env=` is a file in `config/env/`, `model=` a file in `config/model/`.
+- `env=` is a file in `litrl/config/env/`, `model=` a file in `litrl/config/model/`.
 - Any config value can be overridden: `model.cfg.lr=3e-4`, `trainer.limit_train_batches=1000`.
 - One epoch is `trainer.limit_train_batches` steps (default 5000). Validation and `val_reward` come once per epoch.
 - For a comparison, give every variant the same budget and the same set of seeds, and change only the value under test.

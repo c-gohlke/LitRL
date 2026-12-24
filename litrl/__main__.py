@@ -7,7 +7,7 @@ from litrl.train import train
 register_resolvers()
 
 
-@hydra.main(config_path="../config", config_name="default", version_base=VERSION_BASE)
+@hydra.main(config_path="config", config_name="default", version_base=VERSION_BASE)
 def main(omegaconf_cfg: DictConfig) -> None:
     """Enter the project."""
     cfg = omegaconf_to_schema(cfg=omegaconf_cfg)

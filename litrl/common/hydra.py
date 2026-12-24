@@ -4,8 +4,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import pyrootutils
-from hydra import compose, initialize
+from hydra import compose, initialize_config_dir
 from loguru import logger
 from omegaconf import DictConfig, OmegaConf
 
@@ -17,6 +16,7 @@ if TYPE_CHECKING:
 from litrl.schema.config import ConfigSchema
 
 VERSION_BASE: str = "1.3.2"
+CONFIG_DIR = Path(__file__).parents[1].joinpath("config")  # shipped inside the package
 
 
 def register_resolvers() -> None:
@@ -46,16 +46,8 @@ def get_config(
 ) -> ConfigSchema[Any]:
     if overrides is None:
         overrides = []
-    root_path = pyrootutils.find_root().absolute()
-    path = Path(__file__)
-    relative_path = ""
-    while not path.parent.samefile(root_path):
-        path = path.parent
-        relative_path += "../"
-    relative_path += "config"
-
     register_resolvers()
-    with initialize(version_base=VERSION_BASE, config_path=relative_path):
+    with initialize_config_dir(version_base=VERSION_BASE, config_dir=str(CONFIG_DIR)):
         dict_config = compose(
             config_name="default",
             overrides=[f"model={model}", f"env={env}", *overrides],
