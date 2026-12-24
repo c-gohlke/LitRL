@@ -66,6 +66,3 @@ replaced. That history belongs in the commit message and the PR description.
   The reader sees a log line; the bar that is gone is the PR's story, not the code's.
 - Wrong: `# uses run_id, not experiment_id` when `experiment_id` appears nowhere.
 - Right: `# Observations stay on the CPU for the replay buffer; the networks may be elsewhere.`
-
-Before committing, reread every comment you added and delete those that only make sense to someone who saw the
-previous version.
