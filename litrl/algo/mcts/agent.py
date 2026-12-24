@@ -4,10 +4,8 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 
-from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
-from litrl.algo.mcts.select import VanillaSelection
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
 from litrl.common.agent import Agent
 from litrl.env.connect_four import ConnectFour
@@ -81,7 +79,6 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         logger.debug(f"root depth {self.mcts.root.depth}, visits {self.mcts.root.visits}")
         self.mcts.root = self.mcts.root.new_root(action, env)
         logger.debug(f"new root depth {self.mcts.root.depth}, new visits {self.mcts.root.visits}")
-        self._sync_root_depth(self.mcts)
         if len(self.mcts.root.edges) == 0:
             # was not expanded, probably small simulation count.
             self.mcts.cfg.expansion_strategy.expand(self.mcts.root.env, self.mcts.root)
@@ -91,19 +88,9 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         env.reset()
         if self.mcts is not None and self.game_root is not None:
             self.mcts.root = self.game_root
-            # The strategies still hold the depth of the last position of the previous game.
-            self._sync_root_depth(self.mcts)
 
     def on_reset(self, env: MultiAgentMctsEnv) -> None:
         """Start the new game with an empty tree, so that every game is played at the same strength."""
         del env
         self.mcts = None
         self.game_root = None
-
-    @staticmethod
-    def _sync_root_depth(mcts: MCTS) -> None:
-        """Tell the strategies whose turn it is at the root, they score rewards from that player's perspective."""
-        if isinstance(mcts.cfg.selection_strategy, VanillaSelection):
-            mcts.cfg.selection_strategy.root_depth = mcts.root.depth
-        if isinstance(mcts.cfg.backpropagate_strategy, VanillaBackpropagate):
-            mcts.cfg.backpropagate_strategy.root_depth = mcts.root.depth

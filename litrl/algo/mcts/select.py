@@ -4,7 +4,6 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Iterator
 
 from litrl.algo.mcts.expansion import VanillaExpansion
-from litrl.algo.mcts.node import Root
 
 if TYPE_CHECKING:
     from litrl.algo.mcts.typing import AnyNode, MultiAgentMctsEnv
@@ -45,11 +44,12 @@ class VanillaSelection(SelectionStrategy):
     ) -> None:
         super().__init__()
         self.opponent_selection = opponent_selection if opponent_selection is not None else VanillaOpponentSelection()
-        self.root_depth: int
 
     def select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode) -> AnyNode:
-        if isinstance(node, Root):
-            self.root_depth = node.depth
+        """Walk down from `node`, the root of the search, to a leaf."""
+        return self._select_and_step(env, node, root_depth=node.depth)
+
+    def _select_and_step(self, env: MultiAgentMctsEnv, node: AnyNode, root_depth: int) -> AnyNode:
         _, _, terminated, truncated, _ = env.last()
         # stop the recursion
         if terminated or truncated or node.n_children == 0:
@@ -57,9 +57,9 @@ class VanillaSelection(SelectionStrategy):
 
         child = ucb_select_and_step(env, node)
 
-        if child.depth % 2 != self.root_depth % 2:
+        if child.depth % 2 != root_depth % 2:
             child = self.opponent_selection.select_and_step(env, child)
-        return self.select_and_step(env, child)
+        return self._select_and_step(env, child, root_depth)
 
 
 class HardcodedSelectionStrategy(SelectionStrategy):
