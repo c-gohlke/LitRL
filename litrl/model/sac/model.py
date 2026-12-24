@@ -372,8 +372,6 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def train_dataloader(self) -> DataLoader[Experience]:
         logger.warning("The dataloader is not loaded from a previous checkpoint")  # TODO
         if self.cfg.warm_start_steps is not None:
-            # No tqdm bar here: writing one to stderr recurses endlessly with Lightning's rich progress bar in a
-            # notebook.
             logger.info(f"Warm start, collecting {int(self.cfg.warm_start_steps)} steps with a random policy")
             for _ in range(int(self.cfg.warm_start_steps)):
                 action = self.random_action(self.mask)

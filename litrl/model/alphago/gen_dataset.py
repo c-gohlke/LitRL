@@ -56,7 +56,6 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
 
     done = True
     experience_list: list[Experience] = []
-    # No tqdm bar here: writing one to stderr recurses endlessly with Lightning's rich progress bar in a notebook.
     log_every = max(buffer_size // 10, 1)
     for step in range(buffer_size):
         if step % log_every == 0:
