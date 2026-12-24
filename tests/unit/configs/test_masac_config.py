@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from litrl.common.hydra import get_config
-from litrl.schema.model import ModelConfigSchema, MultiagentConfigSchema
+from litrl.schema.model import ModelConfigSchema, MultiagentConfigSchema, SacConfigSchema
 
 UPDATE_OPPONENT_SCORE = 0.5
 
@@ -13,9 +13,19 @@ def test_masac_config_is_accepted() -> None:
     assert cfg.update_opponent_score == UPDATE_OPPONENT_SCORE
 
 
-def test_sac_config_keeps_the_base_schema() -> None:
+def test_sac_config_has_the_sac_schema() -> None:
     cfg = get_config("cartpole", "sac").model.cfg
+    assert type(cfg) is SacConfigSchema
+
+
+def test_alphago_config_has_the_base_schema() -> None:
+    cfg = get_config("connect_four", "alphago").model.cfg
     assert type(cfg) is ModelConfigSchema
+
+
+def test_sac_setting_is_rejected_for_alphago() -> None:
+    with pytest.raises(ValidationError):
+        get_config("connect_four", "alphago", overrides=["+model.cfg.tau=0.005"])
 
 
 @pytest.mark.parametrize("model", ["sac", "masac"])

@@ -26,8 +26,10 @@ class BufferSchema:
     max_size: int
 
 
-@pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
+@pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
 class ModelConfigSchema(Generic[EnvType]):
+    """Config that every model reads."""
+
     seed: int
     env_id: Union[GymId, PettingZooId]  # noqa: UP007
     lr: float
@@ -36,12 +38,8 @@ class ModelConfigSchema(Generic[EnvType]):
     buffer: BufferSchema
     env_fabric: EnvSchema[EnvType]
     val_env_fabric: EnvSchema[EnvType]
-    target_entropy_scale: float
     network: NetworkType
     warm_start_steps: Optional[int] = None  # noqa: UP007
-    epsilon: Optional[float] = None  # noqa: UP007
-    gamma: Optional[float] = None  # noqa: UP007
-    tau: Optional[float] = None  # noqa: UP007
 
     @field_validator("lr")
     @classmethod
@@ -53,10 +51,23 @@ class ModelConfigSchema(Generic[EnvType]):
 
 
 @pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
-class MultiagentConfigSchema(ModelConfigSchema[EnvType]):
+class SacConfigSchema(ModelConfigSchema[EnvType]):
+    target_entropy_scale: float
+    epsilon: Optional[float] = None  # noqa: UP007
+    gamma: Optional[float] = None  # noqa: UP007
+    tau: Optional[float] = None  # noqa: UP007
+
+
+@pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
+class MultiagentConfigSchema(SacConfigSchema[EnvType]):
     """Config of a model that trains against an opponent it periodically replaces with itself."""
 
     update_opponent_score: float
 
 
+AnyModelConfigSchema = Union[
+    MultiagentConfigSchema[EnvType],
+    SacConfigSchema[EnvType],
+    ModelConfigSchema[EnvType],
+]
 ModelConfigSchemaType = TypeVar("ModelConfigSchemaType", bound=ModelConfigSchema[Any])
