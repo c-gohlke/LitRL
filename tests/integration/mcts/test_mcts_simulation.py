@@ -1,7 +1,6 @@
 import pytest
 
 from litrl.algo.mcts.agent import MCTSAgent
-from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
@@ -111,11 +110,8 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         for _ in range(n_steps):
             agent.step(connect_four, agent.get_action(connect_four))
         assert agent.mcts is not None
-        backpropagate = agent.mcts.cfg.backpropagate_strategy
-        assert isinstance(backpropagate, VanillaBackpropagate)
-        assert backpropagate.root_depth == n_steps
+        assert agent.mcts.root.depth == n_steps
 
         agent.reset(connect_four)
         assert agent.mcts.root is agent.game_root
         assert agent.mcts.root.depth == 0
-        assert backpropagate.root_depth == 0
