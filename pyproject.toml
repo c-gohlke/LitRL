@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.0" # the publish workflow replaces the patch with the number of commits on main
+version = "0.0.26" # releases take their number from the latest version tag, see the publish workflow
 authors = [
   { name="Clement Gohlke"},
 ]

@@ -3,24 +3,34 @@ on:
   push:
     branches:
       - "main"
-    tags:
-      - "*"
+
+# Two merges in a row must not pick the same version.
+concurrency:
+  group: "release"
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build distribution 📦
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
     - uses: actions/checkout@v4
       with:
-        fetch-depth: 0  # the version counts the commits
+        fetch-depth: 0  # the version tags
     - name: Set up uv
       uses: astral-sh/setup-uv@v10.4.2
       with:
         python-version: "3.13"
-    - name: Number the release after the commit
-      # Every commit on main gets its own patch version, so that each one is released.
-      run: uv version --frozen "$(uv version --short | cut -d. -f1,2).$(git rev-list --count HEAD)"
+    - name: Bump the patch version
+      id: version
+      # The latest release is the highest of the version tags and the version in pyproject.toml.
+      run: |
+        latest=$( (git tag --list '[0-9]*.[0-9]*.[0-9]*'; uv version --short) | sort --version-sort | tail -n 1)
+        uv version --frozen "$latest"
+        uv version --frozen --bump patch
+        echo "version=$(uv version --short)" >> "$GITHUB_OUTPUT"
     - name: Build a binary wheel and a source tarball
       run: uv build
     - name: Store the distribution packages
@@ -50,16 +60,13 @@ jobs:
           password: ${{ secrets.PYPI_API_TOKEN }}
           # Attestations need trusted publishing.
           attestations: false
-          # A tag on a commit of main builds the version that commit has already published.
-          skip-existing: true
   github-release:
     name: >-
-      Sign the Python 🐍 distribution 📦 with Sigstore
+      Tag the commit, sign the Python 🐍 distribution 📦 with Sigstore
       and upload them to GitHub Release
     needs:
+    - build
     - publish-to-pypi
-    # A release needs a version tag; on main it would create a release (and a tag) called "main".
-    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: write  # IMPORTANT: mandatory for making GitHub Releases
@@ -79,15 +86,17 @@ jobs:
     - name: Create GitHub Release
       env:
         GITHUB_TOKEN: ${{ github.token }}
+      # Creates the version tag on the released commit; the next release counts on from it.
       run: >-
         gh release create
-        '${{ github.ref_name }}'
+        '${{ needs.build.outputs.version }}'
         --repo '${{ github.repository }}'
+        --target '${{ github.sha }}'
         --notes ""
     - name: Upload artifact signatures to GitHub Release
       env:
         GITHUB_TOKEN: ${{ github.token }}
       run: >-
         gh release upload
-        '${{ github.ref_name }}' dist/**
+        '${{ needs.build.outputs.version }}' dist/**
         --repo '${{ github.repository }}'
