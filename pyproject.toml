@@ -11,7 +11,7 @@ authors = [
 ]
 description = "Implementation of RL algorithms in PyTorch Lightning"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.15"
 keywords = [
   "pytorch",
   "reinforcement-learning",
