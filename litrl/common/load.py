@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 import yaml
 from huggingface_hub import HfApi
 
+from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.model.alphago.model import AlphaGo
 from litrl.schema.model import ModelConfigSchema
 
@@ -26,11 +27,12 @@ def load(
     model: ModelId,
     run_id: str,
 ) -> Any:
-    api = HfApi(token=os.environ["HUGGINGFACE_TOKEN"])
+    api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))  # the default model repo is public; a token is optional
+    repo_id = os.environ.get("HF_MODEL_REPO", DEFAULT_MODEL_REPO)
 
-    model_path = api.hf_hub_download(os.environ["HF_MODEL_REPO"], filename=f"models/{env}/{model}/{run_id}/model.pt")
+    model_path = api.hf_hub_download(repo_id, filename=f"models/{env}/{model}/{run_id}/model.pt")
     config_path = api.hf_hub_download(
-        os.environ["HF_MODEL_REPO"],
+        repo_id,
         filename=f"models/{env}/{model}/{run_id}/model_config.yaml",
     )
 
