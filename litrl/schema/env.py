@@ -5,8 +5,7 @@ from typing import Generic, Optional, Union
 from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from litrl.env.type_vars import EnvType
-from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
+from litrl.env.typing import EnvType, GymId, PettingZooId
 from litrl.schema.agent import AgentSchema, MCTSAgentSchema  # noqa: TCH001
 from litrl.schema.instantiator import InstantiatorClass
 

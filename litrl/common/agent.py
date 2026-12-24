@@ -5,8 +5,7 @@ from typing import Generic
 
 import numpy as np
 
-from litrl.env.type_vars import EnvType
-from litrl.env.typing import ActType, AgentID, MaskedObs, MaskShape, MultiAgentEnv, ObsShape, SingleAgentEnv
+from litrl.env.typing import ActType, AgentID, EnvType, MaskedObs, MaskShape, MultiAgentEnv, ObsShape, SingleAgentEnv
 
 
 class Agent(ABC, Generic[EnvType, ActType]):

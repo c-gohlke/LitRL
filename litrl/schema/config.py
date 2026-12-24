@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Dict, Generic, Literal, Optional, Union
 from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from litrl.env.type_vars import EnvType
+from litrl.env.typing import EnvType
 from litrl.model.base_module import LitRLModule
 from litrl.schema.instantiator import InstantiatorClass
 from litrl.schema.model import ModelConfigSchema, MultiagentConfigSchema
