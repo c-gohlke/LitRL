@@ -39,7 +39,8 @@ def load(
     cfg = load_model_config(Path(config_path))
 
     if model == "AlphaGo":
-        return AlphaGo.load_from_checkpoint(model_path, cfg=cfg)
+        # The checkpoint comes from our own model repo and holds the pickled config next to the weights.
+        return AlphaGo.load_from_checkpoint(model_path, cfg=cfg, weights_only=False)  # nosec B614
     raise NotImplementedError(model)
 
 
@@ -49,6 +50,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--env", default="ConnectFour-v3")
     parser.add_argument("--model", default="AlphaGo")
-    parser.add_argument("--run-id", default="c3c5b1d8-7c10-4aa8-94c1-64374acf1f21")
+    parser.add_argument("--run-id", default="e70f4ae026d84222843a48eff0a6515c")
     args = parser.parse_args()
     load(args.env, args.model, args.run_id)
