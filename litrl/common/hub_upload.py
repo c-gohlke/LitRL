@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import git
 import torch
 import yaml
-from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download, metadata_eval_result
+from huggingface_hub import CommitOperationAdd, HfApi, metadata_eval_result
 from huggingface_hub.errors import RepositoryNotFoundError
 from huggingface_hub.repocard import metadata_save
 from hydra.core.hydra_config import HydraConfig
@@ -121,63 +121,40 @@ class RunUploader:
             commit_message="Upload mlruns",
         )
 
-    def add_env_results(self, best_model_score: float) -> None:
-        hf_files = self.hf_api.list_repo_files(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
-        hf_env_results_path = f"{self.hf_env_dir}/results.yaml"
-        if hf_env_results_path in hf_files:
-            local_env_results_path = hf_hub_download(
-                repo_id=os.environ["HF_MODEL_REPO"],
-                repo_type=MODEL_REPO_TYPE,
-                filename=hf_env_results_path,
-            )
-            with Path(local_env_results_path).open("r") as file:
-                results = yaml.safe_load(file)
-            if self.run.model_identifier in results and results[self.run.model_identifier] > best_model_score:
-                msg = (
-                    f"Trained model score {best_model_score} is "
-                    f"less than best found {results[self.run.model_identifier]}"
-                )
-                logger.info(msg)
-                return
-        else:
-            local_env_results_path = str(self.run.tempdir.joinpath("env_results.yaml"))
-            results = {}
+    def _published_results(self, hf_results_path: str) -> dict[str, float]:
+        """Read a results file of the model repository; a file that is not there yet has no results."""
+        repo_id = os.environ["HF_MODEL_REPO"]
+        if hf_results_path not in self.hf_api.list_repo_files(repo_id, repo_type=MODEL_REPO_TYPE):
+            return {}
+        local_path = self.hf_api.hf_hub_download(repo_id=repo_id, repo_type=MODEL_REPO_TYPE, filename=hf_results_path)
+        with Path(local_path).open() as file:
+            return yaml.safe_load(file)  # type: ignore[no-any-return]
 
-        results[self.run.model_identifier] = best_model_score
-        with Path(local_env_results_path).open("w") as file:
+    def _add_results(self, results: dict[str, float], hf_results_path: str, local_name: str) -> None:
+        local_path = self.run.tempdir.joinpath(local_name)
+        with local_path.open("w") as file:
             yaml.dump(results, file)
         self.model_operations.append(
-            CommitOperationAdd(
-                path_in_repo=hf_env_results_path,
-                path_or_fileobj=local_env_results_path,
-            ),
+            CommitOperationAdd(path_in_repo=hf_results_path, path_or_fileobj=str(local_path)),
         )
 
+    def add_env_results(self, best_model_score: float) -> None:
+        """Record the score as this model's best on the env, unless a published run of the model did better."""
+        hf_env_results_path = f"{self.hf_env_dir}/results.yaml"
+        results = self._published_results(hf_env_results_path)
+        best_published = results.get(self.run.model_identifier)
+        if best_published is not None and best_published > best_model_score:
+            logger.info(f"Trained model score {best_model_score} is less than best found {best_published}")
+            return
+        results[self.run.model_identifier] = best_model_score
+        self._add_results(results, hf_env_results_path, "env_results.yaml")
+
     def add_model_results(self, best_model_score: float) -> None:
-        files = self.hf_api.list_repo_files(os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE)
+        """Add the score of this run to the scores of the model's published runs."""
         hf_model_results_path = f"{self.hf_model_dir}/results.yaml"
-        if hf_model_results_path in files:
-            local_model_results_path = hf_hub_download(
-                repo_id=os.environ["HF_MODEL_REPO"],
-                repo_type=MODEL_REPO_TYPE,
-                filename=hf_model_results_path,
-            )
-            with Path(local_model_results_path).open() as f:
-                results = yaml.safe_load(
-                    f,
-                )
-        else:
-            local_model_results_path = str(self.run.tempdir.joinpath("model_results.yaml"))
-            results = {}
+        results = self._published_results(hf_model_results_path)
         results[self.run.run_id] = best_model_score
-        with Path(local_model_results_path).open("w") as f:
-            yaml.dump(results, f)
-        self.model_operations.append(
-            CommitOperationAdd(
-                path_in_repo=hf_model_results_path,
-                path_or_fileobj=local_model_results_path,
-            ),
-        )
+        self._add_results(results, hf_model_results_path, "model_results.yaml")
 
     def add_videos(self, best_model_path: str) -> None:
         if self.run.mp4_dir is None:
