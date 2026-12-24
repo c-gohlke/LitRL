@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Generator
 
 import pytest
 from loguru import logger
+from src import app as backend
 
-from demo.backend.src import app as backend
 from tests.fixtures.demo.fastapi import FastapiFixtures
 
 if TYPE_CHECKING:
