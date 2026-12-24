@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 
     from litrl.model.base_module import LitRLModule
 
+DEFAULT_MODEL_REPO = "c-gohlke/LitRL"
 MODEL_REPO_TYPE = "model"
 DATASET_REPO_TYPE = "dataset"
 

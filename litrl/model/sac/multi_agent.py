@@ -13,6 +13,7 @@ import yaml
 from huggingface_hub import hf_hub_download
 
 from litrl.common.agent import Agent
+from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.common.observation import process_obs
 from litrl.env.typing import MultiAgentEnv
 from litrl.model.sac.model import ActionType as SacActionType
@@ -20,7 +21,6 @@ from litrl.model.sac.model import Actor
 
 SacMultiAgentEnv = MultiAgentEnv[Any, SacActionType, Any]
 
-DEFAULT_MODEL_REPO = "c-gohlke/LitRL"
 CONNECT_FOUR_MASAC_DIR = "models/ConnectFour-v3/MaSac"
 
 

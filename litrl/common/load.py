@@ -1,16 +1,19 @@
 from __future__ import annotations
 
+import dataclasses
 import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import torch
 import yaml
 from huggingface_hub import HfApi
 
+from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.model.alphago.model import AlphaGo
 from litrl.schema.agent import AgentSchema
 from litrl.schema.env import EnvSchema
-from litrl.schema.model import BufferSchema, ModelConfigSchema
+from litrl.schema.model import BufferSchema, ModelConfigSchema, NetworkType
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
@@ -19,16 +22,42 @@ if TYPE_CHECKING:
     from litrl.model.typing import ModelId
 
 
+LEGACY_TARGET_ENTROPY_SCALE = 0.89
+
+
+def _upgrade_legacy_config(fields: dict[Any, Any]) -> dict[Any, Any]:
+    """Fill in what the configs of runs published before the current schema lack."""
+    fields = dict(fields)
+    if "target_entropy" in fields:  # replaced by a required scale of the maximum entropy
+        del fields["target_entropy"]
+        fields.setdefault("target_entropy_scale", LEGACY_TARGET_ENTROPY_SCALE)
+    fields.setdefault("network", NetworkType.MLP)  # the only network there was before it became a choice
+    return fields
+
+
+def _match_checkpoint_depth(cfg: ModelConfigSchema[Any], model_path: str) -> ModelConfigSchema[Any]:
+    """Give the config the depth of the stored networks.
+
+    The first AlphaGo runs were published while the networks ignored `n_hidden_layers`, so their config can
+    name a depth their weights do not have.
+    """
+    # The checkpoint comes from our own model repo and holds the pickled config next to the weights.
+    state_dict = torch.load(model_path, map_location="cpu", weights_only=False)["state_dict"]  # nosec B614
+    n_linear_layers = sum(key.startswith("actor.net.") and key.endswith(".weight") for key in state_dict)
+    return dataclasses.replace(cfg, n_hidden_layers=n_linear_layers - 2)  # all but the input and output layers
+
+
 def load(
     env: PettingZooId,
     model: ModelId,
     run_id: str,
 ) -> Any:
-    api = HfApi(token=os.environ["HUGGINGFACE_TOKEN"])
+    api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))  # the default model repo is public; a token is optional
+    repo_id = os.environ.get("HF_MODEL_REPO", DEFAULT_MODEL_REPO)
 
-    model_path = api.hf_hub_download(os.environ["HF_MODEL_REPO"], filename=f"models/{env}/{model}/{run_id}/model.pt")
+    model_path = api.hf_hub_download(repo_id, filename=f"models/{env}/{model}/{run_id}/model.pt")
     config_path = api.hf_hub_download(
-        os.environ["HF_MODEL_REPO"],
+        repo_id,
         filename=f"models/{env}/{model}/{run_id}/model_config.yaml",
     )
 
@@ -44,7 +73,10 @@ def load(
         node: yaml.MappingNode,
         pydantic_model: type[BaseModel],
     ) -> Any:
-        return pydantic_model(**loader.construct_mapping(node, deep=True))  # type: ignore[arg-type]
+        fields = loader.construct_mapping(node, deep=True)
+        if node.tag.endswith("ModelConfigSchema"):
+            fields = _upgrade_legacy_config(fields)
+        return pydantic_model(**fields)  # type: ignore[arg-type]
 
     from functools import partial
 
@@ -55,7 +87,11 @@ def load(
         cfg = yaml.load(f, yaml.FullLoader)["root"]  # nosec
 
     if model == "AlphaGo":
-        return AlphaGo.load_from_checkpoint(model_path, cfg=cfg)
+        return AlphaGo.load_from_checkpoint(
+            model_path,
+            cfg=_match_checkpoint_depth(cfg, model_path),
+            weights_only=False,
+        )
     raise NotImplementedError(model)
 
 

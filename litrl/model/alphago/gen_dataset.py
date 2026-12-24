@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import torch
-import tqdm
 from huggingface_hub import CommitOperationAdd, HfApi
 from loguru import logger
 
@@ -19,6 +18,10 @@ from litrl.model.alphago.experience import Experience
 
 
 def upload_to_huggingface(experience: Experience) -> None:
+    repo_id = os.environ.get("HF_DATASET_REPO")
+    if not repo_id:
+        logger.warning("HF_DATASET_REPO is not set, the generated MCTS dataset is not uploaded")
+        return
     hf_api = HfApi(
         token=os.environ.get("HUGGINGFACE_TOKEN"),
     )
@@ -36,7 +39,7 @@ def upload_to_huggingface(experience: Experience) -> None:
         ),
     ]
     hf_api.create_commit(
-        repo_id=os.environ["HF_DATASET_REPO"],
+        repo_id=repo_id,
         repo_type=DATASET_REPO_TYPE,
         operations=operations,
         commit_message="Upload dataset",
@@ -53,7 +56,11 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
 
     done = True
     experience_list: list[Experience] = []
-    for _ in tqdm.tqdm(range(buffer_size)):
+    # No tqdm bar here: writing one to stderr recurses endlessly with Lightning's rich progress bar in a notebook.
+    log_every = max(buffer_size // 10, 1)
+    for step in range(buffer_size):
+        if step % log_every == 0:
+            logger.info(f"Generating the MCTS dataset: step {step} of {buffer_size}")
         if done:
             mcts_agent.reset(env)
             obs = env.observe(env.agent_selection)

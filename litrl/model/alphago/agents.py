@@ -7,6 +7,7 @@ from litrl.common.agent import Agent
 from litrl.env.typing import MultiAgentEnv
 from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
+from litrl.model.alphago.network import network_input
 
 EnvType = MultiAgentEnv[Any, int, Any]
 
@@ -19,7 +20,7 @@ class StochasticActor(Agent[EnvType, int]):
     def get_action(self, env: EnvType) -> int:
         obs = env.observe(env.agent_selection)
         mask = torch.tensor(obs["action_mask"], dtype=torch.bool)
-        out = self.actor(torch.tensor(obs["observation"]).float().flatten()).flatten()
+        out = self.actor(network_input(self.actor, obs["observation"])).flatten().cpu()
         out[~mask] = -float("inf")
         probabilities = torch.softmax(out, dim=-1)
         action = int(torch.distributions.Categorical(probabilities).sample().item())
@@ -36,7 +37,7 @@ class AlphagoEvaluator(EvaluationStrategy):
     def evaluate(self, env: MultiAgentEnv[Any, Any, Any], as_player: str) -> float:
         _, reward, terminated, truncated, _ = env.last()
         if not (terminated or truncated):
-            x = torch.tensor(env.observe(env.agent_selection)["observation"]).float().flatten()
+            x = network_input(self.critic, env.observe(env.agent_selection)["observation"])
             reward = self.critic.forward(x).item()
         # Both the game's reward and the critic's prediction are for the player about to move.
         if env.unwrapped.agent_selection != as_player:
