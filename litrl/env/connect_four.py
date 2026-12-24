@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from copy import deepcopy
+from copy import copy
 from typing import TYPE_CHECKING, Any, List, Literal
 
 if TYPE_CHECKING:
@@ -55,11 +55,17 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
             self.episode_steps += 1
 
     def copy(self) -> ConnectFour:
-        new_env = deepcopy(self)
-        # for some reason, deepcopy doesn't copy everything (e.g. agent_selection) as expected
-        for key, val in self.__dict__.items():
-            if key not in new_env.__dict__ or key == "board":
-                setattr(new_env, key, deepcopy(val))
+        """Return an independent game at the same position; the spaces and the screen are shared."""
+        new_env = object.__new__(type(self))
+        new_env.__dict__.update(self.__dict__)
+        new_env.board = self.board.copy()
+        new_env.agents = self.agents.copy()
+        new_env.rewards = self.rewards.copy()
+        new_env._cumulative_rewards = self._cumulative_rewards.copy()  # noqa: SLF001
+        new_env.terminations = self.terminations.copy()
+        new_env.truncations = self.truncations.copy()
+        new_env.infos = {agent: info.copy() for agent, info in self.infos.items()}
+        new_env._agent_selector = copy(self._agent_selector)  # noqa: SLF001
         return new_env
 
     def reset(
