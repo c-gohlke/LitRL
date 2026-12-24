@@ -7,8 +7,8 @@ from hydra import compose, initialize_config_dir
 
 from litrl.common.hydra import CONFIG_DIR, VERSION_BASE, omegaconf_to_schema, register_resolvers
 from litrl.env.typing import ConfigEnvId
-from litrl.model.base_module import ConfigModelId
 from litrl.model.sac.model import Sac
+from litrl.model.typing import ConfigModelId
 
 
 def test_default_config_trains_sac_on_cartpole() -> None:
