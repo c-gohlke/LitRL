@@ -4,10 +4,9 @@ from typing import TYPE_CHECKING, Any, Generator
 
 import pytest
 from fastapi.testclient import TestClient
-
-from demo.backend.src.app import create_app
-from demo.backend.src.app_state import AppState
-from demo.backend.src.typing import AgentType, CpuConfig
+from src.app import create_app
+from src.app_state import AppState
+from src.typing import AgentType, CpuConfig
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
@@ -18,7 +17,8 @@ if TYPE_CHECKING:
 class FastapiFixtures:
     @pytest.fixture()
     def app(self) -> FastAPI:
-        return create_app()
+        app: FastAPI = create_app()  # mypy does not follow `src.*`, the backend's own import name
+        return app
 
     @pytest.fixture()
     def client(self, app: FastAPI) -> TestClient:

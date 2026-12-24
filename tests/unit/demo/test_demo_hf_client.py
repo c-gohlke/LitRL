@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Generator
 
 import pytest
+from src import app as app_module
 
-from demo.backend.src import app as app_module
 from tests.fixtures.demo.fastapi import FastapiFixtures
 
 if TYPE_CHECKING:
