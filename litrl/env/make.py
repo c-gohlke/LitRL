@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any
 
 import gymnasium as gym
-import stable_baselines3.common.atari_wrappers as sb3_wrappers
 from gymnasium.wrappers import (
     FrameStackObservation,
     GrayscaleObservation,
@@ -11,7 +10,6 @@ from gymnasium.wrappers import (
     ResizeObservation,
 )
 from loguru import logger
-from stable_baselines3.common.atari_wrappers import ClipRewardEnv, EpisodicLifeEnv, MaxAndSkipEnv, NoopResetEnv
 
 from litrl.env.connect_four import ConnectFour
 from litrl.env.typing import GYM_IDS, PETTINGZOO_IDS, GymId, PettingZooId
@@ -47,13 +45,16 @@ def make(
     if id == "CartPole-v1":
         env = gym.make(id="CartPole-v1", render_mode=render_mode, **kwargs)
     elif id == "BreakoutNoFrameskip-v4":
+        # Imported here: stable-baselines3 takes seconds to import and only Atari needs it.
+        from stable_baselines3.common import atari_wrappers
+
         env = gym.make("BreakoutNoFrameskip-v4", render_mode=render_mode, **kwargs)
-        env = NoopResetEnv(env, noop_max=30)
-        env = MaxAndSkipEnv(env, skip=4)
-        env = EpisodicLifeEnv(env)
+        env = atari_wrappers.NoopResetEnv(env, noop_max=30)
+        env = atari_wrappers.MaxAndSkipEnv(env, skip=4)
+        env = atari_wrappers.EpisodicLifeEnv(env)
         if "FIRE" in env.unwrapped.get_action_meanings():  # type: ignore[attr-defined]
-            env = sb3_wrappers.FireResetEnv(env)
-        env = ClipRewardEnv(env)
+            env = atari_wrappers.FireResetEnv(env)
+        env = atari_wrappers.ClipRewardEnv(env)
         env = ResizeObservation(env, (84, 84))
         env = GrayscaleObservation(env)
         env = FrameStackObservation(env, stack_size=4)
