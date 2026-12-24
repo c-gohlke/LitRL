@@ -53,7 +53,6 @@ class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
         self.env = cfg.env_fabric.instantiate()
         self.env.reset(seed=self.cfg.seed)
         self.val_env = cfg.val_env_fabric.instantiate()
-        self.val_env.reset(seed=self.cfg.seed + 1)
 
         self.actor_criterion = torch.nn.CrossEntropyLoss()
         self.critic_criterion = torch.nn.MSELoss()
