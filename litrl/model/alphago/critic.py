@@ -2,13 +2,18 @@ import numpy as np
 import torch
 
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
-from litrl.model.alphago.network import mlp, network_input
+from litrl.common.observation import process_obs
+from litrl.model.alphago.network import mlp
 
 
 class Critic(torch.nn.Module):
     def __init__(self, obs_shape: int, hidden_size: int, n_hidden_layers: int = 1) -> None:
         super().__init__()
         self.net = torch.nn.Sequential(*mlp(obs_shape, hidden_size, n_hidden_layers, 1), torch.nn.Tanh())
+
+    @property
+    def device(self) -> torch.device:
+        return next(self.parameters()).device
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Predict the outcome in [-1, 1] (loss to win) of an observation for the player about to move.
@@ -28,6 +33,6 @@ class Critic(torch.nn.Module):
             temp_env = env.copy().unwrapped
             temp_env.step(action)
             obs = temp_env.observe(temp_env.agent_selection)["observation"]
-            pred_value = self.forward(network_input(self, obs))
+            pred_value = self.forward(process_obs(obs, self.device))
             scores.append(float(pred_value))
         return int(np.argmin(scores))
