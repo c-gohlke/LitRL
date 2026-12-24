@@ -3,10 +3,9 @@ import pytest
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.algo.node import NodeFixtures
 
 
-class TestPlayGoodActions(NodeFixtures):
+class TestPlayGoodActions:
     @pytest.mark.parametrize(
         ("connect_four", "simulations", "expected_action"),
         [("board34_p0", 50, 3), ("board34_p1", 50, 4)],

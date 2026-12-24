@@ -7,14 +7,13 @@ import torch
 from litrl.env.connect_four import ConnectFour
 from litrl.model.sac import multi_agent
 from litrl.model.sac.multi_agent import OnnxSacDeterministicMultiAgent, OnnxSacStochasticMultiAgent
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 OBS_SIZE = 6 * 7 * 2
 N_ACTIONS = 7
 PREFERRED_ACTION = 5
 
 
-class TestOnnxSacAgent(ConnectFourFixtures):
+class TestOnnxSacAgent:
     @pytest.fixture()
     def onnx_path(self, tmp_path: Path) -> Path:
         """Export a policy whose logits strongly favour one action, whatever the observation."""

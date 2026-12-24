@@ -14,39 +14,41 @@ if TYPE_CHECKING:
     from litrl.env.connect_four import Board
 
 
-class FastapiFixtures:
-    @pytest.fixture()
-    def app(self) -> FastAPI:
-        app: FastAPI = create_app()  # mypy does not follow `src.*`, the backend's own import name
-        return app
+@pytest.fixture()
+def app() -> FastAPI:
+    app: FastAPI = create_app()  # mypy does not follow `src.*`, the backend's own import name
+    return app
 
-    @pytest.fixture()
-    def client(self, app: FastAPI) -> TestClient:
-        return TestClient(app)
 
-    @pytest.fixture()
-    def board(
-        self,
-    ) -> Board:
-        return [
-            [0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 2, 0, 0, 0, 0],
-            [0, 0, 1, 2, 0, 0, 0],
-            [0, 0, 1, 1, 2, 0, 0],
-            [0, 0, 1, 1, 2, 0, 0],
-            [0, 0, 1, 1, 2, 0, 0],
-        ]
+@pytest.fixture()
+def client(app: FastAPI) -> TestClient:
+    return TestClient(app)
 
-    @pytest.fixture()
-    def cpu_config(self) -> CpuConfig:
-        return CpuConfig(agent_type=AgentType.RANDOM)
 
-    @pytest.fixture()
-    def data(self, board: Board, cpu_config: CpuConfig) -> dict[str, Any]:
-        return {"board": board, "cpuConfig": cpu_config.model_dump(mode="json")}
+@pytest.fixture()
+def board() -> Board:
+    return [
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 2, 0, 0, 0, 0],
+        [0, 0, 1, 2, 0, 0, 0],
+        [0, 0, 1, 1, 2, 0, 0],
+        [0, 0, 1, 1, 2, 0, 0],
+        [0, 0, 1, 1, 2, 0, 0],
+    ]
 
-    @pytest.fixture()
-    def app_state(self) -> Generator[AppState, None, None]:
-        app_state = AppState()
-        yield app_state
-        app_state.env.reset()
+
+@pytest.fixture()
+def cpu_config() -> CpuConfig:
+    return CpuConfig(agent_type=AgentType.RANDOM)
+
+
+@pytest.fixture()
+def data(board: Board, cpu_config: CpuConfig) -> dict[str, Any]:
+    return {"board": board, "cpuConfig": cpu_config.model_dump(mode="json")}
+
+
+@pytest.fixture()
+def app_state() -> Generator[AppState, None, None]:
+    app_state = AppState()
+    yield app_state
+    app_state.env.reset()

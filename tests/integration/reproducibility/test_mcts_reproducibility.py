@@ -15,7 +15,6 @@ from litrl.common.agent import RandomMultiAgent
 
 if TYPE_CHECKING:
     from litrl.env.connect_four import ConnectFour
-from tests.fixtures.algo.node import NodeFixtures
 
 
 def assert_equals(a: dict[str, Any], b: dict[str, Any]) -> None:
@@ -35,7 +34,7 @@ def assert_equals(a: dict[str, Any], b: dict[str, Any]) -> None:
             assert new_val == val
 
 
-class TestReproducibility(NodeFixtures):
+class TestReproducibility:
     def test_env_reproducibility(self, connect_four: ConnectFour) -> None:
         for _ in range(50):
             connect_four.reset(seed=123)

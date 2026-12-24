@@ -1,17 +1,14 @@
 import pytest
 
 from litrl.algo.mcts.agent import MCTSAgent
-from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
 from litrl.algo.mcts.select import HardcodedSelectionStrategy
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.algo.node import NodeFixtures
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
-class TestMCTS(NodeFixtures, ConnectFourFixtures):
+class TestMCTS:
     @pytest.mark.parametrize("connect_four", ["board34_p0"], indirect=True)
     def test_mcts_winning_select(self, connect_four: ConnectFour) -> None:
         mcts_config = MCTSConfigBuilder().set_selection_strategy(HardcodedSelectionStrategy(actions=iter([3]))).build()
@@ -111,11 +108,8 @@ class TestMCTS(NodeFixtures, ConnectFourFixtures):
         for _ in range(n_steps):
             agent.step(connect_four, agent.get_action(connect_four))
         assert agent.mcts is not None
-        backpropagate = agent.mcts.cfg.backpropagate_strategy
-        assert isinstance(backpropagate, VanillaBackpropagate)
-        assert backpropagate.root_depth == n_steps
+        assert agent.mcts.root.depth == n_steps
 
         agent.reset(connect_four)
         assert agent.mcts.root is agent.game_root
         assert agent.mcts.root.depth == 0
-        assert backpropagate.root_depth == 0
