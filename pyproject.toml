@@ -115,13 +115,6 @@ include = ["litrl*"]
 [tool.setuptools.package-data]
 litrl = ["config/**/*.yaml"]
 
-[tool.commitizen]
-version = "0.0.26"
-version_files = [
-    "litrl/_version.py:__version__",
-    "pyproject.toml:version"
-]
-
 # Code Quality
 ## PYTEST
 [tool.pytest.ini_options]
