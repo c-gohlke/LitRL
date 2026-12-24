@@ -22,6 +22,7 @@ from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 
 from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
+from litrl.common.observation import process_obs
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
 from litrl.schema.model import ModelConfigSchema, NetworkType
@@ -385,7 +386,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def process_obs(self, obs: ObsType) -> ProcessedObsType:
         if self.cfg.network is NetworkType.CNN:  # stacked frames of pixel values, e.g. breakout
             return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
-        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
+        return process_obs(obs)
 
     def polyak_update(
         self,
