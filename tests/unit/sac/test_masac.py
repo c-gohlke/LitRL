@@ -5,9 +5,9 @@ import torch
 
 from litrl import make
 from litrl.common.agent import RandomMultiAgent
+from litrl.model.sac.agents import SacStochasticAgent
+from litrl.model.sac.masac import MaSac
 from litrl.model.sac.model import Actor
-from litrl.model.sac.multi_agent import SacStochasticAgent
-from litrl.model.sac.multiagent import MaSac
 from litrl.schema.model import NetworkType
 
 
