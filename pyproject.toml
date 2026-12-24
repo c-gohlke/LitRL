@@ -58,7 +58,6 @@ dependencies = [
   "torchmetrics==1.9.0",
   "tensordict==0.15.7",
   "torchrl==0.15.0",
-  # imported directly, so declared here and not left to the packages above to bring along
   "numpy==2.5.5",
   "torch==2.16.0",
   "PyYAML==6.0.3",
