@@ -19,7 +19,7 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
-        ref: main
+        ref: refs/heads/main
         # A deploy key that the ruleset of main lets push without a pull request.
         ssh-key: ${{ secrets.VERSION_BUMPER_KEY }}
     - name: Set up uv
@@ -41,7 +41,7 @@ jobs:
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git commit --message "Bump version to $version [skip ci]" pyproject.toml uv.lock
-        git push origin HEAD:main
+        git push origin HEAD:refs/heads/main  # the repository also has a tag called "main"
         echo "version=$version" >> "$GITHUB_OUTPUT"
         echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
     - name: Build a binary wheel and a source tarball
