@@ -30,8 +30,14 @@ jobs:
       id: bump
       # "[skip ci]" keeps the bump commit from starting the workflows again, this one included.
       run: |
-        uv version --no-sync --bump patch
+        uv version --frozen --bump patch
         version=$(uv version --short)
+        # The lock file records the project's own version; nothing else in it depends on that number.
+        sed --in-place "/^name = \"litrl\"$/{n;s/^version = .*/version = \"$version\"/}" uv.lock
+        if git diff --quiet uv.lock; then
+          echo "uv.lock still has the old version; installs with --locked would fail"
+          exit 1
+        fi
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git commit --message "Bump version to $version [skip ci]" pyproject.toml uv.lock
