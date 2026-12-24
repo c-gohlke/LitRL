@@ -111,23 +111,9 @@ class AlphaGo(LightningModule):
         critic_optimizer.step()
 
     def train_dataloader(self) -> DataLoader[Experience]:
-        try:
-            path = hf_hub_download(
-                repo_id=os.environ["HF_DATASET_REPO"],
-                repo_type=DATASET_REPO_TYPE,
-                filename="mcts_experience/c3c5b1d8-7c10-4aa8-94c1-64374acf1f21/experience.pt",
-            )
-        except requests.exceptions.HTTPError:
+        experience = self._published_experience()
+        if experience is None:
             experience = gen_dataset(buffer_size=self.cfg.warm_start_steps or 10_000)
-        else:
-            try:
-                with Path(path).open("rb") as f:
-                    # The dataset is a pickled tensorclass from our own HF dataset repo, not a plain state dict.
-                    experience = torch.load(f, weights_only=False)  # nosec B614
-            except (AttributeError, pickle.UnpicklingError, RuntimeError):
-                # Datasets pickled with tensordict 0.2 cannot be read by current tensordict releases.
-                logger.warning("Stored MCTS dataset is not readable with this tensordict version, generating a new one")
-                experience = gen_dataset(buffer_size=self.cfg.warm_start_steps or 10_000)
 
         buffer = TensorDictReplayBuffer(
             storage=LazyMemmapStorage(max_size=self.cfg.buffer.max_size),
@@ -135,6 +121,31 @@ class AlphaGo(LightningModule):
         )
         buffer.extend(experience.to_tensordict())  # type: ignore[attr-defined]
         return buffer  # type: ignore[no-any-return]
+
+    @staticmethod
+    def _published_experience() -> Experience | None:
+        """Fetch the MCTS dataset from the huggingface dataset repository, if there is one to read."""
+        repo_id = os.environ.get("HF_DATASET_REPO")
+        if not repo_id:
+            logger.warning("HF_DATASET_REPO is not set, generating a new MCTS dataset")
+            return None
+        try:
+            path = hf_hub_download(
+                repo_id=repo_id,
+                repo_type=DATASET_REPO_TYPE,
+                filename="mcts_experience/c3c5b1d8-7c10-4aa8-94c1-64374acf1f21/experience.pt",
+            )
+        except requests.exceptions.HTTPError:
+            return None
+        try:
+            with Path(path).open("rb") as f:
+                # The dataset is a pickled tensorclass from our own HF dataset repo, not a plain state dict.
+                experience: Experience = torch.load(f, weights_only=False)  # nosec B614
+        except (AttributeError, pickle.UnpicklingError, RuntimeError):
+            # Datasets pickled with tensordict 0.2 cannot be read by current tensordict releases.
+            logger.warning("Stored MCTS dataset is not readable with this tensordict version, generating a new one")
+            return None
+        return experience
 
     def val_dataloader(self) -> DataLoader[Generator[None, None, None]]:
         """Return a dummy dataset that will be ignored."""
