@@ -11,7 +11,6 @@ import requests
 import torch
 from gymnasium.spaces import Box, Discrete
 from huggingface_hub import hf_hub_download
-from lightning import LightningModule
 from loguru import logger
 from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
@@ -26,13 +25,14 @@ from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
 from litrl.model.alphago.experience import Experience
 from litrl.model.alphago.gen_dataset import gen_dataset
+from litrl.model.base_module import LitRLModule
+from litrl.schema.model import ModelConfigSchema
 
 if TYPE_CHECKING:
     from lightning.pytorch.utilities.types import OptimizerLRScheduler
     from tensordict import TensorDictBase
     from torch.utils.data import DataLoader
 
-    from litrl.schema.model import ModelConfigSchema
 ObsType = npt.NDArray[np.float64]
 Mask = Optional[npt.NDArray[np.int8]]
 ProcessedObsType = torch.Tensor
@@ -41,7 +41,7 @@ InfoType = Dict[str, Any]
 EnvType = SingleAgentEnv[Any, Any]
 
 
-class AlphaGo(LightningModule):
+class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
     def __init__(
         self,
         cfg: ModelConfigSchema[EnvType],
