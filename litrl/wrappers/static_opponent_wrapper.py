@@ -91,6 +91,7 @@ class StaticOpponentWrapper(
         opponent_step: bool = True,
     ) -> tuple[ObsType, float, bool, bool, MaskedInfo[Any]]:
         super().step(action)
+        self._opponent.on_step(self.unwrapped, action)  # type: ignore[arg-type]
         terminated = self.terminations[self._agent_name]
         truncated = self.truncations[self._agent_name]
         if not (terminated or truncated) and opponent_step:
@@ -111,6 +112,7 @@ class StaticOpponentWrapper(
     def _opponent_step(self) -> None:
         action = self._opponent.get_action(self.unwrapped)  # type: ignore[arg-type]
         super().step(action)
+        self._opponent.on_step(self.unwrapped, action)  # type: ignore[arg-type]
         if self.render_mode is not None:
             self.render()
 
@@ -123,6 +125,7 @@ class StaticOpponentWrapper(
             self._np_random = np.random.default_rng(seed)
 
         super().reset(seed=seed, options=options)
+        self._opponent.on_reset(self.unwrapped)  # type: ignore[arg-type]
         self._agent_started = bool(self._np_random.choice([True, False]))
         if seed is not None:
             self.env.action_space(self._agent_name).seed(seed)

@@ -19,6 +19,12 @@ class Agent(ABC, Generic[EnvType, ActType]):
     def get_action(self, env: EnvType) -> ActType:
         raise NotImplementedError
 
+    def on_step(self, env: EnvType, action: ActType) -> None:
+        """Hear that `action` was just played on `env`, by this agent or by another player."""
+
+    def on_reset(self, env: EnvType) -> None:
+        """Hear that `env` was just reset for a new game."""
+
     def __str__(self) -> str:
         return self.__class__.__name__
 
