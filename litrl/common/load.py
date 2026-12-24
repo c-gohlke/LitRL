@@ -6,10 +6,11 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 from huggingface_hub import HfApi
+from pydantic import TypeAdapter
 
 from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.model.alphago.model import AlphaGo
-from litrl.schema.model import ModelConfigSchema
+from litrl.schema.model import AnyModelConfigSchema, ModelConfigSchema
 
 if TYPE_CHECKING:
     from litrl.env.typing import PettingZooId
@@ -19,7 +20,8 @@ if TYPE_CHECKING:
 def load_model_config(path: Path) -> ModelConfigSchema[Any]:
     """Read a `model_config.yaml` written by the Hugging Face callback."""
     with path.open("r") as file:
-        return ModelConfigSchema(**yaml.safe_load(file))
+        fields = yaml.safe_load(file)
+    return TypeAdapter(AnyModelConfigSchema[Any]).validate_python(fields)
 
 
 def load(

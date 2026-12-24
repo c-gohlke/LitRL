@@ -14,17 +14,13 @@ class BoringValRewardLoggingActor(BoringModel):
     default_config = ModelConfigSchema[Any](
         seed=123,
         lr=0.001,
-        gamma=0.99,
         n_hidden_layers=2,
         hidden_size=32,
         warm_start_steps=0,
-        tau=0.01,
-        epsilon=0,
         buffer=BufferSchema(
             batch_size=2,
             max_size=2,
         ),
-        target_entropy_scale=0,
         network=NetworkType.MLP,
         env_id="CartPole-v1",
         env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
