@@ -151,10 +151,6 @@ class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
         """Return a dummy dataset that will be ignored."""
         return DummyLoader()
 
-    @staticmethod
-    def process_obs(obs: ObsType) -> ProcessedObsType:
-        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
-
     @torch.no_grad()
     def validation_step(self, batch: Any) -> None:
         """Play against benchmark static opponent."""
