@@ -429,11 +429,3 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             batch_idx,
             dataloader_idx,
         )
-
-
-if __name__ == "__main__":
-    from litrl.common.hydra import get_config
-    from litrl.train import train
-
-    cfg = get_config("lunar_lander", model="sac")
-    train(cfg)

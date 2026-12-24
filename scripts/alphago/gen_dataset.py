@@ -1,0 +1,14 @@
+"""Generate MCTS datasets for AlphaGo and upload them when a dataset repository is configured."""
+import sys
+
+from loguru import logger
+
+from litrl.model.alphago.gen_dataset import gen_dataset
+
+N_DATASETS = 20
+
+if __name__ == "__main__":
+    logger.remove()
+    logger.add(sys.stdout, level="INFO")
+    for _ in range(N_DATASETS):
+        gen_dataset()

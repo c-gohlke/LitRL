@@ -194,24 +194,3 @@ class AlphaGo(LightningModule):
             prog_bar=False,
             batch_size=1,
         )
-
-
-if __name__ == "__main__":
-    import sys
-
-    if TYPE_CHECKING:
-        from loguru import Record
-    logger.remove()
-
-    def filter_mcts(record: Record) -> bool:
-        if record["name"] is None:
-            return False
-        return not record["name"].startswith("litrl.algo.mcts")
-
-    logger.add(sys.stdout, filter=filter_mcts)
-
-    from litrl.common.hydra import get_config
-    from litrl.train import train
-
-    cfg = get_config(env="connect_four", model="alphago", overrides=["trainer.limit_train_batches=25000"])
-    train(cfg)

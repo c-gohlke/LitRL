@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import sys
 import uuid
 from pathlib import Path
 from typing import Any
@@ -91,10 +90,3 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
     experience: Experience = torch.stack(experience_list)  # type: ignore[assignment,arg-type]
     upload_to_huggingface(experience)
     return experience
-
-
-if __name__ == "__main__":
-    logger.remove()
-    logger.add(sys.stdout, level="INFO")
-    for _ in range(20):
-        gen_dataset()
