@@ -6,8 +6,6 @@ import pytest
 from loguru import logger
 from src import app as backend
 
-from tests.fixtures.demo.fastapi import FastapiFixtures
-
 if TYPE_CHECKING:
     from fastapi.testclient import TestClient
 
@@ -18,7 +16,7 @@ def game(game_id: str) -> dict[str, str]:
     return {"X-Game-Id": game_id}
 
 
-class TestGames(FastapiFixtures):
+class TestGames:
     @pytest.fixture(autouse=True)
     def _no_games(self) -> Generator[None, None, None]:
         backend._games.clear()

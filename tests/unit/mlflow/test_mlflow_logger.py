@@ -4,10 +4,9 @@ from lightning import Trainer
 
 from litrl.common.logger import LitRLLogger
 from tests.fixtures.lightning.boring import BoringValRewardLoggingActor
-from tests.fixtures.lightning.lightning import LightningFixtures
 
 
-class TestMLFlow(LightningFixtures):
+class TestMLFlow:
     def test_mlflow_logger(
         self,
         mlflow_trainer: Trainer,

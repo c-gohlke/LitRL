@@ -1,11 +1,8 @@
 from litrl.algo.mcts.backpropagate import VanillaBackpropagate
 from litrl.algo.mcts.node import ChildNode
-from tests.fixtures.algo.node import NodeFixtures
 
 
-class TestBackpropagate(
-    NodeFixtures,
-):
+class TestBackpropagate:
     def test_backpropagate_child_win(
         self,
         child: ChildNode,

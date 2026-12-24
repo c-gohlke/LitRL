@@ -5,8 +5,6 @@ from typing import TYPE_CHECKING, Generator
 import pytest
 from src import app as app_module
 
-from tests.fixtures.demo.fastapi import FastapiFixtures
-
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -27,7 +25,7 @@ class FakeHuggingFaceClient:
         self.mp4_paths = {ENV_ID: self.video_path}
 
 
-class TestHuggingFaceClient(FastapiFixtures):
+class TestHuggingFaceClient:
     @pytest.fixture(autouse=True)
     def _fake_client(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Generator[None, None, None]:
         FakeHuggingFaceClient.created = 0
