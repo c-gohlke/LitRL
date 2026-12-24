@@ -21,17 +21,21 @@ WrapperActType = TypeVar("WrapperActType")
 
 class RecordCustomVideo(RecordVideo[Any, Any]):
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None) -> Any:
-        """Reset the environment and name the next video from the `name_prefix` and `epoch` options."""
-        name_prefix, epoch = "rl_video", 0
+        """Reset the environment and name the next video from the `name_prefix` and `epoch` options.
+
+        The `record` option set to False keeps the next episode out of the videos.
+        """
+        name_prefix, epoch, record = "rl_video", 0, True
         if options is not None:
             name_prefix = options.pop("name_prefix", name_prefix)
             epoch = options.pop("epoch", epoch)
+            record = options.pop("record", record)
         observations = self.env.reset(seed=seed, options=options)
         self.episode_id += 1
 
         if self.recording:
             self.stop_recording()
-        if self.episode_trigger is not None and self.episode_trigger(self.episode_id):
+        if record and self.episode_trigger is not None and self.episode_trigger(self.episode_id):
             self.start_recording(f"{name_prefix}-epoch-{epoch}")
             self._capture_frame()
         return observations

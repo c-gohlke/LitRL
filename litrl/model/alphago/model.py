@@ -160,22 +160,29 @@ class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
             # eval actor
             agents = {"actor": self.actor, "critic": self.critic}
             for agent_name, agent in agents.items():
-                self.val_env.reset(
-                    seed=self.cfg.seed,
-                    options={"name_prefix": f"{agent_name}_{opponent_name}", "epoch": self.current_epoch},
-                )
-                terminated, truncated = False, False
-                while not (terminated or truncated):
-                    # gymnasium 1.x wrappers no longer forward attributes, agents need the raw env
-                    action = agent.get_action(self.val_env.unwrapped)  # type: ignore[operator]
-                    _, _, terminated, truncated, info = self.val_env.step(action)
+                pairing_reward = 0.0
+                for game in range(self.cfg.val_episodes):
+                    self.val_env.reset(
+                        seed=self.cfg.seed,
+                        options={
+                            "name_prefix": f"{agent_name}_{opponent_name}",
+                            "epoch": self.current_epoch,
+                            "record": game == 0,  # one video per pairing
+                        },
+                    )
+                    terminated, truncated = False, False
+                    while not (terminated or truncated):
+                        # gymnasium 1.x wrappers no longer forward attributes, agents need the raw env
+                        action = agent.get_action(self.val_env.unwrapped)  # type: ignore[operator]
+                        _, _, terminated, truncated, info = self.val_env.step(action)
+                    pairing_reward += float(info["episode"]["r"]) / self.cfg.val_episodes
                 self.log(
                     f"{agent_name}_reward_{opponent_name}",
-                    torch.tensor(float(info["episode"]["r"])),
+                    torch.tensor(pairing_reward),
                     prog_bar=False,
                     batch_size=1,
                 )
-                rewards[agent_name] += float(info["episode"]["r"])
+                rewards[agent_name] += pairing_reward
         for agent_name, reward in rewards.items():
             self.log(
                 f"{agent_name}_reward",

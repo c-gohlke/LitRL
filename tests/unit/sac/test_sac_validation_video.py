@@ -5,8 +5,10 @@ import pytest
 
 from litrl.common.hydra import get_config
 from litrl.model.sac.model import Sac
+from litrl.wrappers.validation_wrapper import RecordCustomVideo
 
 EPOCHS = [1, 3]
+VAL_EPISODES = 3
 
 
 def test_validation_videos_are_named_after_their_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -25,3 +27,35 @@ def test_validation_videos_are_named_after_their_epoch(monkeypatch: pytest.Monke
 
     videos = {path.name for path in Path(video_folder).glob("*.mp4")}
     assert {f"rl_video-epoch-{epoch}.mp4" for epoch in EPOCHS} <= videos
+
+
+def test_validation_plays_the_configured_episodes_and_records_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = get_config("cartpole", "sac", overrides=[f"model.cfg.val_episodes={VAL_EPISODES}"]).model.instantiate()
+    assert isinstance(model, Sac)
+    episodes_before = model.val_env.get_wrapper_attr("episode_id")
+    episode_rewards: list[float] = []
+    env_step = model.val_env.step
+
+    def collect_reward(action: Any) -> Any:
+        step = env_step(action)
+        if "episode" in step[-1]:
+            episode_rewards.append(float(step[-1]["episode"]["r"]))
+        return step
+
+    monkeypatch.setattr(model.val_env, "step", collect_reward)
+    videos: list[str] = []
+    start_recording = RecordCustomVideo.start_recording
+
+    def count_recording(self: RecordCustomVideo, video_name: str) -> None:
+        videos.append(video_name)
+        start_recording(self, video_name)
+
+    monkeypatch.setattr(RecordCustomVideo, "start_recording", count_recording)
+
+    reward = model.validation_step(batch=None)
+    model.teardown("fit")
+
+    assert model.val_env.get_wrapper_attr("episode_id") - episodes_before == VAL_EPISODES
+    assert len(episode_rewards) == VAL_EPISODES
+    assert float(reward) == pytest.approx(sum(episode_rewards) / VAL_EPISODES)
+    assert len(videos) == 1

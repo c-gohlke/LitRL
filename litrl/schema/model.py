@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 from typing import Union
 
-from pydantic import ConfigDict, field_validator
+from pydantic import ConfigDict, PositiveInt, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from litrl.env.typing import EnvType, GymId, PettingZooId
@@ -39,6 +39,7 @@ class ModelConfigSchema(Generic[EnvType]):
     env_fabric: EnvSchema[EnvType]
     val_env_fabric: EnvSchema[EnvType]
     network: NetworkType
+    val_episodes: PositiveInt  # episodes per validation; their mean reward picks the best checkpoint
     warm_start_steps: Optional[int] = None  # noqa: UP007
 
     @field_validator("lr")

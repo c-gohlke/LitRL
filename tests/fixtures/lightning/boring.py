@@ -22,6 +22,7 @@ class BoringValRewardLoggingActor(BoringModel):
             max_size=2,
         ),
         network=NetworkType.MLP,
+        val_episodes=1,
         env_id="CartPole-v1",
         env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
         val_env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),

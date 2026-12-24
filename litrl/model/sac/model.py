@@ -353,19 +353,22 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
 
     @torch.no_grad()
     def validation_step(self, batch: Any) -> torch.Tensor:
-        """Play against benchmark static opponent."""
+        """Play the validation episodes and return their mean reward."""
         del batch
-        # The validation env names its video after the epoch; the upload picks the best epoch's video by that name.
-        obs, info = self.reset(self.val_env, options={"epoch": self.current_epoch})
-        terminated, truncated = False, False
-        while not (terminated or truncated):
-            action = self.actor.greedy_action(obs.to(self.device), info.get("action_mask"))
-            obs, _, terminated, truncated, info = self.env_step(
-                self.val_env,
-                np.int64(action),
-            )
+        total_reward = 0.0
+        for episode in range(self.cfg.val_episodes):
+            # The validation env names its video after the epoch; the upload picks the best epoch's video by that name.
+            obs, info = self.reset(self.val_env, options={"epoch": self.current_epoch, "record": episode == 0})
+            terminated, truncated = False, False
+            while not (terminated or truncated):
+                action = self.actor.greedy_action(obs.to(self.device), info.get("action_mask"))
+                obs, _, terminated, truncated, info = self.env_step(
+                    self.val_env,
+                    np.int64(action),
+                )
+            total_reward += float(info["episode"]["r"])
 
-        return torch.tensor(float(info["episode"]["r"]))
+        return torch.tensor(total_reward / self.cfg.val_episodes)
 
     def random_action(self, mask: Mask) -> ActionType:
         return self.env.action_space.sample(mask)
