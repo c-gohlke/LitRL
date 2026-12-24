@@ -66,9 +66,16 @@ class MultiagentConfigSchema(SacConfigSchema[EnvType]):
     update_opponent_score: float
 
 
+@pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
+class AlphaGoConfigSchema(ModelConfigSchema[EnvType]):
+    # Path of an MCTS dataset in the HF_DATASET_REPO repository to train on; None generates a dataset.
+    dataset: Optional[str]  # noqa: UP007
+
+
 AnyModelConfigSchema = Union[
     MultiagentConfigSchema[EnvType],
     SacConfigSchema[EnvType],
+    AlphaGoConfigSchema[EnvType],
     ModelConfigSchema[EnvType],
 ]
 ModelConfigSchemaType = TypeVar("ModelConfigSchemaType", bound=ModelConfigSchema[Any])

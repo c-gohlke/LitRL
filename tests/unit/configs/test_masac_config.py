@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from litrl.common.hydra import get_config
-from litrl.schema.model import ModelConfigSchema, MultiagentConfigSchema, SacConfigSchema
+from litrl.schema.model import AlphaGoConfigSchema, MultiagentConfigSchema, SacConfigSchema
 
 UPDATE_OPPONENT_SCORE = 0.5
 
@@ -18,9 +18,10 @@ def test_sac_config_has_the_sac_schema() -> None:
     assert type(cfg) is SacConfigSchema
 
 
-def test_alphago_config_has_the_base_schema() -> None:
+def test_alphago_config_has_the_alphago_schema() -> None:
     cfg = get_config("connect_four", "alphago").model.cfg
-    assert type(cfg) is ModelConfigSchema
+    assert isinstance(cfg, AlphaGoConfigSchema)
+    assert cfg.dataset is None
 
 
 def test_sac_setting_is_rejected_for_alphago() -> None:
