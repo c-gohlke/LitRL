@@ -95,19 +95,6 @@ npm run dev --prefix demo/frontend
 uv run -m litrl model=sac env=cartpole trainer.limit_train_batches=500
 ```
 
-## Contributing
-
-LitRL is developed with [uv](https://docs.astral.sh/uv/); `uv.lock` pins every dependency.
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-brew install cmake
-make install-dev
-```
-
-Run anything inside the environment with `uv run`, for example `uv run python -m scripts.test.test_pipeline`.
-After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`.
-
 ## Acknowledgments
 
 The code structure was influenced by implementations in:
