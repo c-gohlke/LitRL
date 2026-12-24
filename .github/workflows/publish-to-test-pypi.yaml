@@ -12,10 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # the version counts the commits
     - name: Set up uv
       uses: astral-sh/setup-uv@v10.4.2
       with:
         python-version: "3.13"
+    - name: Number the release after the commit
+      # Every commit on main gets its own patch version, so that each one is released.
+      run: uv version --frozen "$(uv version --short | cut -d. -f1,2).$(git rev-list --count HEAD)"
     - name: Build a binary wheel and a source tarball
       run: uv build
     - name: Store the distribution packages
@@ -45,7 +50,7 @@ jobs:
           password: ${{ secrets.PYPI_API_TOKEN }}
           # Attestations need trusted publishing.
           attestations: false
-          # main is pushed more often than the version is bumped
+          # A tag on a commit of main builds the version that commit has already published.
           skip-existing: true
   github-release:
     name: >-

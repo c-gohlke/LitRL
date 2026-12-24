@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.26"
+version = "0.0.0" # the publish workflow replaces the patch with the number of commits on main
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -114,13 +114,6 @@ include = ["litrl*"]
 
 [tool.setuptools.package-data]
 litrl = ["config/**/*.yaml"]
-
-[tool.commitizen]
-version = "0.0.26"
-version_files = [
-    "litrl/_version.py:__version__",
-    "pyproject.toml:version"
-]
 
 # Code Quality
 ## PYTEST

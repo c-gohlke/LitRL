@@ -1,10 +1,12 @@
 name: Deploy Demo
 on:
-  push:
+  # The backend image installs litrl from PyPI, so it is built once this commit's release is there.
+  workflow_run:
+    workflows: ["Publish Python 🐍 distribution 📦 to PyPI"]
+    types:
+      - completed
     branches:
       - "main"
-    tags:
-      - "*"
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -20,6 +22,7 @@ concurrency:
 jobs:
   model-card:
     name: "Deploy model card to huggingface"
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: "ubuntu-latest"
     env:
       HF_MODEL_REPO: c-gohlke/LitRL
@@ -35,6 +38,7 @@ jobs:
         run: uv run --no-project --with huggingface-hub==2.8.0 --with pyrootutils==1.0.4 python -m scripts.huggingface.deploy_model_card
   deploy:
     name: "Deploy demo to huggingface"
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: "ubuntu-latest"
     env:
       HF_BACKEND_REPO: c-gohlke/LitRL-Inference
