@@ -39,5 +39,6 @@ def load(
     cfg = load_model_config(Path(config_path))
 
     if model == "AlphaGo":
-        return AlphaGo.load_from_checkpoint(model_path, cfg=cfg)
+        # The checkpoint comes from our own model repo and holds the pickled config next to the weights.
+        return AlphaGo.load_from_checkpoint(model_path, cfg=cfg, weights_only=False)  # nosec B614
     raise NotImplementedError(model)
