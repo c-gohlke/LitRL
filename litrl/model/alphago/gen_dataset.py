@@ -19,6 +19,10 @@ from litrl.model.alphago.experience import Experience
 
 
 def upload_to_huggingface(experience: Experience) -> None:
+    repo_id = os.environ.get("HF_DATASET_REPO")
+    if not repo_id:
+        logger.warning("HF_DATASET_REPO is not set, the generated MCTS dataset is not uploaded")
+        return
     hf_api = HfApi(
         token=os.environ.get("HUGGINGFACE_TOKEN"),
     )
@@ -36,7 +40,7 @@ def upload_to_huggingface(experience: Experience) -> None:
         ),
     ]
     hf_api.create_commit(
-        repo_id=os.environ["HF_DATASET_REPO"],
+        repo_id=repo_id,
         repo_type=DATASET_REPO_TYPE,
         operations=operations,
         commit_message="Upload dataset",
