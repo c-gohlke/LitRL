@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import torch
-import tqdm
 from huggingface_hub import CommitOperationAdd, HfApi
 from loguru import logger
 
@@ -53,7 +52,11 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
 
     done = True
     experience_list: list[Experience] = []
-    for _ in tqdm.tqdm(range(buffer_size)):
+    # No tqdm bar here: writing one to stderr recurses endlessly with Lightning's rich progress bar in a notebook.
+    log_every = max(buffer_size // 10, 1)
+    for step in range(buffer_size):
+        if step % log_every == 0:
+            logger.info(f"Generating the MCTS dataset: step {step} of {buffer_size}")
         if done:
             mcts_agent.reset(env)
             obs = env.observe(env.agent_selection)
