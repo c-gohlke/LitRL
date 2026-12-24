@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, Any
 from loguru import logger
 
 from litrl.env.typing import OpponentEnv
+from litrl.model.sac.agents import SacMultiAgent, SacStochasticAgent
 from litrl.model.sac.model import Sac
-from litrl.model.sac.multi_agent import SacMultiAgent, SacStochasticAgent
 from litrl.schema.model import MultiagentConfigSchema
 
 if TYPE_CHECKING:

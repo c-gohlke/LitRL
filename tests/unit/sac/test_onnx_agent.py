@@ -5,8 +5,8 @@ import pytest
 import torch
 
 from litrl.env.connect_four import ConnectFour
-from litrl.model.sac import multi_agent
-from litrl.model.sac.multi_agent import OnnxSacDeterministicMultiAgent, OnnxSacStochasticMultiAgent
+from litrl.model.sac import agents
+from litrl.model.sac.agents import OnnxSacDeterministicMultiAgent, OnnxSacStochasticMultiAgent
 
 OBS_SIZE = 6 * 7 * 2
 N_ACTIONS = 7
@@ -57,7 +57,7 @@ class TestOnnxSacAgent:
             requested_repos.append(repo_id)
             return str(files[filename])
 
-        monkeypatch.setattr(multi_agent, "hf_hub_download", fake_download)
+        monkeypatch.setattr(agents, "hf_hub_download", fake_download)
         monkeypatch.setenv("HF_MODEL_REPO", "someone/models")
 
         agent = OnnxSacDeterministicMultiAgent()
