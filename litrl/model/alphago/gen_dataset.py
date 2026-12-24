@@ -30,7 +30,7 @@ def upload_to_huggingface(experience: Experience) -> None:
     with dataset_path.open("wb") as f:
         torch.save(obj=experience, f=f)
     hf_dataset_path = f"mcts_experience/{uuid.uuid4()}/experience.pt"
-    logger.info(hf_dataset_path)
+    logger.info(f"Uploading the MCTS dataset; train on it with model.cfg.dataset={hf_dataset_path}")
     operations = [
         CommitOperationAdd(
             path_in_repo=hf_dataset_path,

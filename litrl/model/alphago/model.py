@@ -1,17 +1,14 @@
 from __future__ import annotations
 
 import os
-import pickle  # nosec B403
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, Generator, List, Optional, cast
 
 import numpy as np
 import numpy.typing as npt
-import requests
 import torch
 from gymnasium.spaces import Box, Discrete
 from huggingface_hub import hf_hub_download
-from loguru import logger
 from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 
@@ -26,7 +23,7 @@ from litrl.model.alphago.critic import Critic
 from litrl.model.alphago.experience import Experience
 from litrl.model.alphago.gen_dataset import gen_dataset
 from litrl.model.base_module import LitRLModule
-from litrl.schema.model import ModelConfigSchema
+from litrl.schema.model import AlphaGoConfigSchema
 
 if TYPE_CHECKING:
     from lightning.pytorch.utilities.types import OptimizerLRScheduler
@@ -41,10 +38,10 @@ InfoType = Dict[str, Any]
 EnvType = SingleAgentEnv[Any, Any]
 
 
-class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
+class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
     def __init__(
         self,
-        cfg: ModelConfigSchema[EnvType],
+        cfg: AlphaGoConfigSchema[EnvType],
     ) -> None:
         self.save_hyperparameters()
         super().__init__()
@@ -110,9 +107,10 @@ class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
         critic_optimizer.step()
 
     def train_dataloader(self) -> DataLoader[Experience]:
-        experience = self._published_experience()
-        if experience is None:
+        if self.cfg.dataset is None:
             experience = gen_dataset(buffer_size=self.cfg.warm_start_steps or 10_000)
+        else:
+            experience = self._published_experience(self.cfg.dataset)
 
         buffer = TensorDictReplayBuffer(
             storage=LazyMemmapStorage(max_size=self.cfg.buffer.max_size),
@@ -122,28 +120,12 @@ class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
         return buffer  # type: ignore[no-any-return]
 
     @staticmethod
-    def _published_experience() -> Experience | None:
-        """Fetch the MCTS dataset from the huggingface dataset repository, if there is one to read."""
-        repo_id = os.environ.get("HF_DATASET_REPO")
-        if not repo_id:
-            logger.warning("HF_DATASET_REPO is not set, generating a new MCTS dataset")
-            return None
-        try:
-            path = hf_hub_download(
-                repo_id=repo_id,
-                repo_type=DATASET_REPO_TYPE,
-                filename="mcts_experience/c3c5b1d8-7c10-4aa8-94c1-64374acf1f21/experience.pt",
-            )
-        except requests.exceptions.HTTPError:
-            return None
-        try:
-            with Path(path).open("rb") as f:
-                # The dataset is a pickled tensorclass from our own HF dataset repo, not a plain state dict.
-                experience: Experience = torch.load(f, weights_only=False)  # nosec B614
-        except (AttributeError, pickle.UnpicklingError, RuntimeError):
-            # Datasets pickled with tensordict 0.2 cannot be read by current tensordict releases.
-            logger.warning("Stored MCTS dataset is not readable with this tensordict version, generating a new one")
-            return None
+    def _published_experience(dataset: str) -> Experience:
+        """Fetch an MCTS dataset from the Hugging Face dataset repository."""
+        path = hf_hub_download(repo_id=os.environ["HF_DATASET_REPO"], repo_type=DATASET_REPO_TYPE, filename=dataset)
+        with Path(path).open("rb") as f:
+            # The dataset is a pickled tensorclass from our own HF dataset repo, not a plain state dict.
+            experience: Experience = torch.load(f, weights_only=False)  # nosec B614
         return experience
 
     def val_dataloader(self) -> DataLoader[Generator[None, None, None]]:
