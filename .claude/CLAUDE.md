@@ -1,8 +1,8 @@
 # LitRL
 
-Reinforcement learning library on PyTorch Lightning: SAC (single and multi-agent), MCTS and an AlphaGo-style model,
-configured with Hydra and pydantic schemas, logged to MLflow and published to the Hugging Face Hub. `demo/` holds a
-FastAPI backend and an Ionic/React frontend for the Connect Four demo.
+Reinforcement learning library on PyTorch Lightning, configured with Hydra and pydantic schemas, logged to MLflow and
+published to the Hugging Face Hub. `demo/` holds a FastAPI backend and an Ionic/React frontend for the Connect Four
+demo.
 
 ## How to work
 
