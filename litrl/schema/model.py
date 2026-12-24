@@ -38,6 +38,7 @@ class ModelConfigSchema(Generic[EnvType]):
     val_env_fabric: EnvSchema[EnvType]
     target_entropy_scale: float
     network: NetworkType
+    val_episodes: PositiveInt  # episodes per validation; their mean reward picks the best checkpoint
     warm_start_steps: Optional[int] = None  # noqa: UP007
     epsilon: Optional[float] = None  # noqa: UP007
     gamma: Optional[float] = None  # noqa: UP007
@@ -57,13 +58,6 @@ class MultiagentConfigSchema(ModelConfigSchema[EnvType]):
     """Config of a model that trains against an opponent it periodically replaces with itself."""
 
     update_opponent_score: float
-
-
-@pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
-class AlphaGoConfigSchema(ModelConfigSchema[EnvType]):
-    """Config of a model that is validated by games of its actor and its critic against fixed opponents."""
-
-    val_games_per_pairing: PositiveInt  # games per validation for each (actor or critic, opponent) pair
 
 
 ModelConfigSchemaType = TypeVar("ModelConfigSchemaType", bound=ModelConfigSchema[Any])

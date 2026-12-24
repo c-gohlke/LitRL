@@ -9,7 +9,7 @@ cfg:
   epsilon: 0
   tau: 0.005
   target_entropy_scale: 0.89 # entropy target as a fraction of the maximum, log(n_actions)
-  val_games_per_pairing: 10 # games per validation for each (actor or critic, opponent) pair
+  val_episodes: 10 # games per validation for each (actor or critic, opponent) pair
   buffer:
     batch_size: 256
     max_size: 1e6

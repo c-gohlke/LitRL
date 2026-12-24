@@ -26,7 +26,7 @@ from litrl.model.alphago.critic import Critic
 from litrl.model.alphago.experience import Experience
 from litrl.model.alphago.gen_dataset import gen_dataset
 from litrl.model.base_module import LitRLModule
-from litrl.schema.model import AlphaGoConfigSchema
+from litrl.schema.model import ModelConfigSchema
 
 if TYPE_CHECKING:
     from lightning.pytorch.utilities.types import OptimizerLRScheduler
@@ -41,10 +41,10 @@ InfoType = Dict[str, Any]
 EnvType = SingleAgentEnv[Any, Any]
 
 
-class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
+class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
     def __init__(
         self,
-        cfg: AlphaGoConfigSchema[EnvType],
+        cfg: ModelConfigSchema[EnvType],
     ) -> None:
         self.save_hyperparameters()
         super().__init__()
@@ -161,7 +161,7 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
             agents = {"actor": self.actor, "critic": self.critic}
             for agent_name, agent in agents.items():
                 pairing_reward = 0.0
-                for game in range(self.cfg.val_games_per_pairing):
+                for game in range(self.cfg.val_episodes):
                     self.val_env.reset(
                         seed=self.cfg.seed,
                         options={
@@ -175,7 +175,7 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
                         # gymnasium 1.x wrappers no longer forward attributes, agents need the raw env
                         action = agent.get_action(self.val_env.unwrapped)  # type: ignore[operator]
                         _, _, terminated, truncated, info = self.val_env.step(action)
-                    pairing_reward += float(info["episode"]["r"]) / self.cfg.val_games_per_pairing
+                    pairing_reward += float(info["episode"]["r"]) / self.cfg.val_episodes
                 self.log(
                     f"{agent_name}_reward_{opponent_name}",
                     torch.tensor(pairing_reward),

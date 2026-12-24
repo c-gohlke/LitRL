@@ -6,12 +6,11 @@ import torch
 from litrl.common.hydra import get_config
 from litrl.model.alphago.model import AlphaGo
 from litrl.schema.config import ConfigSchema
-from litrl.schema.model import AlphaGoConfigSchema
 from litrl.wrappers.validation_wrapper import RecordCustomVideo
 
 LEARNING_RATE = 0.0123
-DEFAULT_VAL_GAMES_PER_PAIRING = 10
-VAL_GAMES_PER_PAIRING = 3
+DEFAULT_VAL_EPISODES = 10
+VAL_EPISODES = 3
 
 
 class TestAlphaGo:
@@ -30,14 +29,13 @@ class TestAlphaGo:
             assert optimizer.defaults["lr"] == LEARNING_RATE
 
 
-def test_alphago_config_sets_the_validation_games_per_pairing() -> None:
+def test_alphago_config_sets_the_validation_episodes() -> None:
     cfg = get_config("connect_four", "alphago").model.cfg
-    assert isinstance(cfg, AlphaGoConfigSchema)
-    assert cfg.val_games_per_pairing == DEFAULT_VAL_GAMES_PER_PAIRING
+    assert cfg.val_episodes == DEFAULT_VAL_EPISODES
 
 
 def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.MonkeyPatch) -> None:
-    overrides = [f"model.cfg.val_games_per_pairing={VAL_GAMES_PER_PAIRING}"]
+    overrides = [f"model.cfg.val_episodes={VAL_EPISODES}"]
     model = get_config("connect_four", "alphago", overrides=overrides).model.instantiate()
     assert isinstance(model, AlphaGo)
     logged: dict[str, float] = {}
@@ -55,6 +53,6 @@ def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.M
     model.validation_step(None)
 
     pairings = len(model.opponents) * 2  # the actor and the critic each meet every opponent
-    assert model.val_env.get_wrapper_attr("episode_id") - games_before == pairings * VAL_GAMES_PER_PAIRING
+    assert model.val_env.get_wrapper_attr("episode_id") - games_before == pairings * VAL_EPISODES
     assert len(videos) == len(set(videos)) == pairings
     assert -1 <= logged["val_reward"] <= 1
