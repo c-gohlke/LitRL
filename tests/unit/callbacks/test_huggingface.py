@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import TYPE_CHECKING, List, cast
+from unittest.mock import MagicMock
 
 if TYPE_CHECKING:
     import pytest
@@ -22,6 +23,13 @@ def litrl_run_info(readme_path: Path) -> dict[str, str]:
     metadata = metadata_load(readme_path)
     assert metadata is not None
     return metadata["run_info"]["litrl"]  # type: ignore[no-any-return]
+
+
+def empty_repo_api() -> MagicMock:
+    """Stand in for the Hugging Face client of a model repository that holds no results yet."""
+    api = MagicMock()
+    api.list_repo_files.return_value = []
+    return api
 
 
 class TestHuggingfaceCallback(LightningFixtures):
@@ -140,7 +148,9 @@ class TestHuggingfaceCallback(LightningFixtures):
     def test_env_results(
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
+        monkeypatch.setattr(post_training_huggingface_callback, "hf_api", empty_repo_api())
         post_training_huggingface_callback._update_env_results()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
@@ -152,7 +162,9 @@ class TestHuggingfaceCallback(LightningFixtures):
     def test_model_results(
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
+        monkeypatch.setattr(post_training_huggingface_callback, "hf_api", empty_repo_api())
         post_training_huggingface_callback._update_model_results()
         assert len(post_training_huggingface_callback.model_operations) == 1
         commit = post_training_huggingface_callback.model_operations[0]
