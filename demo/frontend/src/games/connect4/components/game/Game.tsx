@@ -43,9 +43,22 @@ const human_player = 1;
 const bot_player = 2;
 const PROGRESS_POLL_MS = 100;
 const apiUrl = import.meta.env.VITE_API_URL; // "https://c-gohlke-litrl-api.hf.space" or "http://0.0.0.0:7860"
+const GAME_ID_KEY = "litrl-connect-four-game-id";
+
+// Each browser tab plays its own game: the backend keeps one board per id.
+function getGameId(): string {
+  let gameId = sessionStorage.getItem(GAME_ID_KEY);
+  if (gameId === null) {
+    gameId = crypto.randomUUID();
+    sessionStorage.setItem(GAME_ID_KEY, gameId);
+  }
+  return gameId;
+}
+
+const gameApi = axios.create({ headers: { "X-Game-Id": getGameId() } });
 
 async function reset(setGrid: any, setDone: any, setPlayerTurn: any): Promise<void> {//TODO  remove any
-  let res = await axios.get(apiUrl + "/connect_four/reset");
+  let res = await gameApi.get(apiUrl + "/connect_four/reset");
   console.log("response post action is", res);
   setGrid(res.data["grid"]);
   setDone(res.data["done"]);
@@ -71,7 +84,7 @@ async function sendPlay(
       action: column,
     },
   };
-  let res = await axios.post(apiUrl + "/connect_four/play", "", config);
+  let res = await gameApi.post(apiUrl + "/connect_four/play", "", config);
   console.log("response post action is", res);
   setGrid(res.data["grid"]);
   setDone(res.data["done"]);
@@ -86,7 +99,7 @@ async function sendPlay(
     setProgress(0);
     let botDone = false;
     // Turn a failure into a value, so that the polling loop below always ends.
-    const botPlay = axios.post(
+    const botPlay = gameApi.post(
       apiUrl + "/connect_four/bot_play",
       {
         agent_type: cpuConfig.agentType,
@@ -106,7 +119,7 @@ async function sendPlay(
         break;
       }
       try {
-        const progress = await axios.get(apiUrl + "/connect_four/bot_progress");
+        const progress = await gameApi.get(apiUrl + "/connect_four/bot_progress");
         setProgress(progress.data);
       } catch (error) {
         console.warn("could not read the bot's progress", error); // the bar is cosmetic, keep waiting for the move
@@ -221,7 +234,7 @@ const Game = () => {
   const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>(DEFAULT_CPU_CONFIG);
 
   useEffect(() => {
-    axios.get(apiUrl + "/connect_four/observe").then((res) => {
+    gameApi.get(apiUrl + "/connect_four/observe").then((res) => {
       console.log("observation response is", res);
       setGrid(res.data["grid"]);
       setDone(res.data["done"]);

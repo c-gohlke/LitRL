@@ -1,5 +1,3 @@
-from typing import Generator
-
 import numpy as np
 import pytest
 from fastapi import FastAPI
@@ -14,11 +12,8 @@ from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
 @pytest.fixture()
-def app_state() -> Generator[AppState, None, None]:
-    state = AppState()
-    yield state
-    state._instance = None
-    state.agent = None
+def app_state() -> AppState:
+    return AppState()
 
 
 def override_dependency(env: ConnectFour, app_state: AppState) -> AppState:
