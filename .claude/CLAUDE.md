@@ -41,8 +41,8 @@ Python 3.13, `uv` only.
 | Train | `uv run python -m litrl env=<env> model=<model>` |
 | Frontend checks | `npm ci && npx tsc --noEmit && npx vitest run && npm run build` in `demo/frontend` |
 
-Run the full test suite and all five linters before opening or pushing to a PR. A subset is not enough: test
-directories are not packages, so two test files with the same basename break collection for the whole suite.
+Iterate fast: while working, run only the tests and linters that cover the change. CI runs the full suite and all
+five linters on every push, so push early and let it do the full run. A PR is ready once CI is green.
 
 ## Conventions
 
@@ -50,8 +50,9 @@ directories are not packages, so two test files with the same basename break col
   another range (`outcome_to_value` for UCB).
 - **Types.** mypy strict is the reference. A `type: ignore` names its error code and, when not obvious, why.
 - **Logging.** `loguru` only, no `print` in the library.
-- **Tests.** Assert on outputs, not only that nothing raised. Test file basenames are unique across the repo. Don't
-  add a test for a trivial change.
+- **Tests.** Assert on outputs, not only that nothing raised. Don't add a test for a trivial change. Test file
+  basenames are unique across the repo: test directories are not packages, so a duplicate breaks collection for the
+  whole suite.
 
 ## Comments and docstrings
 
