@@ -11,13 +11,9 @@ from huggingface_hub import HfApi
 
 from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.model.alphago.model import AlphaGo
-from litrl.schema.agent import AgentSchema
-from litrl.schema.env import EnvSchema
-from litrl.schema.model import BufferSchema, ModelConfigSchema, NetworkType
+from litrl.schema.model import ModelConfigSchema, NetworkType
 
 if TYPE_CHECKING:
-    from pydantic import BaseModel
-
     from litrl.env.typing import PettingZooId
     from litrl.model.typing import ModelId
 
@@ -47,6 +43,44 @@ def _match_checkpoint_depth(cfg: ModelConfigSchema[Any], model_path: str) -> Mod
     return dataclasses.replace(cfg, n_hidden_layers=n_linear_layers - 2)  # all but the input and output layers
 
 
+LEGACY_SCHEMA_TAGS = (
+    "tag:yaml.org,2002:python/object:litrl.schema.model.BufferSchema",
+    "tag:yaml.org,2002:python/object:litrl.schema.model.ModelConfigSchema",
+    "tag:yaml.org,2002:python/object:litrl.schema.env.EnvSchema",
+    "tag:yaml.org,2002:python/object:litrl.schema.agent.AgentSchema",
+)
+LEGACY_NETWORK_TAG = "tag:yaml.org,2002:python/object/apply:litrl.schema.model.NetworkType"
+
+
+class _ModelConfigLoader(yaml.SafeLoader):
+    """Read configs as plain data, including those published with Python object tags.
+
+    Configs are written as plain YAML now. Older runs on the Hub tag each schema with its Python class; those
+    tags are read here as the mappings they hold, and no Python object is built by the loader.
+    """
+
+
+def _construct_legacy_schema(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any, Any]:
+    return loader.construct_mapping(node, deep=True)
+
+
+def _construct_legacy_network(loader: yaml.SafeLoader, node: yaml.SequenceNode) -> Any:
+    return loader.construct_sequence(node)[0]
+
+
+for _tag in LEGACY_SCHEMA_TAGS:
+    _ModelConfigLoader.add_constructor(_tag, _construct_legacy_schema)
+_ModelConfigLoader.add_constructor(LEGACY_NETWORK_TAG, _construct_legacy_network)
+
+
+def load_model_config(path: Path) -> ModelConfigSchema[Any]:
+    """Read a `model_config.yaml` written by the Hugging Face callback, in the current or the legacy format."""
+    with path.open("r") as file:
+        fields = yaml.load(file, _ModelConfigLoader)  # nosec B506  # a SafeLoader subclass
+    fields = fields.get("root", fields)  # legacy files wrap the config in a `root` key
+    return ModelConfigSchema(**_upgrade_legacy_config(fields))
+
+
 def load(
     env: PettingZooId,
     model: ModelId,
@@ -61,30 +95,7 @@ def load(
         filename=f"models/{env}/{model}/{run_id}/model_config.yaml",
     )
 
-    constructors = {
-        "tag:yaml.org,2002:python/object:litrl.schema.model.BufferSchema": BufferSchema,
-        "tag:yaml.org,2002:python/object:litrl.schema.model.ModelConfigSchema": ModelConfigSchema,
-        "tag:yaml.org,2002:python/object:litrl.schema.env.EnvSchema": EnvSchema,
-        "tag:yaml.org,2002:python/object:litrl.schema.agent.AgentSchema": AgentSchema,
-    }
-
-    def custom_schema_constructor(
-        loader: yaml.FullLoader,
-        node: yaml.MappingNode,
-        pydantic_model: type[BaseModel],
-    ) -> Any:
-        fields = loader.construct_mapping(node, deep=True)
-        if node.tag.endswith("ModelConfigSchema"):
-            fields = _upgrade_legacy_config(fields)
-        return pydantic_model(**fields)  # type: ignore[arg-type]
-
-    from functools import partial
-
-    for key, value in constructors.items():
-        yaml.add_constructor(key, partial(custom_schema_constructor, pydantic_model=value))
-
-    with Path(config_path).open("r") as f:
-        cfg = yaml.load(f, yaml.FullLoader)["root"]  # nosec
+    cfg = load_model_config(Path(config_path))
 
     if model == "AlphaGo":
         return AlphaGo.load_from_checkpoint(

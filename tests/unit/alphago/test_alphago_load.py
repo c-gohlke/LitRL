@@ -3,11 +3,18 @@ from typing import Any
 
 import pytest
 import torch
+import yaml
 from huggingface_hub import HfApi
 
 from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.common.hydra import get_config
-from litrl.common.load import LEGACY_TARGET_ENTROPY_SCALE, _match_checkpoint_depth, _upgrade_legacy_config, load
+from litrl.common.load import (
+    LEGACY_TARGET_ENTROPY_SCALE,
+    _match_checkpoint_depth,
+    _upgrade_legacy_config,
+    load,
+    load_model_config,
+)
 from litrl.model.alphago.model import AlphaGo
 from litrl.schema.model import NetworkType
 
@@ -52,3 +59,50 @@ def test_config_depth_follows_the_stored_networks(tmp_path: Path) -> None:
 
     assert cfg.n_hidden_layers == 1
     AlphaGo(cfg).load_state_dict(stored.state_dict())
+
+
+LEGACY_CONFIG = """
+root: !!python/object:litrl.schema.model.ModelConfigSchema
+  buffer: !!python/object:litrl.schema.model.BufferSchema
+    batch_size: 256
+    max_size: 1000000
+  env_fabric: !!python/object:litrl.schema.env.EnvSchema
+    _target_: litrl.make
+    id: ConnectFour-v3
+    opponent: !!python/object:litrl.schema.agent.AgentSchema
+      _target_: litrl.common.agent.RandomMultiAgent
+  env_id: ConnectFour-v3
+  epsilon: 0.0
+  gamma: 0.99
+  hidden_size: 64
+  lr: 0.0001
+  n_hidden_layers: 1
+  seed: 123
+  target_entropy: null
+  tau: 0.005
+  val_env_fabric: !!python/object:litrl.schema.env.EnvSchema
+    _target_: litrl.make
+    id: ConnectFour-v3
+  warm_start_steps: 10000
+"""
+
+
+def test_legacy_tagged_config_is_read(tmp_path: Path) -> None:
+    """Runs published before configs were written as plain data still load."""
+    path = tmp_path / "model_config.yaml"
+    path.write_text(LEGACY_CONFIG)
+
+    cfg = load_model_config(path)
+
+    assert cfg.env_fabric.opponent is not None
+    assert cfg.env_fabric.opponent._target_ == "litrl.common.agent.RandomMultiAgent"
+    assert cfg.buffer.batch_size == 256
+    assert cfg.target_entropy_scale == LEGACY_TARGET_ENTROPY_SCALE
+    assert cfg.network is NetworkType.MLP
+
+
+def test_config_with_other_python_tags_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "model_config.yaml"
+    path.write_text("root: !!python/object/apply:os.system ['true']\n")
+    with pytest.raises(yaml.constructor.ConstructorError):
+        load_model_config(path)
