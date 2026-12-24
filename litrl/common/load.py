@@ -8,15 +8,17 @@ import yaml
 from huggingface_hub import HfApi
 
 from litrl.model.alphago.model import AlphaGo
-from litrl.schema.agent import AgentSchema
-from litrl.schema.env import EnvSchema
-from litrl.schema.model import BufferSchema, ModelConfigSchema
+from litrl.schema.model import ModelConfigSchema
 
 if TYPE_CHECKING:
-    from pydantic import BaseModel
-
     from litrl.env.typing import PettingZooId
     from litrl.model.typing import ModelId
+
+
+def load_model_config(path: Path) -> ModelConfigSchema[Any]:
+    """Read a `model_config.yaml` written by the Hugging Face callback."""
+    with path.open("r") as file:
+        return ModelConfigSchema(**yaml.safe_load(file))
 
 
 def load(
@@ -32,27 +34,7 @@ def load(
         filename=f"models/{env}/{model}/{run_id}/model_config.yaml",
     )
 
-    constructors = {
-        "tag:yaml.org,2002:python/object:litrl.schema.model.BufferSchema": BufferSchema,
-        "tag:yaml.org,2002:python/object:litrl.schema.model.ModelConfigSchema": ModelConfigSchema,
-        "tag:yaml.org,2002:python/object:litrl.schema.env.EnvSchema": EnvSchema,
-        "tag:yaml.org,2002:python/object:litrl.schema.agent.AgentSchema": AgentSchema,
-    }
-
-    def custom_schema_constructor(
-        loader: yaml.FullLoader,
-        node: yaml.MappingNode,
-        pydantic_model: type[BaseModel],
-    ) -> Any:
-        return pydantic_model(**loader.construct_mapping(node, deep=True))  # type: ignore[arg-type]
-
-    from functools import partial
-
-    for key, value in constructors.items():
-        yaml.add_constructor(key, partial(custom_schema_constructor, pydantic_model=value))
-
-    with Path(config_path).open("r") as f:
-        cfg = yaml.load(f, yaml.FullLoader)["root"]  # nosec
+    cfg = load_model_config(Path(config_path))
 
     if model == "AlphaGo":
         return AlphaGo.load_from_checkpoint(model_path, cfg=cfg)

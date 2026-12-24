@@ -361,7 +361,8 @@ class HuggingfaceCallback(ModelCheckpoint):
         temp_config_path = self.tempdir.joinpath("model_config.yaml")
 
         with temp_config_path.open(mode="w", encoding="utf-8") as file:
-            yaml.dump(dict(RootModel(self.cfg)), file)
+            # Plain data, so that reading it back needs no Python objects from the yaml loader.
+            yaml.safe_dump(RootModel(self.cfg).model_dump(mode="json"), file)
 
         self.model_operations.append(
             CommitOperationAdd(
