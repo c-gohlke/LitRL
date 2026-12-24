@@ -3,7 +3,7 @@ from typing import Any
 import torch
 
 from litrl.env.typing import MultiAgentEnv
-from litrl.model.alphago.network import mlp
+from litrl.model.alphago.network import mlp, network_input
 
 
 class Actor(torch.nn.Module):
@@ -19,7 +19,7 @@ class Actor(torch.nn.Module):
     def get_action(self, env: MultiAgentEnv[Any, Any, Any]) -> int:
         obs = env.observe(env.agent_selection)
         mask = torch.tensor(obs["action_mask"], dtype=torch.bool)
-        out = self.net(torch.tensor(obs["observation"]).float().flatten()).flatten()
+        out = self.net(network_input(self, obs["observation"])).flatten().cpu()
         out[~mask] = -float("inf")
         action = int(out.argmax().item())
         if not mask[action]:

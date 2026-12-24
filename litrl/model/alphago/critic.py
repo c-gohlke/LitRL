@@ -2,7 +2,7 @@ import numpy as np
 import torch
 
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
-from litrl.model.alphago.network import mlp
+from litrl.model.alphago.network import mlp, network_input
 
 
 class Critic(torch.nn.Module):
@@ -28,6 +28,6 @@ class Critic(torch.nn.Module):
             temp_env = env.copy().unwrapped
             temp_env.step(action)
             obs = temp_env.observe(temp_env.agent_selection)["observation"]
-            pred_value = self.forward(torch.tensor(obs).float().flatten())
+            pred_value = self.forward(network_input(self, obs))
             scores.append(float(pred_value))
         return int(np.argmin(scores))
