@@ -53,9 +53,9 @@ class TestHuggingfaceCallback:
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
     ) -> None:
-        post_training_huggingface_callback._update_onnx_model()
-        assert len(post_training_huggingface_callback.model_operations) == 1
-        commit = post_training_huggingface_callback.model_operations[0]
+        post_training_huggingface_callback.uploader.add_onnx_model()
+        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
+        commit = post_training_huggingface_callback.uploader.model_operations[0]
         local_onnx_path = Path(str(commit.path_or_fileobj))
         assert local_onnx_path.exists()
         assert local_onnx_path.suffix == ".onnx"
@@ -66,9 +66,9 @@ class TestHuggingfaceCallback:
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
     ) -> None:
-        post_training_huggingface_callback._update_cfg()
-        assert len(post_training_huggingface_callback.model_operations) == 1
-        commit = post_training_huggingface_callback.model_operations[0]
+        post_training_huggingface_callback.uploader.add_config()
+        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
+        commit = post_training_huggingface_callback.uploader.model_operations[0]
         local_readme_path = Path(str(commit.path_or_fileobj))
         assert local_readme_path.exists()
         assert local_readme_path.suffix == ".yaml"
@@ -76,15 +76,15 @@ class TestHuggingfaceCallback:
         assert hf_path.suffix == ".yaml"
         # The file holds plain data and reads back into the same config.
         assert "!!python" not in local_readme_path.read_text()
-        assert load_model_config(local_readme_path) == post_training_huggingface_callback.cfg
+        assert load_model_config(local_readme_path) == post_training_huggingface_callback.uploader.run.cfg
 
     def test_update_readme(
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
     ) -> None:
-        post_training_huggingface_callback._update_readme()
-        assert len(post_training_huggingface_callback.model_operations) == 1
-        commit = post_training_huggingface_callback.model_operations[0]
+        post_training_huggingface_callback.uploader.add_readme()
+        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
+        commit = post_training_huggingface_callback.uploader.model_operations[0]
         local_readme_path = Path(str(commit.path_or_fileobj))
         assert local_readme_path.exists()
         assert local_readme_path.suffix == ".md"
@@ -97,7 +97,7 @@ class TestHuggingfaceCallback:
         tmp_path: Path,
     ) -> None:
         readme_path = tmp_path.joinpath("README.md")
-        post_training_huggingface_callback._add_readme_metadata(readme_path)
+        post_training_huggingface_callback.uploader.write_readme_metadata(readme_path)
         run_info = litrl_run_info(readme_path)
         assert run_info["version"] == __version__
         assert run_info["commit_hash"] == git.Repo(search_parent_directories=True).head.object.hexsha
@@ -113,16 +113,16 @@ class TestHuggingfaceCallback:
 
         monkeypatch.setattr(git, "Repo", no_repo)
         readme_path = tmp_path.joinpath("README.md")
-        post_training_huggingface_callback._add_readme_metadata(readme_path)
+        post_training_huggingface_callback.uploader.write_readme_metadata(readme_path)
         assert litrl_run_info(readme_path) == {"version": __version__}
 
     def test_update_model(
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
     ) -> None:
-        post_training_huggingface_callback._update_model()
-        assert len(post_training_huggingface_callback.model_operations) == 1
-        commit = post_training_huggingface_callback.model_operations[0]
+        post_training_huggingface_callback.uploader.add_checkpoint(post_training_huggingface_callback.best_model_path)
+        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
+        commit = post_training_huggingface_callback.uploader.model_operations[0]
         local_model_path = Path(str(commit.path_or_fileobj))
         assert local_model_path.exists()
         assert local_model_path == Path(
@@ -135,9 +135,9 @@ class TestHuggingfaceCallback:
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
     ) -> None:
-        post_training_huggingface_callback._update_dataset()
-        assert len(post_training_huggingface_callback.dataset_operations) == 1
-        commit = post_training_huggingface_callback.dataset_operations[0]
+        post_training_huggingface_callback.uploader.add_dataset()
+        assert len(post_training_huggingface_callback.uploader.dataset_operations) == 1
+        commit = post_training_huggingface_callback.uploader.dataset_operations[0]
         local_buffer_path = Path(str(commit.path_or_fileobj))
         assert local_buffer_path.exists()
         assert local_buffer_path.suffix == ".pt"
@@ -149,10 +149,10 @@ class TestHuggingfaceCallback:
         post_training_huggingface_callback: HuggingfaceCallback,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        monkeypatch.setattr(post_training_huggingface_callback, "hf_api", empty_repo_api())
-        post_training_huggingface_callback._update_env_results()
-        assert len(post_training_huggingface_callback.model_operations) == 1
-        commit = post_training_huggingface_callback.model_operations[0]
+        monkeypatch.setattr(post_training_huggingface_callback.uploader, "hf_api", empty_repo_api())
+        post_training_huggingface_callback.uploader.add_env_results(1.0)
+        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
+        commit = post_training_huggingface_callback.uploader.model_operations[0]
         assert isinstance(commit.path_or_fileobj, str)
         local_buffer_path = Path(str(commit.path_or_fileobj))
         assert local_buffer_path.exists()
@@ -163,10 +163,10 @@ class TestHuggingfaceCallback:
         post_training_huggingface_callback: HuggingfaceCallback,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        monkeypatch.setattr(post_training_huggingface_callback, "hf_api", empty_repo_api())
-        post_training_huggingface_callback._update_model_results()
-        assert len(post_training_huggingface_callback.model_operations) == 1
-        commit = post_training_huggingface_callback.model_operations[0]
+        monkeypatch.setattr(post_training_huggingface_callback.uploader, "hf_api", empty_repo_api())
+        post_training_huggingface_callback.uploader.add_model_results(1.0)
+        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
+        commit = post_training_huggingface_callback.uploader.model_operations[0]
         assert isinstance(commit.path_or_fileobj, str)
         local_buffer_path = Path(str(commit.path_or_fileobj))
         assert local_buffer_path.exists()
@@ -186,3 +186,32 @@ class TestHuggingfaceCallback:
                 assert isinstance(callback, ModelSummary)
         del hf_callback
         # don't call update_logs, it will upload to hf because GitCommitAdd operation doesn't accept folders
+
+    def test_upload_commits_the_files_of_the_run(
+        self,
+        post_training_huggingface_callback: HuggingfaceCallback,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv("HF_MODEL_REPO", "someone/models")
+        monkeypatch.setenv("HF_DATASET_REPO", "someone/datasets")
+        uploader = post_training_huggingface_callback.uploader
+        api = empty_repo_api()
+        monkeypatch.setattr(uploader, "hf_api", api)
+        monkeypatch.setattr(uploader, "upload_model", True)
+        monkeypatch.setattr(uploader, "upload_dataset", True)
+
+        uploader.upload(post_training_huggingface_callback.best_model_path, best_model_score=1.0)
+
+        model_commit, dataset_commit = api.create_commit.call_args_list
+        run_dir = f"models/CartPole-v1/BoringValRewardLoggingActor/{uploader.run.run_id}"
+        assert {operation.path_in_repo for operation in model_commit.kwargs["operations"]} == {
+            "models/CartPole-v1/results.yaml",
+            "models/CartPole-v1/BoringValRewardLoggingActor/results.yaml",
+            f"{run_dir}/model.onnx",
+            f"{run_dir}/model.pt",
+            f"{run_dir}/README.md",
+            f"{run_dir}/model_config.yaml",
+        }
+        assert [operation.path_in_repo for operation in dataset_commit.kwargs["operations"]] == [
+            f"datasets/CartPole-v1/BoringValRewardLoggingActor/{uploader.run.run_id}/buffer.pt",
+        ]

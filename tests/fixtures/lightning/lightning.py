@@ -92,5 +92,5 @@ def post_training_huggingface_callback(
 ) -> Generator[HuggingfaceCallback, None, None]:
     callback = post_training[1]
     yield post_training[1]
-    callback.model_operations = []
-    callback.dataset_operations = []
+    callback.uploader.model_operations = []
+    callback.uploader.dataset_operations = []
