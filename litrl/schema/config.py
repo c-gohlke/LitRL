@@ -9,7 +9,7 @@ from pydantic.dataclasses import dataclass as pydantic_dataclass
 from litrl.env.typing import EnvType
 from litrl.model.base_module import LitRLModule
 from litrl.schema.instantiator import InstantiatorClass
-from litrl.schema.model import ModelConfigSchema, MultiagentConfigSchema
+from litrl.schema.model import AlphaGoConfigSchema, ModelConfigSchema, MultiagentConfigSchema
 from litrl.schema.trainer import TrainerSchema  # noqa: TCH001
 
 if TYPE_CHECKING:
@@ -22,7 +22,7 @@ class ModelSchema(
     Generic[EnvType],
 ):
     _target_: str
-    cfg: Union[MultiagentConfigSchema[EnvType], ModelConfigSchema[EnvType]]  # noqa: UP007
+    cfg: Union[MultiagentConfigSchema[EnvType], AlphaGoConfigSchema[EnvType], ModelConfigSchema[EnvType]]  # noqa: UP007
     _recursive_: Literal[False] = False
 
 

@@ -9,17 +9,17 @@ from huggingface_hub import HfApi
 
 from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.model.alphago.model import AlphaGo
-from litrl.schema.model import ModelConfigSchema
+from litrl.schema.model import AlphaGoConfigSchema
 
 if TYPE_CHECKING:
     from litrl.env.typing import PettingZooId
     from litrl.model.typing import ModelId
 
 
-def load_model_config(path: Path) -> ModelConfigSchema[Any]:
+def load_model_config(path: Path) -> AlphaGoConfigSchema[Any]:
     """Read a `model_config.yaml` written by the Hugging Face callback."""
     with path.open("r") as file:
-        return ModelConfigSchema(**yaml.safe_load(file))
+        return AlphaGoConfigSchema(**yaml.safe_load(file))
 
 
 def load(

@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 from typing import Union
 
-from pydantic import ConfigDict, field_validator
+from pydantic import ConfigDict, PositiveInt, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from litrl.env.typing import EnvType, GymId, PettingZooId
@@ -57,6 +57,13 @@ class MultiagentConfigSchema(ModelConfigSchema[EnvType]):
     """Config of a model that trains against an opponent it periodically replaces with itself."""
 
     update_opponent_score: float
+
+
+@pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
+class AlphaGoConfigSchema(ModelConfigSchema[EnvType]):
+    """Config of a model that is validated by games of its actor and its critic against fixed opponents."""
+
+    val_games_per_pairing: PositiveInt  # games per validation for each (actor or critic, opponent) pair
 
 
 ModelConfigSchemaType = TypeVar("ModelConfigSchemaType", bound=ModelConfigSchema[Any])
