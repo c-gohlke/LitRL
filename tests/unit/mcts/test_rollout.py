@@ -5,8 +5,6 @@ import pytest
 
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.algo.mcts import MCTSFixtures
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
 class FinishedGame:
@@ -20,7 +18,7 @@ class FinishedGame:
         return None, self.reward, True, False, {}
 
 
-class TestRollout(MCTSFixtures, ConnectFourFixtures):
+class TestRollout:
     @pytest.mark.parametrize("connect_four", ["board34_p0"], indirect=True)
     def test_rollout_win(self, connect_four: ConnectFour) -> None:
         rollout = VanillaRollout(rollout_agent=HardcodedRolloutAgent(iter([3])))

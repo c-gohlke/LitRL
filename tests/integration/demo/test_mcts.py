@@ -7,8 +7,6 @@ from src.app_state import AppState
 from src.typing import AgentType, CpuConfig, RolloutPolicy
 
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.demo.fastapi import FastapiFixtures
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
 @pytest.fixture()
@@ -21,7 +19,7 @@ def override_dependency(env: ConnectFour, app_state: AppState) -> AppState:
     return app_state
 
 
-class TestMCTS(FastapiFixtures, ConnectFourFixtures):
+class TestMCTS:
     @pytest.fixture()
     def mcts_cpu_config(self) -> CpuConfig:
         return CpuConfig(

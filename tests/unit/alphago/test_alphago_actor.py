@@ -3,7 +3,6 @@ import torch
 from litrl.env.connect_four import ConnectFour
 from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.agents import StochasticActor
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 OBS_SIZE = 6 * 7 * 2
 N_ACTIONS = 7
@@ -22,7 +21,7 @@ def actor_preferring(action: int) -> Actor:
     return actor
 
 
-class TestActor(ConnectFourFixtures):
+class TestActor:
     def test_forward_returns_logits(self) -> None:
         actor = actor_preferring(PREFERRED_ACTION)
         out = actor(torch.zeros(OBS_SIZE))

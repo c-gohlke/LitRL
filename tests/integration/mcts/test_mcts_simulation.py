@@ -7,11 +7,9 @@ from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
 from litrl.algo.mcts.select import HardcodedSelectionStrategy
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.algo.node import NodeFixtures
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
-class TestMCTS(NodeFixtures, ConnectFourFixtures):
+class TestMCTS:
     @pytest.mark.parametrize("connect_four", ["board34_p0"], indirect=True)
     def test_mcts_winning_select(self, connect_four: ConnectFour) -> None:
         mcts_config = MCTSConfigBuilder().set_selection_strategy(HardcodedSelectionStrategy(actions=iter([3]))).build()

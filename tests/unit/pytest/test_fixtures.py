@@ -1,10 +1,9 @@
 import pytest
 
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
-class TestConnectFourFixtures(ConnectFourFixtures):
+class TestConnectFourFixtures:
     @pytest.mark.parametrize("connect_four", [None], indirect=True)
     def test_fixture(self, connect_four: ConnectFour) -> None:
         assert connect_four.unwrapped.agent_selection == "player_0"
