@@ -52,7 +52,8 @@ def get_app_state(x_game_id: Annotated[str, Header(min_length=1, max_length=GAME
             _games.move_to_end(x_game_id)
         else:
             if len(_games) >= MAX_GAMES:
-                _games.popitem(last=False)
+                evicted_id, _ = _games.popitem(last=False)
+                logger.warning(f"{MAX_GAMES} games are in play, dropping the least recently played one: {evicted_id!r}")
             _games[x_game_id] = AppState()
         return _games[x_game_id]
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Generator
 
 import pytest
+from loguru import logger
 
 from demo.backend.src import app as backend
 from tests.fixtures.demo.fastapi import FastapiFixtures
@@ -41,6 +42,11 @@ class TestGames(FastapiFixtures):
 
     def test_oldest_game_is_dropped_past_the_limit(self, client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(backend, "MAX_GAMES", 2)
+        warnings: list[str] = []
+        sink = logger.add(warnings.append, level="WARNING", format="{message}")
         for game_id in ("alice", "bob", "alice", "carol"):
             client.get("/connect_four/observe", headers=game(game_id))
+        logger.remove(sink)
         assert list(backend._games) == ["alice", "carol"]
+        assert len(warnings) == 1
+        assert "'bob'" in warnings[0]
