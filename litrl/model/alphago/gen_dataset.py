@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import os
-import sys
 import uuid
 from pathlib import Path
 from typing import Any
 
 import torch
-import tqdm
 from huggingface_hub import CommitOperationAdd, HfApi
 from loguru import logger
 
@@ -57,7 +55,10 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
 
     done = True
     experience_list: list[Experience] = []
-    for _ in tqdm.tqdm(range(buffer_size)):
+    log_every = max(buffer_size // 10, 1)
+    for step in range(buffer_size):
+        if step % log_every == 0:
+            logger.info(f"Generating the MCTS dataset: step {step} of {buffer_size}")
         if done:
             mcts_agent.reset(env)
             obs = env.observe(env.agent_selection)
@@ -89,10 +90,3 @@ def gen_dataset(buffer_size: int = 10_000) -> Experience:
     experience: Experience = torch.stack(experience_list)  # type: ignore[assignment,arg-type]
     upload_to_huggingface(experience)
     return experience
-
-
-if __name__ == "__main__":
-    logger.remove()
-    logger.add(sys.stdout, level="INFO")
-    for _ in range(20):
-        gen_dataset()

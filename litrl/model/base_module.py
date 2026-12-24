@@ -1,17 +1,16 @@
 from abc import ABC
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Generic, Literal
+from typing import TYPE_CHECKING, Any, Generic
 
 from lightning import LightningModule
 from lightning.pytorch.loggers import MLFlowLogger
 
-from litrl.type_vars.config import ModelConfigSchemaType
+from litrl.schema.model import ModelConfigSchemaType
 
 if TYPE_CHECKING:
     import gymnasium as gym
     import torch
     from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
-ConfigModelId = Literal["sac", "masac", "alphago"]
 
 
 class LitRLModule(LightningModule, ABC, Generic[ModelConfigSchemaType]):

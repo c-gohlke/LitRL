@@ -19,10 +19,10 @@ from torchmetrics import MeanSquaredError
 from torchmetrics.aggregation import RunningMean
 from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
-from tqdm.auto import tqdm
 
 from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
+from litrl.common.observation import process_obs
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
 from litrl.schema.model import ModelConfigSchema, NetworkType
@@ -373,8 +373,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def train_dataloader(self) -> DataLoader[Experience]:
         logger.warning("The dataloader is not loaded from a previous checkpoint")  # TODO
         if self.cfg.warm_start_steps is not None:
-            for _ in (progress_bar := tqdm(range(int(self.cfg.warm_start_steps)))):
-                progress_bar.set_description("Warm start, collecting experience with random policy")
+            logger.info(f"Warm start, collecting {int(self.cfg.warm_start_steps)} steps with a random policy")
+            for _ in range(int(self.cfg.warm_start_steps)):
                 action = self.random_action(self.mask)
                 self.experience_step(action)
         return self.buffer  # type: ignore[no-any-return]
@@ -386,7 +386,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def process_obs(self, obs: ObsType) -> ProcessedObsType:
         if self.cfg.network is NetworkType.CNN:  # stacked frames of pixel values, e.g. breakout
             return torch.tensor(obs, dtype=torch.float32).unsqueeze(0) / 255
-        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
+        return process_obs(obs)
 
     def polyak_update(
         self,
@@ -430,11 +430,3 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             batch_idx,
             dataloader_idx,
         )
-
-
-if __name__ == "__main__":
-    from litrl.common.hydra import get_config
-    from litrl.train import train
-
-    cfg = get_config("lunar_lander", model="sac")
-    train(cfg)

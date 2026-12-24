@@ -66,25 +66,39 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         return self.__class__.__name__ + "|" + str(self._cfg)
 
     def step(self, env: MultiAgentMctsEnv, action: int) -> None:
-        """Update the tree with external changes to the environment."""
+        """Play `action` on the environment and follow it in the tree."""
         env.step(action)
+        self.on_step(env, action)
+
+    def on_step(self, env: MultiAgentMctsEnv, action: int) -> None:
+        """Move the root to the position after `action`, keeping the search done below it."""
         logger.debug(f"informed of action {action}")
-        if self.mcts is not None:
-            logger.debug(f"root depth {self.mcts.root.depth}, visits {self.mcts.root.visits}")
-            self.mcts.root = self.mcts.root.new_root(action, env)
-            logger.debug(f"new root depth {self.mcts.root.depth}, new visits {self.mcts.root.visits}")
-            self._sync_root_depth(self.mcts)
-            if len(self.mcts.root.edges) == 0:
-                # was not expanded, probably small simulation count.
-                self.mcts.cfg.expansion_strategy.expand(self.mcts.root.env, self.mcts.root)
+        if self.mcts is None:
+            return
+        if env.episode_steps != self.mcts.root.depth + 1 or action not in self.mcts.root.edges:
+            self.mcts = None  # the tree is not at the position the action was played from
+            return
+        logger.debug(f"root depth {self.mcts.root.depth}, visits {self.mcts.root.visits}")
+        self.mcts.root = self.mcts.root.new_root(action, env)
+        logger.debug(f"new root depth {self.mcts.root.depth}, new visits {self.mcts.root.visits}")
+        self._sync_root_depth(self.mcts)
+        if len(self.mcts.root.edges) == 0:
+            # was not expanded, probably small simulation count.
+            self.mcts.cfg.expansion_strategy.expand(self.mcts.root.env, self.mcts.root)
 
     def reset(self, env: MultiAgentMctsEnv) -> None:
-        """Update the tree with external changes to the environment."""
+        """Reset the environment and go back to the tree of the first position, keeping its search."""
         env.reset()
         if self.mcts is not None and self.game_root is not None:
             self.mcts.root = self.game_root
             # The strategies still hold the depth of the last position of the previous game.
             self._sync_root_depth(self.mcts)
+
+    def on_reset(self, env: MultiAgentMctsEnv) -> None:
+        """Start the new game with an empty tree, so that every game is played at the same strength."""
+        del env
+        self.mcts = None
+        self.game_root = None
 
     @staticmethod
     def _sync_root_depth(mcts: MCTS) -> None:

@@ -2,10 +2,10 @@ import numpy as np
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from src.app import get_app_state
+from src.app_state import AppState
+from src.typing import AgentType, CpuConfig, RolloutPolicy
 
-from demo.backend.src.app import get_app_state
-from demo.backend.src.app_state import AppState
-from demo.backend.src.typing import AgentType, CpuConfig, RolloutPolicy
 from litrl.env.connect_four import ConnectFour
 from tests.fixtures.demo.fastapi import FastapiFixtures
 from tests.fixtures.env.connect_four import ConnectFourFixtures

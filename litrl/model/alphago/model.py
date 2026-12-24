@@ -11,7 +11,6 @@ import requests
 import torch
 from gymnasium.spaces import Box, Discrete
 from huggingface_hub import hf_hub_download
-from lightning import LightningModule
 from loguru import logger
 from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
@@ -26,13 +25,14 @@ from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
 from litrl.model.alphago.experience import Experience
 from litrl.model.alphago.gen_dataset import gen_dataset
+from litrl.model.base_module import LitRLModule
+from litrl.schema.model import ModelConfigSchema
 
 if TYPE_CHECKING:
     from lightning.pytorch.utilities.types import OptimizerLRScheduler
     from tensordict import TensorDictBase
     from torch.utils.data import DataLoader
 
-    from litrl.schema.model import ModelConfigSchema
 ObsType = npt.NDArray[np.float64]
 Mask = Optional[npt.NDArray[np.int8]]
 ProcessedObsType = torch.Tensor
@@ -41,7 +41,7 @@ InfoType = Dict[str, Any]
 EnvType = SingleAgentEnv[Any, Any]
 
 
-class AlphaGo(LightningModule):
+class AlphaGo(LitRLModule[ModelConfigSchema[EnvType]]):
     def __init__(
         self,
         cfg: ModelConfigSchema[EnvType],
@@ -53,7 +53,6 @@ class AlphaGo(LightningModule):
         self.env = cfg.env_fabric.instantiate()
         self.env.reset(seed=self.cfg.seed)
         self.val_env = cfg.val_env_fabric.instantiate()
-        self.val_env.reset(seed=self.cfg.seed + 1)
 
         self.actor_criterion = torch.nn.CrossEntropyLoss()
         self.critic_criterion = torch.nn.MSELoss()
@@ -151,10 +150,6 @@ class AlphaGo(LightningModule):
         """Return a dummy dataset that will be ignored."""
         return DummyLoader()
 
-    @staticmethod
-    def process_obs(obs: ObsType) -> ProcessedObsType:
-        return torch.tensor(obs.flatten(), dtype=torch.float32).unsqueeze(0)
-
     @torch.no_grad()
     def validation_step(self, batch: Any) -> None:
         """Play against benchmark static opponent."""
@@ -194,24 +189,3 @@ class AlphaGo(LightningModule):
             prog_bar=False,
             batch_size=1,
         )
-
-
-if __name__ == "__main__":
-    import sys
-
-    if TYPE_CHECKING:
-        from loguru import Record
-    logger.remove()
-
-    def filter_mcts(record: Record) -> bool:
-        if record["name"] is None:
-            return False
-        return not record["name"].startswith("litrl.algo.mcts")
-
-    logger.add(sys.stdout, filter=filter_mcts)
-
-    from litrl.common.hydra import get_config
-    from litrl.train import train
-
-    cfg = get_config(env="connect_four", model="alphago", overrides=["trainer.limit_train_batches=25000"])
-    train(cfg)

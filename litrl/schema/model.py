@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Generic, Optional, Type
+from typing import TYPE_CHECKING, Any, Generic, Optional, Type, TypeVar
 
 if TYPE_CHECKING:
     from typing_extensions import Self
@@ -11,8 +11,7 @@ from typing import Union
 from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from litrl.env.type_vars import EnvType
-from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
+from litrl.env.typing import EnvType, GymId, PettingZooId
 from litrl.schema.env import EnvSchema  # noqa: TCH001
 
 
@@ -58,3 +57,6 @@ class MultiagentConfigSchema(ModelConfigSchema[EnvType]):
     """Config of a model that trains against an opponent it periodically replaces with itself."""
 
     update_opponent_score: float
+
+
+ModelConfigSchemaType = TypeVar("ModelConfigSchemaType", bound=ModelConfigSchema[Any])

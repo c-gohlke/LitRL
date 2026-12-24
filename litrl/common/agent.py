@@ -5,8 +5,7 @@ from typing import Generic
 
 import numpy as np
 
-from litrl.env.type_vars import EnvType
-from litrl.env.typing import ActType, AgentID, MaskedObs, MaskShape, MultiAgentEnv, ObsShape, SingleAgentEnv
+from litrl.env.typing import ActType, AgentID, EnvType, MaskedObs, MaskShape, MultiAgentEnv, ObsShape, SingleAgentEnv
 
 
 class Agent(ABC, Generic[EnvType, ActType]):
@@ -19,6 +18,12 @@ class Agent(ABC, Generic[EnvType, ActType]):
     @abstractmethod
     def get_action(self, env: EnvType) -> ActType:
         raise NotImplementedError
+
+    def on_step(self, env: EnvType, action: ActType) -> None:
+        """Hear that `action` was just played on `env`, by this agent or by another player."""
+
+    def on_reset(self, env: EnvType) -> None:
+        """Hear that `env` was just reset for a new game."""
 
     def __str__(self) -> str:
         return self.__class__.__name__

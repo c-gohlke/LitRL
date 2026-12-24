@@ -7,7 +7,7 @@ from litrl.common.mlflow import get_load_path
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from litrl.env.type_vars import EnvType
+    from litrl.env.typing import EnvType
     from litrl.schema.config import ConfigSchema
 
 

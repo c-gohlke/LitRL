@@ -7,7 +7,6 @@ if TYPE_CHECKING:
     from typing_extensions import Self
 
 import hydra
-from loguru import logger
 from pydantic import RootModel
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic.dataclasses import is_pydantic_dataclass
@@ -35,9 +34,6 @@ class InstantiatorClass(Generic[InstanceClass]):
         *,
         instantiate_children: bool,
     ) -> None:
-        if key_type == list and instantiate_children:
-            for list_item in val:
-                logger.info(f"instantiating list item {list_item}")
         if cls.is_instantiable(obj=key_type):
             schema: InstantiatorClass[Any] = key_type(**info_dict[key])
             if instantiate_children:
@@ -101,6 +97,5 @@ class InstantiatorClass(Generic[InstanceClass]):
         try:
             return fabric(**info_dict)
         except TypeError as e:
-            logger.error(info_dict)
-            logger.error(fabric)
-            raise TypeError from e
+            msg = f"Could not instantiate {self._target_} with arguments {sorted(info_dict)}: {e}"
+            raise TypeError(msg) from e

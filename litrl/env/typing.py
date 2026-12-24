@@ -9,6 +9,7 @@ from typing import (
     Literal,
     Protocol,
     TypeVar,
+    Union,
     cast,
     get_args,
     runtime_checkable,
@@ -151,3 +152,9 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
 
     def render(self) -> None:
         raise NotImplementedError
+
+
+EnvType = TypeVar(
+    "EnvType",
+    bound=Union[SingleAgentEnv[Any, Any], MultiAgentEnv[Any, Any, Any]],
+)

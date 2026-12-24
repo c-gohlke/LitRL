@@ -1662,7 +1662,6 @@ dependencies = [
     { name = "torch", marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
     { name = "torchmetrics", marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
     { name = "torchrl", marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
-    { name = "tqdm", marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
     { name = "typing-extensions", marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
 ]
 
@@ -1769,7 +1768,6 @@ requires-dist = [
     { name = "torchmetrics", specifier = "==1.9.0" },
     { name = "torchrl", specifier = "==0.15.0" },
     { name = "torchrl", marker = "extra == 'torchrl'", specifier = "==0.15.0" },
-    { name = "tqdm", specifier = "==4.67.3" },
     { name = "types-python-dateutil", marker = "extra == 'lint'", specifier = "==2.8.19.20240106" },
     { name = "types-python-dateutil", marker = "extra == 'test'", specifier = "==2.8.19.20240106" },
     { name = "types-pyyaml", marker = "extra == 'lint'", specifier = "==6.0.12.12" },

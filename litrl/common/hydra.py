@@ -12,7 +12,7 @@ from litrl.common.mlflow import get_mlflow_run_id
 
 if TYPE_CHECKING:
     from litrl.env.typing import ConfigEnvId
-    from litrl.model.base_module import ConfigModelId
+    from litrl.model.typing import ConfigModelId
 from litrl.schema.config import ConfigSchema
 
 VERSION_BASE: str = "1.3.2"
