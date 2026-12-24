@@ -19,7 +19,6 @@ from torchmetrics import MeanSquaredError
 from torchmetrics.aggregation import RunningMean
 from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
-from tqdm.auto import tqdm
 
 from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
@@ -373,8 +372,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def train_dataloader(self) -> DataLoader[Experience]:
         logger.warning("The dataloader is not loaded from a previous checkpoint")  # TODO
         if self.cfg.warm_start_steps is not None:
-            for _ in (progress_bar := tqdm(range(int(self.cfg.warm_start_steps)))):
-                progress_bar.set_description("Warm start, collecting experience with random policy")
+            logger.info(f"Warm start, collecting {int(self.cfg.warm_start_steps)} steps with a random policy")
+            for _ in range(int(self.cfg.warm_start_steps)):
                 action = self.random_action(self.mask)
                 self.experience_step(action)
         return self.buffer  # type: ignore[no-any-return]
