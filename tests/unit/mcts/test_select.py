@@ -2,12 +2,9 @@ from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.node import ChildNode, Node
 from litrl.algo.mcts.select import VanillaSelection
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.algo.mcts import MCTSFixtures
-from tests.fixtures.algo.node import NodeFixtures
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
-class TestSelect(NodeFixtures, MCTSFixtures, ConnectFourFixtures):
+class TestSelect:
     def test_select_unexplored(
         self,
         vanilla_selection: VanillaSelection,

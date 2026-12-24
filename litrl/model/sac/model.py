@@ -25,7 +25,7 @@ from litrl.common.dummy_loader import DummyLoader
 from litrl.common.observation import process_obs
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
-from litrl.schema.model import ModelConfigSchema, NetworkType
+from litrl.schema.model import NetworkType, SacConfigSchema
 
 # pylint: disable=duplicate-code
 if TYPE_CHECKING:
@@ -42,7 +42,7 @@ InfoType = Dict[str, Any]
 EnvType = SingleAgentEnv[Any, np.int64]
 
 
-ModelSchemaType = TypeVar("ModelSchemaType", bound=ModelConfigSchema[EnvType])
+ModelSchemaType = TypeVar("ModelSchemaType", bound=SacConfigSchema[EnvType])
 
 
 def init_module(

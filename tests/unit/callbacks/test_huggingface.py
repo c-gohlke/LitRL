@@ -16,7 +16,6 @@ from lightning.pytorch.loggers import MLFlowLogger
 from litrl import __version__
 from litrl.common.huggingface import HuggingfaceCallback
 from litrl.common.load import load_model_config
-from tests.fixtures.lightning.lightning import LightningFixtures
 
 
 def litrl_run_info(readme_path: Path) -> dict[str, str]:
@@ -32,7 +31,7 @@ def empty_repo_api() -> MagicMock:
     return api
 
 
-class TestHuggingfaceCallback(LightningFixtures):
+class TestHuggingfaceCallback:
     def test_logged_best_model(
         self,
         post_training_huggingface_callback: HuggingfaceCallback,

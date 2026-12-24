@@ -4,7 +4,6 @@ import torch
 from litrl.env.connect_four import ConnectFour
 from litrl.model.alphago.agents import AlphagoEvaluator
 from litrl.model.alphago.critic import Critic
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 OBS_SIZE = 6 * 7 * 2
 MOVER_VALUE = 0.6
@@ -31,7 +30,7 @@ def test_critic_predicts_outcomes_between_loss_and_win() -> None:
     assert values.max() > 0.9
 
 
-class TestAlphagoEvaluator(ConnectFourFixtures):
+class TestAlphagoEvaluator:
     def test_ongoing_game_is_valued_from_the_requested_player(self, connect_four: ConnectFour) -> None:
         evaluator = AlphagoEvaluator(ConstantCritic(obs_shape=OBS_SIZE, hidden_size=8))
         mover = connect_four.agent_selection

@@ -2,10 +2,9 @@ import numpy as np
 import pytest
 
 from litrl.env.connect_four import ConnectFour
-from tests.fixtures.env.connect_four import ConnectFourFixtures
 
 
-class TestEnv(ConnectFourFixtures):
+class TestEnv:
     def test_copy(self, connect_four: ConnectFour) -> None:
         actions = [0, 1, 0, 1, 0, 1, 2]
         for action in actions:
