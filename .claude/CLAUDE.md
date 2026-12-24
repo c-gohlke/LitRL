@@ -1,0 +1,70 @@
+# LitRL
+
+Reinforcement learning library on PyTorch Lightning: SAC (single and multi-agent), MCTS and an AlphaGo-style model,
+configured with Hydra and pydantic schemas, logged to MLflow and published to the Hugging Face Hub. `demo/` holds a
+FastAPI backend and an Ionic/React frontend for the Connect Four demo.
+
+## How to work
+
+- **Simplest fix first.** Solve what was asked with the least code. No speculative options, abstractions or error
+  handling for cases that cannot happen.
+- **Surgical changes.** Every changed line traces back to the request. Don't tidy neighbouring code in the same PR;
+  mention it instead.
+- **Say it in the config.** When behaviour depends on a choice (network type, entropy target, ...), make it a
+  required config value in `litrl/config/` and its schema in `litrl/schema/`. Don't infer it from shapes or fall back
+  to an in-code default.
+- **Verify, then claim.** Reproduce a bug with a test before fixing it. In the PR, separate what was run from what
+  was not.
+
+## Layout
+
+```text
+litrl/           the library
+litrl/config/    Hydra configs (default.yaml, env/, model/), shipped in the wheel
+litrl/schema/    pydantic schemas of the configs; unknown keys are rejected
+demo/backend/    FastAPI service; imports its own modules as `src.*`
+demo/frontend/   Ionic/React app
+scripts/         lint, test and deploy entrypoints
+tests/           unit | integration, fixtures in tests/fixtures
+notebooks/       examples; outputs are cleared with scripts/notebooks/clean_outputs.sh
+```
+
+## Commands
+
+Python 3.13, `uv` only.
+
+| Task | Command |
+|------|---------|
+| Install | `uv sync --locked --extra test --extra lint` |
+| All tests | `HF_MODEL_REPO=c-gohlke/LitRL HF_DATASET_REPO=c-gohlke/LitRL uv run python -m scripts.test.test_pipeline` |
+| One linter | `uv run python -m scripts.lint.<ruff\|black\|mypy\|pylint\|bandit> --pipeline` |
+| Train | `uv run python -m litrl env=<env> model=<model>` |
+| Frontend checks | `npm ci && npx tsc --noEmit && npx vitest run && npm run build` in `demo/frontend` |
+
+Run the full test suite and all five linters before opening or pushing to a PR. A subset is not enough: test
+directories are not packages, so two test files with the same basename break collection for the whole suite.
+
+## Conventions
+
+- **Value scale.** Game outcomes are in [-1, 1] everywhere. Convert as late as possible, where a formula needs
+  another range (`outcome_to_value` for UCB).
+- **Types.** mypy strict is the reference. A `type: ignore` names its error code and, when not obvious, why.
+- **Logging.** `loguru` only, no `print` in the library.
+- **Tests.** Assert on outputs, not only that nothing raised. Test file basenames are unique across the repo. Don't
+  add a test for a trivial change.
+
+## Comments and docstrings
+
+Code should explain itself; if it can be written more plainly, do that instead of commenting it. Add a comment only
+when the reason is not visible in the code, and keep docstrings in proportion to the function.
+
+A comment describes the code as it is now. It never says what the code is not, what it used to be, or what it
+replaced. That history belongs in the commit message and the PR description.
+
+- Wrong: `# No tqdm bar here: it recurses with Lightning's progress bar in a notebook.` above a `logger.info` call.
+  The reader sees a log line; the bar that is gone is the PR's story, not the code's.
+- Wrong: `# uses run_id, not experiment_id` when `experiment_id` appears nowhere.
+- Right: `# Observations stay on the CPU for the replay buffer; the networks may be elsewhere.`
+
+Before committing, reread every comment you added and delete those that only make sense to someone who saw the
+previous version.
