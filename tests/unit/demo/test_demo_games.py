@@ -8,7 +8,8 @@ from loguru import logger
 from src import app as backend
 from src import app_state
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
+from litrl.model.make import make_model
 from litrl.model.sac.agents import SacDeterministicAgent
 from litrl.model.sac.masac import MaSac
 
@@ -71,7 +72,7 @@ class TestGames:
         assert progress.json() >= 0
 
     def test_sac_opponent_plays_the_published_policy(self, client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-        model = get_config("connect_four", "masac").model.instantiate()
+        model = make_model(get_config("masac_connect_four").model)
         assert isinstance(model, MaSac)
         monkeypatch.setattr(app_state, "best_sac_agent", lambda: SacDeterministicAgent(model.actor))
 

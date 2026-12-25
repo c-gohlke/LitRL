@@ -89,7 +89,6 @@ def test_model_repo_exists_before_results_are_read(monkeypatch: pytest.MonkeyPat
         "add_checkpoint",
         "add_readme",
         "add_config",
-        "add_hydra_config",
         "add_videos",
         "add_logs",
         "add_dataset",

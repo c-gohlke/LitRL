@@ -1,9 +1,11 @@
-from typing import Any, cast
+from typing import Any
 
+import mlflow
 import pytest
 
-from litrl.common.hydra import get_config
-from litrl.env.typing import SingleAgentEnv
+from litrl.common.config import get_config
+from litrl.env.make import make_env
+from litrl.model.make import make_model
 from litrl.model.sac.model import Sac
 from litrl.schema.config import ConfigSchema
 
@@ -11,18 +13,18 @@ from litrl.schema.config import ConfigSchema
 class TestConfig:
     @pytest.fixture()
     def config_schema(self) -> ConfigSchema[Any]:
-        return get_config("cartpole", "sac")
+        return get_config("sac_cartpole")
 
-    def test_instantiate_env(self, config_schema: ConfigSchema[Any]) -> None:
-        env = config_schema.model.cfg.env_fabric.instantiate()
-        val_env = config_schema.model.cfg.val_env_fabric.instantiate()
-        env = cast(SingleAgentEnv[Any, Any], env)
-        val_env = cast(SingleAgentEnv[Any, Any], val_env)
+    def test_make_env(self, config_schema: ConfigSchema[Any]) -> None:
+        env = make_env(config_schema.model.cfg, val=False)
+        val_env = make_env(config_schema.model.cfg, val=True)
+        assert env.render_mode is None
+        assert val_env.render_mode == "rgb_array"
 
-    def test_instantiate_model(self, config_schema: ConfigSchema[Any]) -> None:
-        model = config_schema.model.instantiate()
+    def test_make_model(self, config_schema: ConfigSchema[Any]) -> None:
+        model = make_model(config_schema.model)
         assert isinstance(model, Sac)
 
-    def test_consistent_run_id(self, config_schema: ConfigSchema[Any]) -> None:
-        assert config_schema.run_id == config_schema.tags["run_id"]
-        assert config_schema.run_id == config_schema.trainer.logger.run_id
+    def test_reading_the_config_starts_no_mlflow_run(self, config_schema: ConfigSchema[Any]) -> None:
+        assert config_schema.tags == {}
+        assert mlflow.active_run() is None

@@ -6,7 +6,6 @@ from lightning.pytorch.utilities.types import STEP_OUTPUT
 from tensordict import TensorDict
 from torchrl.data import LazyMemmapStorage, TensorDictReplayBuffer
 
-from litrl.schema.env import EnvSchema
 from litrl.schema.model import BufferSchema, ModelConfigSchema, NetworkType
 
 
@@ -24,8 +23,9 @@ class BoringValRewardLoggingActor(BoringModel):
         network=NetworkType.MLP,
         val_episodes=1,
         env_id="CartPole-v1",
-        env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
-        val_env_fabric=EnvSchema(id="CartPole-v1", _target_="litrl.make"),
+        opponent=None,
+        val_opponent=None,
+        render_each_n_episodes=1,
     )
 
     def __init__(self, cfg: ModelConfigSchema[Any] = default_config) -> None:

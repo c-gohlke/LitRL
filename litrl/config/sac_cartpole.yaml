@@ -1,0 +1,37 @@
+# uv run python -m litrl --config=sac_cartpole
+
+load_path: null
+tags: {} # MLflow tags of the run, next to its model and env
+
+model:
+  id: sac
+  cfg:
+    seed: 123
+    env_id: CartPole-v1
+    opponent: null
+    val_opponent: null
+    render_each_n_episodes: 1
+    network: mlp # dense layers on the flattened observation
+    lr: 1.0e-4
+    gamma: 0.99
+    warm_start_steps: 10000
+    hidden_size: 64
+    n_hidden_layers: 2
+    epsilon: 0
+    tau: 0.005
+    target_entropy_scale: 0.89 # entropy target as a fraction of the maximum, log(n_actions)
+    val_episodes: 10 # episodes per validation
+    buffer:
+      batch_size: 256
+      max_size: 1000000
+
+trainer:
+  log_every_n_steps: 500
+  num_sanity_val_steps: 2
+  max_epochs: 500
+  limit_train_batches: 5000
+  logger:
+    log_model: True
+  callbacks:
+  - mode: max # each entry is a HuggingfaceCallback
+    monitor: val_reward
