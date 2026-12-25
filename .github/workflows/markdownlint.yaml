@@ -6,6 +6,8 @@ on:
 
 jobs:
   build:
+    # The release workflow pushes this commit itself; it needs no checks and must not start another release.
+    if: "!startsWith(github.event.head_commit.message, 'Bump version to ')"
     name: Check Markdown
     runs-on: ubuntu-latest
     steps:

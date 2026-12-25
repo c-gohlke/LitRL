@@ -11,6 +11,8 @@ env:
 
 jobs:
   test:
+    # The release workflow pushes this commit itself; it needs no checks and must not start another release.
+    if: "!startsWith(github.event.head_commit.message, 'Bump version to ')"
     name: "Test Python 3.13 on ubuntu-latest"
     runs-on: "ubuntu-latest"
     steps:
@@ -30,6 +32,8 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
   colab:
+    # The release workflow pushes this commit itself; it needs no checks and must not start another release.
+    if: "!startsWith(github.event.head_commit.message, 'Bump version to ')"
     name: "Test Colab notebooks Python"
     runs-on: "ubuntu-latest"
     steps:

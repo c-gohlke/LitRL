@@ -6,6 +6,8 @@ on:
 
 jobs:
   lint:
+    # The release workflow pushes this commit itself; it needs no checks and must not start another release.
+    if: "!startsWith(github.event.head_commit.message, 'Bump version to ')"
     strategy:
       fail-fast: false
       matrix:
