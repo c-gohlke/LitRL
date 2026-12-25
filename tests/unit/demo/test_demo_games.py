@@ -48,3 +48,18 @@ class TestGames:
         assert list(backend._games) == ["alice", "carol"]
         assert len(warnings) == 1
         assert "'bob'" in warnings[0]
+
+    @pytest.mark.parametrize("simulations", [0, -5, 5001, 10**9])
+    def test_search_budget_outside_the_allowed_range_is_refused(self, client: TestClient, simulations: int) -> None:
+        cpu_config = {"agent_type": "mcts", "simulations": simulations}
+        response = client.post("/connect_four/bot_play", json=cpu_config, headers=game("alice"))
+        assert response.status_code == 422
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"][-1] == EMPTY_ROW
+
+    def test_progress_is_reported_for_a_search_with_the_default_budget(self, client: TestClient) -> None:
+        assert (
+            client.post("/connect_four/bot_play", json={"agent_type": "mcts"}, headers=game("alice")).status_code == 200
+        )
+        progress = client.get("/connect_four/bot_progress", headers=game("alice"))
+        assert progress.status_code == 200
+        assert progress.json() >= 0
