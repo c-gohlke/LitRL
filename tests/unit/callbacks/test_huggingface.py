@@ -53,7 +53,9 @@ class TestHuggingfaceCallback:
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
     ) -> None:
-        post_training_huggingface_callback.uploader.add_onnx_model()
+        post_training_huggingface_callback.uploader.add_onnx_model(
+            post_training_huggingface_callback.best_model_path,
+        )
         assert len(post_training_huggingface_callback.uploader.model_operations) == 1
         commit = post_training_huggingface_callback.uploader.model_operations[0]
         local_onnx_path = Path(str(commit.path_or_fileobj))

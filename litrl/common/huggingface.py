@@ -122,6 +122,7 @@ class HuggingfaceCallback(ModelCheckpoint):
                 log_dir=Path(trainer.logger.save_dir),
                 tempdir=tempdir,
                 mp4_dir=mp4_dir,
+                model_name=self.model_name,
                 model=model,
                 dummy_input=dummy_input,
                 buffer=buffer,

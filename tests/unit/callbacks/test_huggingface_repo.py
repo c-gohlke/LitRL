@@ -29,6 +29,7 @@ def uploader(*, upload: bool = True) -> RunUploader:
         log_dir=Path("mlruns"),
         tempdir=Path("temp"),
         mp4_dir=None,
+        model_name="actor",
         model=None,
         dummy_input=None,
         buffer=None,

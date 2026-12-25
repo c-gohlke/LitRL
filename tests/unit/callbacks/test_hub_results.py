@@ -34,6 +34,7 @@ def uploader(tmp_path: Path, published: dict[str, Path], monkeypatch: pytest.Mon
         log_dir=tmp_path / "mlruns",
         tempdir=tmp_path,
         mp4_dir=None,
+        model_name="actor",
         model=None,
         dummy_input=None,
         buffer=None,
