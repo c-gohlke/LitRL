@@ -207,10 +207,16 @@ class RunUploader:
         if best_model_path == "":
             logger.error("Best model not found")
             return
+        # The checkpoint is this run's own; it holds the pickled config next to the weights.
+        checkpoint = torch.load(best_model_path, map_location="cpu", weights_only=False)  # nosec B614
+        # The training loop's state holds the whole replay buffer, which goes to the dataset repository.
+        del checkpoint["loops"]
+        published_path = self.run.tempdir.joinpath("model.pt")
+        torch.save(checkpoint, published_path)
         self.model_operations.append(
             CommitOperationAdd(
                 path_in_repo=hf_checkpoint_path,
-                path_or_fileobj=best_model_path,
+                path_or_fileobj=str(published_path),
             ),
         )
 

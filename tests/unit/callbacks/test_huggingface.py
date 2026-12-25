@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 
 if TYPE_CHECKING:
     import pytest
+import torch
     from lightning.pytorch import Trainer
 import git
 from huggingface_hub.repocard import metadata_load
@@ -111,10 +112,10 @@ class TestHuggingfaceCallback:
         assert len(post_training_huggingface_callback.uploader.model_operations) == 1
         commit = post_training_huggingface_callback.uploader.model_operations[0]
         local_model_path = Path(str(commit.path_or_fileobj))
-        assert local_model_path.exists()
-        assert local_model_path == Path(
-            post_training_huggingface_callback.best_model_path,
-        )
+        published = torch.load(local_model_path, weights_only=False)
+        best = torch.load(post_training_huggingface_callback.best_model_path, weights_only=False)
+        assert "loops" not in published
+        assert published["state_dict"].keys() == best["state_dict"].keys()
         hf_path = Path(commit.path_in_repo)
         assert hf_path.suffix == ".pt"
 

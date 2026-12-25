@@ -53,10 +53,14 @@ def test_published_masac_run_loads_with_its_checkpoint_weights(tmp_path: Path, m
         enable_progress_bar=False,
     )
     trainer.fit(masac())
+    callback.uploader.add_checkpoint(callback.best_model_path)
     callback.uploader.add_config()
-    (config,) = callback.uploader.model_operations
+    checkpoint, config = callback.uploader.model_operations
+    published_path = Path(str(checkpoint.path_or_fileobj))
+    # The replay buffer stays out of the published model.
+    assert published_path.stat().st_size < Path(callback.best_model_path).stat().st_size / 10
     files = {
-        f"{RUN_DIR}/model.pt": Path(callback.best_model_path),
+        f"{RUN_DIR}/model.pt": published_path,
         f"{RUN_DIR}/model_config.yaml": Path(str(config.path_or_fileobj)),
     }
     serve(monkeypatch, files)
