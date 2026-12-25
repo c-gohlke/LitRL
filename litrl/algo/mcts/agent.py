@@ -25,7 +25,7 @@ class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
         if cfg is None:
             cfg = MCTSConfigBuilder().build()
         elif not isinstance(cfg, MCTSConfig):
-            # Hydra configs only carry `simulations`; the strategies and seed keep their defaults.
+            # YAML configs only carry `simulations`; the strategies and seed keep their defaults.
             cfg = MCTSConfigBuilder().set_simulations(cfg.simulations).build()
         super().__init__()
         self._cfg = cfg

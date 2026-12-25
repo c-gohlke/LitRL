@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 import torch
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.alphago.model import AlphaGo
 from litrl.schema.config import ConfigSchema
 from litrl.wrappers.validation_wrapper import RecordCustomVideo

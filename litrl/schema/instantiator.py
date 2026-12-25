@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+import importlib
 import inspect
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 
 if TYPE_CHECKING:
     from typing_extensions import Self
 
-import hydra
 from pydantic import RootModel
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic.dataclasses import is_pydantic_dataclass
@@ -90,10 +90,8 @@ class InstantiatorClass(Generic[InstanceClass]):
             info_dict=info_dict,
             instantiate_children=_recursive_,
         )
-        fabric: type[InstanceClass] = hydra.utils.instantiate(
-            config={"_target_": self._target_},
-            _partial_=True,
-        )
+        module_name, _, name = self._target_.rpartition(".")
+        fabric: type[InstanceClass] = getattr(importlib.import_module(module_name), name)
         try:
             return fabric(**info_dict)
         except TypeError as e:

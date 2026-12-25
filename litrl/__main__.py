@@ -1,18 +1,13 @@
-import hydra
-from omegaconf import DictConfig
+import sys
 
-from litrl.common.hydra import VERSION_BASE, omegaconf_to_schema, register_resolvers
+from litrl.common.config import get_config_from_args
 from litrl.train import train
 
-register_resolvers()
 
-
-@hydra.main(config_path="config", config_name="default", version_base=VERSION_BASE)
-def main(omegaconf_cfg: DictConfig) -> None:
+def main() -> None:
     """Enter the project."""
-    cfg = omegaconf_to_schema(cfg=omegaconf_cfg)
-    train(cfg)
+    train(get_config_from_args(sys.argv[1:]))
 
 
 if __name__ == "__main__":
-    main()  # pylint: disable=no-value-for-parameter
+    main()

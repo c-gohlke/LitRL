@@ -11,7 +11,6 @@ import yaml
 from huggingface_hub import CommitOperationAdd, HfApi, metadata_eval_result
 from huggingface_hub.errors import RepositoryNotFoundError
 from huggingface_hub.repocard import metadata_save
-from hydra.core.hydra_config import HydraConfig
 from loguru import logger
 from moviepy import VideoFileClip
 from pydantic import RootModel
@@ -19,8 +18,6 @@ from pydantic import RootModel
 from litrl._version import __version__
 
 if TYPE_CHECKING:
-    from hydra.conf import HydraConf
-
     from litrl.schema.model import ModelConfigSchema
 
 DEFAULT_MODEL_REPO = "c-gohlke/LitRL"
@@ -76,7 +73,6 @@ class RunUploader:
             self.add_checkpoint(best_model_path)
             self.add_readme()
             self.add_config()
-            self.add_hydra_config()
             self.add_videos(best_model_path)
             self.add_logs()
             try:
@@ -243,36 +239,6 @@ class RunUploader:
                 path_or_fileobj=temp_config_path,
             ),
         )
-
-    def add_hydra_config(self) -> None:
-        instance = HydraConfig.instance()
-        if instance.cfg is None:
-            msg = "HydraConfig was not set"
-            logger.warning(msg)
-            return
-        hydra_conf: HydraConf = instance.cfg.hydra  # type: ignore[attr-defined]
-        if hydra_conf.output_subdir is None:
-            return
-        hydra_dir = Path(hydra_conf.output_subdir)
-        hydra_config_path = hydra_dir.joinpath("config.yaml")
-        if hydra_config_path.exists():
-            hf_hydra_config_path = f"{self.hf_model_run_dir}/config.yaml"
-            self.model_operations.append(
-                CommitOperationAdd(
-                    path_in_repo=hf_hydra_config_path,
-                    path_or_fileobj=hydra_config_path,
-                ),
-            )
-
-        hydra_overrides_path = hydra_dir.joinpath("overrides.yaml")
-        if hydra_overrides_path.exists():
-            hf_hydra_overrides_path = f"{self.hf_model_run_dir}/overrides.yaml"
-            self.model_operations.append(
-                CommitOperationAdd(
-                    path_in_repo=hf_hydra_overrides_path,
-                    path_or_fileobj=hydra_overrides_path,
-                ),
-            )
 
     def add_readme(self) -> None:
         hf_readme_path = f"{self.hf_model_run_dir}/README.md"

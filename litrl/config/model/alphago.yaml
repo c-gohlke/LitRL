@@ -1,12 +1,13 @@
-_target_: litrl.model.alphago.model.AlphaGo
+model:
+  _target_: litrl.model.alphago.model.AlphaGo
 
-cfg:
-  lr: 1e-4
-  warm_start_steps: 1e4
-  hidden_size: 64
-  n_hidden_layers: 1 # hidden-to-hidden layers, as in SAC
-  dataset: null # path of an MCTS dataset in the HF_DATASET_REPO repository; null generates one
-  val_episodes: 10 # games per validation for each (actor or critic, opponent) pair
-  buffer:
-    batch_size: 256
-    max_size: 1e6
+  cfg:
+    lr: 1.0e-4
+    warm_start_steps: 10000
+    hidden_size: 64
+    n_hidden_layers: 1 # hidden-to-hidden layers, as in SAC
+    dataset: null # path of an MCTS dataset in the HF_DATASET_REPO repository; null generates one
+    val_episodes: 10 # games per validation for each (actor or critic, opponent) pair
+    buffer:
+      batch_size: 256
+      max_size: 1000000

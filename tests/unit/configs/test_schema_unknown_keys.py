@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 
 SIMULATIONS = 500
 
@@ -9,11 +9,11 @@ SIMULATIONS = 500
 @pytest.mark.parametrize(
     "override",
     [
-        "+trainer.acelerator=gpu",
-        "+trainer.logger.experiment=test",
-        "+trainer.callbacks.0.patience=3",
-        "+model.cfg.env_fabric.render_fps=30",
-        "+model.cfg.val_env_fabric.opponent.cfg.depth=3",
+        "trainer.acelerator=gpu",
+        "trainer.logger.experiment=test",
+        "trainer.callbacks=[{_target_: litrl.common.huggingface.HuggingfaceCallback, patience: 3}]",
+        "model.cfg.env_fabric.render_fps=30",
+        "model.cfg.val_env_fabric.opponent.cfg.depth=3",
     ],
 )
 def test_unknown_key_is_rejected(override: str) -> None:

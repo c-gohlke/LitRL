@@ -7,16 +7,15 @@ description: Use when asked to benchmark, retrain or compare LitRL models (e.g. 
 
 A benchmark is a set of training runs that differ only in the config values under test.
 Every run is logged to MLflow, and the config is what you filter on to pick the runs to compare.
-There is no separate benchmark script: a run is `python -m litrl` with Hydra overrides.
+There is no separate benchmark script: a run is `python -m litrl` with `key=value` overrides.
 
 ## How results are recorded
 
 - **Store**: a file-based MLflow store at `temp/mlruns`, relative to the directory the run was started from.
-  Hydra's copy of the config and overrides is in `temp/hydra/<run_id>/`.
 - **Metrics**: `val_reward` (once per epoch), `episode_reward` and `epoch`. The x axis is the training step.
 - **Config as params**: the whole `model.cfg` block is logged as MLflow params named `cfg/<key>`,
   nested keys with slashes: `cfg/lr`, `cfg/seed`, `cfg/env_id`, `cfg/buffer/batch_size`.
-- **Config as tags**: `litrl/config/default.yaml` defines `tags.model` (`model._target_`), `tags.env` (`model.cfg.env_id`) and `tags.run_id`,
+- **Config as tags**: `ConfigSchema` (`litrl/schema/config.py`) sets `tags.model` (`model._target_`), `tags.env` (`model.cfg.env_id`) and `tags.run_id`,
   and `load_path: latest` searches on them (`litrl/common/mlflow.py`).
 - **Checkpoint**: the best one, in `temp/mlruns/<experiment_id>/<run_id>/checkpoints/`, named `val_reward=…__epoch=…__step=….ckpt`.
 
@@ -78,6 +77,6 @@ Report a comparison as mean and spread over seeds per variant, with the budget a
 3. **The store path is relative.** `temp/mlruns` resolves against the current directory, so each worktree has its own store. Start runs and query them from the same directory, or pass an absolute path when querying.
 4. **MLflow refuses the file store outside LitRL.** `import litrl` sets `MLFLOW_ALLOW_FILE_STORE=true`; a standalone script or `mlflow ui` has to set it itself or fails with a "maintenance mode" error.
 5. **Param filters compare strings.** ``params.`cfg/lr` = '1e-4'`` matches nothing; the stored value is `'0.0001'`. Look the exact string up in the `params.*` columns of an unfiltered `search_runs` first.
-6. **Resolving the config creates a run.** `run_id: ${mlflow:null}` starts an MLflow run as soon as the config is composed, including through `litrl.common.hydra.get_config` in a script or test. These runs have no params and no metrics. The param filter drops them; an unfiltered listing shows them.
+6. **Reading the config creates a run.** Without a `run_id` override, `ConfigSchema` starts an MLflow run as soon as the config is read, including through `litrl.common.config.get_config` in a script or test. These runs have no params and no metrics. The param filter drops them; an unfiltered listing shows them.
 7. **Killed and live runs look the same.** Both have status `RUNNING` and no end time. Filter on `attributes.status = 'FINISHED'`, or check that the process is alive before reading a `RUNNING` run as in progress.
 8. **`metrics.val_reward` in `search_runs` is the last value, not the best.** Use `get_metric_history` for the best value or the curve. The checkpoint file name carries the best value.

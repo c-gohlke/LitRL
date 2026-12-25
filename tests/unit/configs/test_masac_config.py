@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.schema.model import AlphaGoConfigSchema, MultiagentConfigSchema, SacConfigSchema
 
 UPDATE_OPPONENT_SCORE = 0.5
@@ -26,10 +26,10 @@ def test_alphago_config_has_the_alphago_schema() -> None:
 
 def test_sac_setting_is_rejected_for_alphago() -> None:
     with pytest.raises(ValidationError):
-        get_config("connect_four", "alphago", overrides=["+model.cfg.tau=0.005"])
+        get_config("connect_four", "alphago", overrides=["model.cfg.tau=0.005"])
 
 
 @pytest.mark.parametrize("model", ["sac", "masac"])
 def test_unknown_model_key_is_rejected(model: str) -> None:
     with pytest.raises(ValidationError):
-        get_config("connect_four", model, overrides=["+model.cfg.not_a_setting=1"])  # type: ignore[arg-type]
+        get_config("connect_four", model, overrides=["model.cfg.not_a_setting=1"])  # type: ignore[arg-type]

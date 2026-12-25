@@ -1,8 +1,8 @@
-# @package model.cfg
-
-defaults:
-  - default
-  - _self_
-
-env_id: BreakoutNoFrameskip-v4
-network: cnn # convolutions on the stacked frames
+model:
+  cfg:
+    env_id: &env_id BreakoutNoFrameskip-v4
+    env_fabric:
+      id: *env_id
+    val_env_fabric:
+      id: *env_id
+    network: cnn # convolutions on the stacked frames

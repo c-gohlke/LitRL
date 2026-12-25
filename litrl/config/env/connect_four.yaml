@@ -1,15 +1,13 @@
-# @package model.cfg
-
-defaults:
-  - default
-  - _self_
-
-env_fabric:
-  opponent:
-    _target_: litrl.common.agent.RandomMultiAgent
-val_env_fabric:
-  opponent:
-    _target_: litrl.algo.mcts.agent.MCTSAgent
-    cfg:
-      simulations: 500
-env_id: ConnectFour-v3
+model:
+  cfg:
+    env_id: &env_id ConnectFour-v3
+    env_fabric:
+      id: *env_id
+      opponent:
+        _target_: litrl.common.agent.RandomMultiAgent
+    val_env_fabric:
+      id: *env_id
+      opponent:
+        _target_: litrl.algo.mcts.agent.MCTSAgent
+        cfg:
+          simulations: 500

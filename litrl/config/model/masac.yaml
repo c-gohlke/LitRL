@@ -1,7 +1,17 @@
-defaults:
-  - sac
-  - _self_
+model:
+  _target_: litrl.model.sac.masac.MaSac
 
-_target_: litrl.model.sac.masac.MaSac
-cfg:
-  update_opponent_score: 0.5
+  cfg:
+    lr: 1.0e-4
+    gamma: 0.99
+    warm_start_steps: 10000
+    hidden_size: 64
+    n_hidden_layers: 2
+    epsilon: 0
+    tau: 0.005
+    target_entropy_scale: 0.89 # entropy target as a fraction of the maximum, log(n_actions)
+    val_episodes: 10 # episodes per validation
+    buffer:
+      batch_size: 256
+      max_size: 1000000
+    update_opponent_score: 0.5

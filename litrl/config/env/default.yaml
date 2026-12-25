@@ -1,15 +1,12 @@
-# @package model.cfg
+model:
+  cfg:
+    network: mlp # dense layers on the flattened observation
 
-env_id: ???
-network: mlp # dense layers on the flattened observation
+    env_fabric:
+      _target_: litrl.make
 
-env_fabric:
-  _target_: litrl.make
-  id: ${model.cfg.env_id}
-
-val_env_fabric:
-  _target_: litrl.make
-  id: ${model.cfg.env_id}
-  render_mode: "rgb_array"
-  val: True
-  render_each_n_episodes: 1
+    val_env_fabric:
+      _target_: litrl.make
+      render_mode: "rgb_array"
+      val: True
+      render_each_n_episodes: 1

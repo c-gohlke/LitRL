@@ -2,11 +2,11 @@ import math
 from typing import Any
 
 import pytest
-from hydra.errors import HydraException
-from pydantic import ValidationError
+from pydantic import RootModel, ValidationError
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.sac.model import Sac
+from litrl.schema.model import SacConfigSchema
 
 CARTPOLE_ACTIONS = 2
 DEFAULT_SCALE = 0.89
@@ -32,5 +32,7 @@ def test_configured_zero_scale_is_kept() -> None:
 
 
 def test_target_entropy_scale_is_required() -> None:
-    with pytest.raises((ValidationError, HydraException, TypeError)):
-        get_config("cartpole", "sac", overrides=["~model.cfg.target_entropy_scale"])
+    fields = RootModel(get_config("cartpole", "sac").model.cfg).model_dump()
+    del fields["target_entropy_scale"]
+    with pytest.raises(ValidationError, match="target_entropy_scale"):
+        SacConfigSchema[Any](**fields)

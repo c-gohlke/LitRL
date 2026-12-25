@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from lightning import Trainer
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.common.logger import LitRLLogger
 
 MAX_EPOCHS = 2

@@ -5,7 +5,7 @@ import torch
 from lightning import Trainer
 
 from litrl import make_multiagent
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.sac.agents import SacStochasticAgent
 from litrl.model.sac.masac import MaSac
 from litrl.model.sac.model import Sac

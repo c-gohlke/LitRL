@@ -3,21 +3,27 @@ from __future__ import annotations
 from typing import get_args
 
 import pytest
-from hydra import compose, initialize_config_dir
 
-from litrl.common.hydra import CONFIG_DIR, VERSION_BASE, omegaconf_to_schema, register_resolvers
+from litrl.common.config import CONFIG_DIR, get_config_from_args
 from litrl.env.typing import ConfigEnvId
 from litrl.model.sac.model import Sac
 from litrl.model.typing import ConfigModelId
 
 
 def test_default_config_trains_sac_on_cartpole() -> None:
-    """`python -m litrl` without overrides must compose a complete config."""
-    register_resolvers()
-    with initialize_config_dir(version_base=VERSION_BASE, config_dir=str(CONFIG_DIR)):
-        config = omegaconf_to_schema(compose(config_name="default"))
+    """`python -m litrl` without arguments must read a complete config."""
+    config = get_config_from_args([])
     assert config.model.cfg.env_id == "CartPole-v1"
     assert isinstance(config.model.instantiate(), Sac)
+
+
+def test_arguments_choose_config_files_and_override_them() -> None:
+    config = get_config_from_args(["env=connect_four", "model=masac", "model.cfg.lr=0.5", "trainer.callbacks=[]"])
+    assert config.model.cfg.env_id == "ConnectFour-v3"
+    assert config.tags["model"] == "litrl.model.sac.masac.MaSac"
+    assert config.model.cfg.lr == 0.5
+    assert config.model.cfg.hidden_size == 64
+    assert config.trainer.callbacks == []
 
 
 @pytest.mark.parametrize(

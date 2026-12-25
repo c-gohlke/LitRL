@@ -6,7 +6,7 @@ import torch
 from lightning import Trainer
 from torch.distributions import Categorical
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.sac.model import Actor, Sac
 from litrl.schema.model import NetworkType
 

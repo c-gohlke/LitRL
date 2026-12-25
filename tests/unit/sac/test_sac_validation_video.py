@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.sac.model import Sac
 from litrl.wrappers.validation_wrapper import RecordCustomVideo
 

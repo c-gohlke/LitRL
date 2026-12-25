@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
 from litrl.model.alphago.model import AlphaGo

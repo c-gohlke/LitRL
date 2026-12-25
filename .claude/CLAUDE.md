@@ -1,6 +1,6 @@
 # LitRL
 
-Reinforcement learning library on PyTorch Lightning, configured with Hydra and pydantic schemas, logged to MLflow and
+Reinforcement learning library on PyTorch Lightning, configured with YAML files read into pydantic schemas, logged to MLflow and
 published to the Hugging Face Hub. `demo/` holds a FastAPI backend and an Ionic/React frontend for the Connect Four
 demo.
 
@@ -20,7 +20,7 @@ demo.
 
 ```text
 litrl/           the library
-litrl/config/    Hydra configs (default.yaml, env/, model/), shipped in the wheel
+litrl/config/    YAML configs (default.yaml, env/, model/), shipped in the wheel
 litrl/schema/    pydantic schemas of the configs; unknown keys are rejected
 demo/backend/    FastAPI service; imports its own modules as `src.*`
 demo/frontend/   Ionic/React app

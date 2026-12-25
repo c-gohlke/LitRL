@@ -3,11 +3,11 @@ from typing import Any
 import numpy as np
 import pytest
 import torch
-from pydantic import ValidationError
+from pydantic import RootModel, ValidationError
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.sac.model import Sac, init_module
-from litrl.schema.model import NetworkType
+from litrl.schema.model import NetworkType, SacConfigSchema
 
 BOARD_SHAPE = (6, 7, 2)
 BOARD_SIZE = 6 * 7 * 2
@@ -39,8 +39,10 @@ def test_env_configs_choose_their_network(env_id: Any, network: NetworkType) -> 
 
 
 def test_network_is_required() -> None:
+    fields = RootModel(get_config("cartpole", "sac").model.cfg).model_dump()
+    del fields["network"]
     with pytest.raises(ValidationError, match="network"):
-        get_config("cartpole", "sac", overrides=["~model.cfg.network"])
+        SacConfigSchema[Any](**fields)
 
 
 @pytest.mark.parametrize("model_id", ["sac", "masac"])

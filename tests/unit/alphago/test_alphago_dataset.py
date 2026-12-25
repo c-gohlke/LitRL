@@ -5,7 +5,7 @@ import pytest
 import torch
 from huggingface_hub import HfApi
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.alphago import model as alphago_model
 from litrl.model.alphago.gen_dataset import gen_dataset
 from litrl.model.alphago.model import AlphaGo
