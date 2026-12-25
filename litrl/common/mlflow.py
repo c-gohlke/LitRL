@@ -10,20 +10,6 @@ if TYPE_CHECKING:
 from loguru import logger
 
 
-def get_mlflow_run_id(run_id: str | None = None) -> str:
-    mlflow.set_tracking_uri(Path("temp", "mlruns"))
-    if run_id is not None:
-        run = mlflow.get_run(run_id)
-        return run.info.run_id  # type: ignore[no-any-return]
-
-    active_run = mlflow.active_run()
-    if active_run is not None:
-        return active_run.info.run_id  # type: ignore[no-any-return]
-
-    run = mlflow.start_run()
-    return run.info.run_id  # type: ignore[no-any-return]
-
-
 def get_load_path(tags: dict[str, str], load: str | None) -> Path | None:
     if load is None:
         return None
@@ -32,16 +18,9 @@ def get_load_path(tags: dict[str, str], load: str | None) -> Path | None:
     return get_latest_path(tags)
 
 
-# Tags that identify one run rather than the kind of run to resume.
-RUN_SPECIFIC_TAGS = frozenset({"run_id"})
-
-
 def get_latest_path(tags: dict[str, str]) -> Path | None:
-    """Find the checkpoint of the run that ended last among earlier runs with the same tags.
-
-    The new run's own `run_id` tag is left out of the search: with it, only the new run could match.
-    """
-    conditions = [f"tags.{key} = '{value}'" for key, value in tags.items() if key not in RUN_SPECIFIC_TAGS]
+    """Find the checkpoint of the run that ended last among earlier runs with the same tags."""
+    conditions = [f"tags.{key} = '{value}'" for key, value in tags.items()]
     conditions.append("metrics.epoch > 10")
     recent_run: pd.DataFrame = mlflow.search_runs(
         search_all_experiments=True,

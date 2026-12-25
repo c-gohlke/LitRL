@@ -1,6 +1,6 @@
 # LitRL
 
-Reinforcement learning library on PyTorch Lightning, configured with Hydra and pydantic schemas, logged to MLflow and
+Reinforcement learning library on PyTorch Lightning, configured with YAML files read into pydantic schemas, logged to MLflow and
 published to the Hugging Face Hub. `demo/` holds a FastAPI backend and an Ionic/React frontend for the Connect Four
 demo.
 
@@ -20,7 +20,7 @@ demo.
 
 ```text
 litrl/           the library
-litrl/config/    Hydra configs (default.yaml, env/, model/), shipped in the wheel
+litrl/config/    one complete YAML config per run (<model>_<env>.yaml), shipped in the wheel
 litrl/schema/    pydantic schemas of the configs; unknown keys are rejected
 demo/backend/    FastAPI service; imports its own modules as `src.*`
 demo/frontend/   Ionic/React app
@@ -38,7 +38,7 @@ Python 3.13, `uv` only.
 | Install | `uv sync --locked --extra test --extra lint` |
 | All tests | `HF_MODEL_REPO=c-gohlke/LitRL HF_DATASET_REPO=c-gohlke/LitRL uv run python -m scripts.test.test_pipeline` |
 | One linter | `uv run python -m scripts.lint.<ruff\|black\|mypy\|pylint\|bandit> --pipeline` |
-| Train | `uv run python -m litrl env=<env> model=<model>` |
+| Train | `uv run python -m litrl --config=<model>_<env>` |
 | Frontend checks | `npm ci && npx tsc --noEmit && npx vitest run && npm run build` in `demo/frontend` |
 
 Iterate fast: while working, run only the tests and linters that cover the change. CI runs the full suite and all

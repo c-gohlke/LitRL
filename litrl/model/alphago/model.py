@@ -17,6 +17,7 @@ from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.common.dummy_loader import DummyLoader
 from litrl.common.huggingface import DATASET_REPO_TYPE
+from litrl.env.make import make_env
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
@@ -47,9 +48,9 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
         super().__init__()
         self.automatic_optimization = False
         self.cfg = cfg
-        self.env = cfg.env_fabric.instantiate()
+        self.env = make_env(cfg, val=False)
         self.env.reset(seed=self.cfg.seed)
-        self.val_env = cfg.val_env_fabric.instantiate()
+        self.val_env = make_env(cfg, val=True)
 
         self.actor_criterion = torch.nn.CrossEntropyLoss()
         self.critic_criterion = torch.nn.MSELoss()

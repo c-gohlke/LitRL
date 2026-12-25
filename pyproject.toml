@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.34"
+version = "0.0.35"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -39,7 +39,6 @@ dependencies = [
   "swig==4.5.1",
   "Pillow==11.3.0",
   "lightning==2.6.6",
-  "hydra-core==1.3.8",
   "gymnasium[box2d]==1.4.0",
   "loguru==0.8.0",
   "pettingzoo==1.28.0",
@@ -59,8 +58,8 @@ dependencies = [
   "PyYAML==6.0.3",
   "typing-extensions==4.16.0",
   "requests==2.32.5",
-  "omegaconf==2.3.0",
   "GitPython==3.1.46",
+  "pydantic-settings==2.16.4",
 ]
 
 [project.optional-dependencies]
