@@ -3,8 +3,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Generator
 
 import pytest
+import torch
 from loguru import logger
 from src import app as backend
+from src import app_state
+
+from litrl.common.config import get_config
+from litrl.model.make import make_model
+from litrl.model.sac.agents import SacDeterministicAgent
+from litrl.model.sac.masac import MaSac
 
 if TYPE_CHECKING:
     from fastapi.testclient import TestClient
@@ -63,3 +70,14 @@ class TestGames:
         progress = client.get("/connect_four/bot_progress", headers=game("alice"))
         assert progress.status_code == 200
         assert progress.json() >= 0
+
+    def test_sac_opponent_plays_the_published_policy(self, client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+        model = make_model(get_config("masac_connect_four").model)
+        assert isinstance(model, MaSac)
+        monkeypatch.setattr(app_state, "best_sac_agent", lambda: SacDeterministicAgent(model.actor))
+
+        played = client.post("/connect_four/bot_play", json={"agent_type": "sac"}, headers=game("alice"))
+
+        assert played.status_code == 200
+        expected = model.actor.greedy_action(torch.zeros((1, 84)), None)
+        assert played.json()["action"] == expected

@@ -35,8 +35,6 @@ class TrainingRun:
     log_dir: Path
     tempdir: Path
     mp4_dir: Path | None
-    model: torch.nn.Module | None
-    dummy_input: torch.Tensor | None
     buffer: Any
 
 
@@ -69,7 +67,6 @@ class RunUploader:
             self.ensure_repo(os.environ["HF_MODEL_REPO"], MODEL_REPO_TYPE)
             self.add_env_results(best_model_score)
             self.add_model_results(best_model_score)
-            self.add_onnx_model()
             self.add_checkpoint(best_model_path)
             self.add_readme()
             self.add_config()
@@ -200,28 +197,22 @@ class RunUploader:
         )
         self.model_operations.append(gif_commit)
 
-    def add_onnx_model(self) -> None:
-        onnx_path = self._export_onnx_model()
-        if onnx_path is None:
-            logger.error("onnx path is None")
-            return
-        hf_onnx_path = f"{self.hf_model_run_dir}/model.onnx"
-        onnx_commit = CommitOperationAdd(
-            path_in_repo=hf_onnx_path,
-            path_or_fileobj=str(onnx_path),
-        )
-        self.model_operations.append(onnx_commit)
-
     def add_checkpoint(self, best_model_path: str) -> None:
         hf_checkpoint_path = f"{self.hf_model_run_dir}/model.pt"
         logger.info(f"best model path is {best_model_path}")
         if best_model_path == "":
             logger.error("Best model not found")
             return
+        # The checkpoint is this run's own; it holds the pickled config next to the weights.
+        checkpoint = torch.load(best_model_path, map_location="cpu", weights_only=False)  # nosec B614
+        # The training loop's state holds the whole replay buffer, which goes to the dataset repository.
+        del checkpoint["loops"]
+        published_path = self.run.tempdir.joinpath("model.pt")
+        torch.save(checkpoint, published_path)
         self.model_operations.append(
             CommitOperationAdd(
                 path_in_repo=hf_checkpoint_path,
-                path_or_fileobj=best_model_path,
+                path_or_fileobj=str(published_path),
             ),
         )
 
@@ -280,21 +271,6 @@ class RunUploader:
             litrl_info["commit_hash"] = repo.head.object.hexsha
         metadata["run_info"] = {"litrl": litrl_info}
         metadata_save(local_path=readme_path, data=metadata)
-
-    def _export_onnx_model(
-        self,
-    ) -> Path | None:
-        if self.run.model is None or self.run.dummy_input is None:
-            return None
-        onnx_path = self.run.tempdir.joinpath("model.onnx")
-        torch.onnx.export(
-            model=self.run.model,
-            args=(self.run.dummy_input,),
-            f=str(onnx_path),
-            input_names=["input"],
-            output_names=["output"],
-        )
-        return onnx_path
 
     def add_dataset(self) -> None:
         if self.run.buffer is None:

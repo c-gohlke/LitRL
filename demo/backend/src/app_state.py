@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import cache
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -13,10 +14,19 @@ from litrl.algo.mcts.agent import MCTSAgent
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
-from litrl.model.sac.agents import OnnxSacDeterministicMultiAgent
+from litrl.common.load import best_run_id, load
+from litrl.model.sac.agents import SacDeterministicAgent
+from litrl.model.typing import ModelId
 from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
 
 DEFAULT_SIMULATIONS = 50
+
+
+@cache
+def best_sac_agent() -> SacDeterministicAgent:
+    """Load the best published Connect Four policy once; every game shares it, as it keeps no state between moves."""
+    model = load("ConnectFour-v3", ModelId.MASAC, best_run_id("ConnectFour-v3", ModelId.MASAC))
+    return SacDeterministicAgent(model.actor)
 
 
 class AppState:
@@ -43,7 +53,7 @@ class AppState:
 
     def create_rollout(self, rollout_policy: RolloutPolicy) -> Agent[Any, Any]:
         if rollout_policy == RolloutPolicy.SAC:
-            return OnnxSacDeterministicMultiAgent()
+            return best_sac_agent()
         return RandomMultiAgent(np.random.default_rng(seed=123))
 
     def can_reuse_mcts_computations(self, cpu_config: CpuConfig) -> bool:
@@ -75,7 +85,7 @@ class AppState:
         elif cpu_config.agent_type == AgentType.RANDOM:
             self.agent = RandomMultiAgent()
         elif cpu_config.agent_type == AgentType.SAC:
-            self.agent = OnnxSacDeterministicMultiAgent()  # type: ignore[assignment]  # TODO
+            self.agent = best_sac_agent()  # type: ignore[assignment]  # its actions are np.int64
         else:
             msg = f"cpu_config.name: {cpu_config.agent_type}"
             raise NotImplementedError(msg)

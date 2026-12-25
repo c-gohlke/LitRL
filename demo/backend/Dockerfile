@@ -9,7 +9,10 @@ RUN uv pip install --system --no-cache "litrl[demo, torchrl]~=0.0.27"
 COPY ./src /opt/src
 COPY ./run.py /opt/run.py
 
-RUN mkdir -p /.cache/torchrl \
+# A loaded model writes its validation videos under temp/ in the working directory.
+RUN mkdir -p /opt/temp \
+    && chmod -R 777 /opt/temp \
+    && mkdir -p /.cache/torchrl \
     && mkdir -p /.cache/huggingface \
     && chmod -R 777 /.cache/torchrl \
     && chmod -R 777 /.cache/huggingface
