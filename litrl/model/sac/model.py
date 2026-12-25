@@ -33,6 +33,8 @@ if TYPE_CHECKING:
     from lightning.pytorch.utilities.types import STEP_OUTPUT
     from torch.optim import Optimizer
     from torch.utils.data import DataLoader
+
+    from litrl.schema.env import EnvSchema
 ObsType = npt.NDArray[np.float64]
 Mask = Optional[npt.NDArray[np.int8]]
 ProcessedObsType = torch.Tensor
@@ -163,13 +165,15 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
     def __init__(
         self,
         cfg: ModelSchemaType,
+        env_cfg: EnvSchema,
     ) -> None:
         logger.info(f"Initializing {self.__class__.__name__} model")
         super().__init__()
         self.cfg = cfg
+        self.env_cfg = env_cfg
         self.save_hyperparameters()
-        self.env = make_env(cfg, val=False)
-        self.val_env = make_env(cfg, val=True)
+        self.env = make_env(env_cfg, val=False)
+        self.val_env = make_env(env_cfg, val=True)
         if not isinstance(self.env.action_space, Discrete):
             raise TypeError
         # A discrete policy's entropy lies in [0, log(n_actions)]: aim for a fraction of that maximum.

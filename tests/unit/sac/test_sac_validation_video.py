@@ -13,7 +13,7 @@ VAL_EPISODES = 3
 
 
 def test_validation_videos_are_named_after_their_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
-    model = make_model(get_config("sac_cartpole").model)
+    model = make_model(get_config("sac_cartpole"))
     assert isinstance(model, Sac)
     epoch_holder: dict[str, int] = {}
     monkeypatch.setattr(Sac, "current_epoch", property(lambda _: epoch_holder["epoch"]))
@@ -31,7 +31,7 @@ def test_validation_videos_are_named_after_their_epoch(monkeypatch: pytest.Monke
 
 
 def test_validation_plays_the_configured_episodes_and_records_one(monkeypatch: pytest.MonkeyPatch) -> None:
-    model = make_model(get_config("sac_cartpole", overrides=[f"model.cfg.val_episodes={VAL_EPISODES}"]).model)
+    model = make_model(get_config("sac_cartpole", overrides=[f"model.cfg.val_episodes={VAL_EPISODES}"]))
     assert isinstance(model, Sac)
     episodes_before = model.val_env.get_wrapper_attr("episode_id")
     episode_rewards: list[float] = []
@@ -63,7 +63,7 @@ def test_validation_plays_the_configured_episodes_and_records_one(monkeypatch: p
 
 
 def test_validation_logs_the_reward_of_that_validation_alone(monkeypatch: pytest.MonkeyPatch) -> None:
-    model = make_model(get_config("sac_cartpole", overrides=[f"model.cfg.val_episodes={VAL_EPISODES}"]).model)
+    model = make_model(get_config("sac_cartpole", overrides=[f"model.cfg.val_episodes={VAL_EPISODES}"]))
     assert isinstance(model, Sac)
     logged: list[float] = []
     monkeypatch.setattr(model, "log", lambda *args, **kwargs: logged.append(float(args[1])))

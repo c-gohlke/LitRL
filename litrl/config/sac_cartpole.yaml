@@ -3,14 +3,16 @@
 load_path: null
 tags: {} # MLflow tags of the run, next to its model and env
 
+env:
+  id: CartPole-v1
+  opponent: null
+  val_opponent: null
+  render_each_n_episodes: 1
+
 model:
   id: sac
   cfg:
     seed: 123
-    env_id: CartPole-v1
-    opponent: null
-    val_opponent: null
-    render_each_n_episodes: 1
     network: mlp # dense layers on the flattened observation
     lr: 1.0e-4
     gamma: 0.99

@@ -198,6 +198,7 @@ class TestHuggingfaceCallback:
             f"{run_dir}/model.pt",
             f"{run_dir}/README.md",
             f"{run_dir}/model_config.yaml",
+            f"{run_dir}/env_config.yaml",
         }
         assert [operation.path_in_repo for operation in dataset_commit.kwargs["operations"]] == [
             f"datasets/CartPole-v1/BoringValRewardLoggingActor/{uploader.run.run_id}/buffer.pt",

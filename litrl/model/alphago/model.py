@@ -31,6 +31,8 @@ if TYPE_CHECKING:
     from tensordict import TensorDictBase
     from torch.utils.data import DataLoader
 
+    from litrl.schema.env import EnvSchema
+
 ObsType = npt.NDArray[np.float64]
 Mask = Optional[npt.NDArray[np.int8]]
 ProcessedObsType = torch.Tensor
@@ -43,14 +45,16 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
     def __init__(
         self,
         cfg: AlphaGoConfigSchema[EnvType],
+        env_cfg: EnvSchema,
     ) -> None:
         self.save_hyperparameters()
         super().__init__()
         self.automatic_optimization = False
         self.cfg = cfg
-        self.env = make_env(cfg, val=False)
+        self.env_cfg = env_cfg
+        self.env = make_env(env_cfg, val=False)
         self.env.reset(seed=self.cfg.seed)
-        self.val_env = make_env(cfg, val=True)
+        self.val_env = make_env(env_cfg, val=True)
 
         self.actor_criterion = torch.nn.CrossEntropyLoss()
         self.critic_criterion = torch.nn.MSELoss()

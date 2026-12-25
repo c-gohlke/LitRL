@@ -23,7 +23,7 @@ RUN_DIR = "models/ConnectFour-v3/MaSac/best-run"
 
 def masac() -> MaSac:
     overrides = ["model.cfg.warm_start_steps=50", "model.cfg.buffer.batch_size=16", "model.cfg.val_episodes=1"]
-    model = make_model(get_config("masac_connect_four", overrides=overrides).model)
+    model = make_model(get_config("masac_connect_four", overrides=overrides))
     assert isinstance(model, MaSac)
     return model
 
@@ -57,13 +57,15 @@ def test_published_masac_run_loads_with_its_checkpoint_weights(tmp_path: Path, m
     trainer.fit(masac())
     callback.uploader.add_checkpoint(callback.best_model_path)
     callback.uploader.add_config()
-    checkpoint, config = callback.uploader.model_operations
+    callback.uploader.add_env_config()
+    checkpoint, config, env_config = callback.uploader.model_operations
     published_path = Path(str(checkpoint.path_or_fileobj))
     # The replay buffer stays out of the published model.
     assert published_path.stat().st_size < Path(callback.best_model_path).stat().st_size / 10
     files = {
         f"{RUN_DIR}/model.pt": published_path,
         f"{RUN_DIR}/model_config.yaml": Path(str(config.path_or_fileobj)),
+        f"{RUN_DIR}/env_config.yaml": Path(str(env_config.path_or_fileobj)),
     }
     serve(monkeypatch, files)
 

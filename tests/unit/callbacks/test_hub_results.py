@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 from litrl.common.hub_upload import RunUploader, TrainingRun
+from litrl.common.load import load_env_config
 from tests.fixtures.lightning.boring import BoringValRewardLoggingActor
 
 ENV_RESULTS = "models/CartPole-v1/results.yaml"
@@ -29,6 +30,7 @@ def uploader(tmp_path: Path, published: dict[str, Path], monkeypatch: pytest.Mon
     monkeypatch.setenv("HF_MODEL_REPO", "someone/models")
     run = TrainingRun(
         cfg=BoringValRewardLoggingActor.default_config,
+        env_cfg=BoringValRewardLoggingActor.default_env_config,
         run_id="some-run",
         model_identifier="SomeModel",
         log_dir=tmp_path / "mlruns",
@@ -74,3 +76,10 @@ def test_downloaded_results_are_not_modified(uploader: RunUploader, published: d
     uploader.add_env_results(6.0)
     uploader.add_model_results(6.0)
     assert {name: path.read_text() for name, path in published.items()} == before
+
+
+def test_env_config_reads_back_from_its_upload(uploader: RunUploader) -> None:
+    uploader.add_env_config()
+    (operation,) = uploader.model_operations
+    assert operation.path_in_repo == "models/CartPole-v1/SomeModel/some-run/env_config.yaml"
+    assert load_env_config(Path(str(operation.path_or_fileobj))) == uploader.run.env_cfg

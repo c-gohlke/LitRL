@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 
 from litrl.env.typing import EnvType
 from litrl.model.typing import ConfigModelId  # noqa: TCH001
+from litrl.schema.env import EnvSchema  # noqa: TCH001
 from litrl.schema.model import AnyModelConfigSchema  # noqa: TCH001
 from litrl.schema.trainer import TrainerSchema  # noqa: TCH001
 
@@ -25,6 +26,7 @@ class ModelSchema(Generic[EnvType]):
 class ConfigSchema(BaseSettings, Generic[EnvType]):
     model_config = SettingsConfigDict(extra="forbid")
 
+    env: EnvSchema
     model: ModelSchema[EnvType]
     trainer: TrainerSchema
     tags: Dict[str, str]  # noqa: UP006  # MLflow tags of the run, next to its model and env

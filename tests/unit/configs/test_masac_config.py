@@ -39,4 +39,4 @@ def test_unknown_model_key_is_rejected(name: ConfigId) -> None:
 def test_model_id_must_match_its_config() -> None:
     config = get_config("alphago_connect_four", overrides=["model.id=masac"])
     with pytest.raises(TypeError, match="masac cannot be built from a AlphaGoConfigSchema"):
-        make_model(config.model)
+        make_model(config)

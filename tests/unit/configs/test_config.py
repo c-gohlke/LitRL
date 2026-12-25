@@ -16,13 +16,13 @@ class TestConfig:
         return get_config("sac_cartpole")
 
     def test_make_env(self, config_schema: ConfigSchema[Any]) -> None:
-        env = make_env(config_schema.model.cfg, val=False)
-        val_env = make_env(config_schema.model.cfg, val=True)
+        env = make_env(config_schema.env, val=False)
+        val_env = make_env(config_schema.env, val=True)
         assert env.render_mode is None
         assert val_env.render_mode == "rgb_array"
 
     def test_make_model(self, config_schema: ConfigSchema[Any]) -> None:
-        model = make_model(config_schema.model)
+        model = make_model(config_schema)
         assert isinstance(model, Sac)
 
     def test_reading_the_config_starts_no_mlflow_run(self, config_schema: ConfigSchema[Any]) -> None:

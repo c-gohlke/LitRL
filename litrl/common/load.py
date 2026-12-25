@@ -13,6 +13,7 @@ from litrl.model.alphago.model import AlphaGo
 from litrl.model.sac.masac import MaSac
 from litrl.model.sac.model import Sac
 from litrl.model.typing import ModelId
+from litrl.schema.env import EnvSchema
 from litrl.schema.model import AnyModelConfigSchema, ModelConfigSchema
 
 if TYPE_CHECKING:
@@ -27,6 +28,12 @@ def load_model_config(path: Path) -> ModelConfigSchema[Any]:
     with path.open("r") as file:
         fields = yaml.safe_load(file)
     return TypeAdapter(AnyModelConfigSchema[Any]).validate_python(fields)
+
+
+def load_env_config(path: Path) -> EnvSchema:
+    """Read an `env_config.yaml` written by the Hugging Face callback."""
+    with path.open("r") as file:
+        return EnvSchema(**yaml.safe_load(file))
 
 
 def _download(filename: str) -> Path:
@@ -46,9 +53,10 @@ def load(
     model: ModelId,
     run_id: str,
 ) -> Any:
-    """Build a published model from its config and load its checkpoint."""
+    """Build a published model from its configs and load its checkpoint."""
     run_dir = f"models/{env}/{model.value}/{run_id}"
     model_path = _download(f"{run_dir}/model.pt")
     cfg = load_model_config(_download(f"{run_dir}/model_config.yaml"))
+    env_cfg = load_env_config(_download(f"{run_dir}/env_config.yaml"))
     # The checkpoint comes from our own model repo and holds the pickled config next to the weights.
-    return MODELS[model].load_from_checkpoint(model_path, cfg=cfg, weights_only=False)  # nosec B614
+    return MODELS[model].load_from_checkpoint(model_path, cfg=cfg, env_cfg=env_cfg, weights_only=False)  # nosec B614

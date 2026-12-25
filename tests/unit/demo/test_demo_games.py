@@ -72,7 +72,7 @@ class TestGames:
         assert progress.json() >= 0
 
     def test_sac_opponent_plays_the_published_policy(self, client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-        model = make_model(get_config("masac_connect_four").model)
+        model = make_model(get_config("masac_connect_four"))
         assert isinstance(model, MaSac)
         monkeypatch.setattr(app_state, "best_sac_agent", lambda: SacDeterministicAgent(model.actor))
 

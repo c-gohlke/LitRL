@@ -24,6 +24,7 @@ def uploader(*, upload: bool = True) -> RunUploader:
     """Build an uploader whose Hugging Face client is a mock, so that nothing reaches the network."""
     run = TrainingRun(
         cfg=BoringValRewardLoggingActor.default_config,
+        env_cfg=BoringValRewardLoggingActor.default_env_config,
         run_id="some-run",
         model_identifier="SomeModel",
         log_dir=Path("mlruns"),
@@ -89,6 +90,7 @@ def test_model_repo_exists_before_results_are_read(monkeypatch: pytest.MonkeyPat
         "add_checkpoint",
         "add_readme",
         "add_config",
+        "add_env_config",
         "add_videos",
         "add_logs",
         "add_dataset",

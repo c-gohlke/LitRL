@@ -14,7 +14,7 @@ DEFAULT_SCALE = 0.89
 
 
 def cartpole_sac(overrides: list[str]) -> Sac[Any]:
-    model = make_model(get_config("sac_cartpole", overrides=overrides).model)
+    model = make_model(get_config("sac_cartpole", overrides=overrides))
     assert isinstance(model, Sac)
     return model
 

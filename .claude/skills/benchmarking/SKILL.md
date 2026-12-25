@@ -13,9 +13,9 @@ There is no separate benchmark script: a run is `python -m litrl` with `key=valu
 
 - **Store**: a file-based MLflow store at `temp/mlruns`, relative to the directory the run was started from.
 - **Metrics**: `val_reward` (once per epoch), `episode_reward` and `epoch`. The x axis is the training step.
-- **Config as params**: the whole `model.cfg` block is logged as MLflow params named `cfg/<key>`,
-  nested keys with slashes: `cfg/lr`, `cfg/seed`, `cfg/env_id`, `cfg/buffer/batch_size`.
-- **Config as tags**: `run_tags` (`litrl/train.py`) sets `tags.model` (`model.id`), `tags.env` (`model.cfg.env_id`),
+- **Config as params**: the `model.cfg` block is logged as MLflow params named `cfg/<key>` and the `env` block as `env_cfg/<key>`,
+  nested keys with slashes: `cfg/lr`, `cfg/seed`, `cfg/buffer/batch_size`, `env_cfg/id`.
+- **Config as tags**: `run_tags` (`litrl/train.py`) sets `tags.model` (`model.id`), `tags.env` (`env.id`),
   and `load_path: latest` searches on them (`litrl/common/mlflow.py`).
 - **Checkpoint**: the best one, in `temp/mlruns/<experiment_id>/<run_id>/checkpoints/`, named `val_reward=…__epoch=…__step=….ckpt`.
 
@@ -51,7 +51,7 @@ mlflow.set_tracking_uri("temp/mlruns")
 runs = mlflow.search_runs(
     search_all_experiments=True,
     filter_string=(
-        "params.`cfg/env_id` = 'CartPole-v1' AND params.`cfg/lr` = '0.0001' "
+        "params.`env_cfg/id` = 'CartPole-v1' AND params.`cfg/lr` = '0.0001' "
         "AND attributes.status = 'FINISHED'"
     ),
 )

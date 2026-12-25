@@ -18,6 +18,7 @@ from pydantic import RootModel
 from litrl._version import __version__
 
 if TYPE_CHECKING:
+    from litrl.schema.env import EnvSchema
     from litrl.schema.model import ModelConfigSchema
 
 DEFAULT_MODEL_REPO = "c-gohlke/LitRL"
@@ -30,6 +31,7 @@ class TrainingRun:
     """What a training run leaves behind to upload."""
 
     cfg: ModelConfigSchema[Any]
+    env_cfg: EnvSchema
     run_id: str
     model_identifier: str
     log_dir: Path
@@ -48,7 +50,7 @@ class RunUploader:
         self.model_operations: list[CommitOperationAdd] = []
         self.dataset_operations: list[CommitOperationAdd] = []
         self.hf_api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
-        env_identifier = run.cfg.env_id
+        env_identifier = run.env_cfg.id
         self.hf_env_dir = f"models/{env_identifier}"
         self.hf_model_dir = f"{self.hf_env_dir}/{run.model_identifier}"
         self.hf_model_run_dir = f"{self.hf_model_dir}/{run.run_id}"
@@ -70,6 +72,7 @@ class RunUploader:
             self.add_checkpoint(best_model_path)
             self.add_readme()
             self.add_config()
+            self.add_env_config()
             self.add_videos(best_model_path)
             self.add_logs()
             try:
@@ -227,6 +230,17 @@ class RunUploader:
         self.model_operations.append(
             CommitOperationAdd(
                 path_in_repo=hf_config_path,
+                path_or_fileobj=temp_config_path,
+            ),
+        )
+
+    def add_env_config(self) -> None:
+        temp_config_path = self.run.tempdir.joinpath("env_config.yaml")
+        with temp_config_path.open(mode="w", encoding="utf-8") as file:
+            yaml.safe_dump(RootModel(self.run.env_cfg).model_dump(mode="json"), file)
+        self.model_operations.append(
+            CommitOperationAdd(
+                path_in_repo=f"{self.hf_model_run_dir}/env_config.yaml",
                 path_or_fileobj=temp_config_path,
             ),
         )

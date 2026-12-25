@@ -48,7 +48,7 @@ def test_network_is_required() -> None:
 
 @pytest.mark.parametrize("name", ["sac_connect_four", "masac_connect_four"])
 def test_sac_on_connect_four_flattens_the_board(name: Any) -> None:
-    model = make_model(get_config(name).model)
+    model = make_model(get_config(name))
     assert isinstance(model, Sac)
     assert model.obs.shape == (1, BOARD_SIZE)
     obs = model.process_obs(np.ones(BOARD_SHAPE, dtype=np.int8))
@@ -58,7 +58,7 @@ def test_sac_on_connect_four_flattens_the_board(name: Any) -> None:
 
 
 def test_cnn_scales_pixels() -> None:
-    model = make_model(get_config("sac_cartpole").model)
+    model = make_model(get_config("sac_cartpole"))
     assert isinstance(model, Sac)
     # The config is frozen; only process_obs is exercised here.
     object.__setattr__(model.cfg, "network", NetworkType.CNN)
