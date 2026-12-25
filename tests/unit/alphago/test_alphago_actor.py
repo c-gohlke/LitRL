@@ -46,11 +46,12 @@ class TestActor:
         assert actions == {PREFERRED_ACTION}
 
     def test_building_a_stochastic_actor_leaves_the_random_stream_alone(self) -> None:
+        actor = actor_preferring(PREFERRED_ACTION)  # building the network draws its initial weights
         torch.manual_seed(7)
         torch.rand(1)
         expected = torch.rand(1)
 
         torch.manual_seed(7)
         torch.rand(1)
-        StochasticActor(actor_preferring(PREFERRED_ACTION))
+        StochasticActor(actor)
         assert torch.equal(torch.rand(1), expected)
