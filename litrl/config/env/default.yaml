@@ -1,6 +1,0 @@
-model:
-  cfg:
-    network: mlp # dense layers on the flattened observation
-    opponent: null
-    val_opponent: null
-    render_each_n_episodes: 1

@@ -24,7 +24,7 @@ def accelerator() -> str | None:
 @pytest.mark.skipif(accelerator() is None or "CI" in os.environ, reason="needs a GPU")
 def test_sac_trains_and_validates_on_an_accelerator() -> None:
     overrides = ["model.cfg.warm_start_steps=50", "model.cfg.buffer.batch_size=16"]
-    model = make_model(get_config("cartpole", "sac", overrides=overrides).model)
+    model = make_model(get_config("sac_cartpole", overrides=overrides).model)
     assert isinstance(model, Sac)
     trainer = Trainer(
         accelerator=accelerator() or "cpu",
@@ -42,7 +42,7 @@ def test_sac_trains_and_validates_on_an_accelerator() -> None:
 
 @pytest.mark.skipif(accelerator() is None or "CI" in os.environ, reason="needs a GPU")
 def test_self_play_opponent_plays_with_an_actor_on_an_accelerator() -> None:
-    model = make_model(get_config("connect_four", "masac").model)
+    model = make_model(get_config("masac_connect_four").model)
     assert isinstance(model, MaSac)
     model.to(accelerator() or "cpu")
     model.update_actor(model.env)

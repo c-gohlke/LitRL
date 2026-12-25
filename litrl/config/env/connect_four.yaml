@@ -1,8 +1,0 @@
-model:
-  cfg:
-    env_id: ConnectFour-v3
-    opponent:
-      agent: random
-    val_opponent:
-      agent: mcts
-      simulations: 500

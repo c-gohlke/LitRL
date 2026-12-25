@@ -20,11 +20,11 @@ SIMULATIONS = 500
 def test_unknown_key_is_rejected(override: str) -> None:
     """A mistyped or unsupported key must fail loudly instead of being dropped."""
     with pytest.raises(ValidationError, match="Unexpected keyword argument"):
-        get_config("connect_four", "alphago", overrides=[override])
+        get_config("alphago_connect_four", overrides=[override])
 
 
 def test_declared_keys_reach_the_schema() -> None:
-    config = get_config("connect_four", "alphago", overrides=["model.cfg.render_each_n_episodes=4"])
+    config = get_config("alphago_connect_four", overrides=["model.cfg.render_each_n_episodes=4"])
     callback = config.trainer.callbacks[0]
     assert (callback.mode, callback.monitor) == ("max", "val_reward")
     assert config.model.cfg.render_each_n_episodes == 4

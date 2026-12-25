@@ -24,13 +24,13 @@ There is no separate benchmark script: a run is `python -m litrl` with `key=valu
 Work from one directory for the whole benchmark (see the store trap below).
 
 ```bash
-uv run -m litrl env=cartpole model=sac load_path=null \
+uv run -m litrl --config=sac_cartpole load_path=null \
   model.cfg.seed=1 trainer.max_epochs=10
 ```
 
 - By default benchmark runs upload to Hugging Face: keep `HF_MODEL_REPO`, `HF_DATASET_REPO` and `HUGGINGFACE_TOKEN` set.
   If a repo variable is missing the run still trains and only logs a warning that the upload is skipped.
-- `env=` is a file in `litrl/config/env/`, `model=` a file in `litrl/config/model/`.
+- `--config=` is a file in `litrl/config/`, named `<model>_<env>`, that holds every value of the run.
 - Any config value can be overridden: `model.cfg.lr=3e-4`, `trainer.limit_train_batches=1000`.
 - One epoch is `trainer.limit_train_batches` steps (default 5000). Validation and `val_reward` come once per epoch.
 - For a comparison, give every variant the same budget and the same set of seeds, and change only the value under test.

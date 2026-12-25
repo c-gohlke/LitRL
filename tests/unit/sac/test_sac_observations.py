@@ -32,23 +32,23 @@ def test_cnn_takes_stacked_frames() -> None:
 
 
 @pytest.mark.parametrize(
-    ("env_id", "network"),
-    [("cartpole", NetworkType.MLP), ("connect_four", NetworkType.MLP), ("breakout", NetworkType.CNN)],
+    ("name", "network"),
+    [("sac_cartpole", NetworkType.MLP), ("sac_connect_four", NetworkType.MLP), ("sac_breakout", NetworkType.CNN)],
 )
-def test_env_configs_choose_their_network(env_id: Any, network: NetworkType) -> None:
-    assert get_config(env_id, "sac").model.cfg.network is network
+def test_env_configs_choose_their_network(name: Any, network: NetworkType) -> None:
+    assert get_config(name).model.cfg.network is network
 
 
 def test_network_is_required() -> None:
-    fields = RootModel(get_config("cartpole", "sac").model.cfg).model_dump()
+    fields = RootModel(get_config("sac_cartpole").model.cfg).model_dump()
     del fields["network"]
     with pytest.raises(ValidationError, match="network"):
         SacConfigSchema[Any](**fields)
 
 
-@pytest.mark.parametrize("model_id", ["sac", "masac"])
-def test_sac_on_connect_four_flattens_the_board(model_id: Any) -> None:
-    model = make_model(get_config("connect_four", model_id).model)
+@pytest.mark.parametrize("name", ["sac_connect_four", "masac_connect_four"])
+def test_sac_on_connect_four_flattens_the_board(name: Any) -> None:
+    model = make_model(get_config(name).model)
     assert isinstance(model, Sac)
     assert model.obs.shape == (1, BOARD_SIZE)
     obs = model.process_obs(np.ones(BOARD_SHAPE, dtype=np.int8))
@@ -58,7 +58,7 @@ def test_sac_on_connect_four_flattens_the_board(model_id: Any) -> None:
 
 
 def test_cnn_scales_pixels() -> None:
-    model = make_model(get_config("cartpole", "sac").model)
+    model = make_model(get_config("sac_cartpole").model)
     assert isinstance(model, Sac)
     # The config is frozen; only process_obs is exercised here.
     object.__setattr__(model.cfg, "network", NetworkType.CNN)

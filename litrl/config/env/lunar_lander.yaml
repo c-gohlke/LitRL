@@ -1,3 +1,0 @@
-model:
-  cfg:
-    env_id: LunarLander-v2

@@ -17,7 +17,7 @@ VAL_EPISODES = 3
 class TestAlphaGo:
     @pytest.fixture()
     def config_schema(self) -> ConfigSchema[Any]:
-        return get_config("connect_four", "alphago", overrides=[f"model.cfg.lr={LEARNING_RATE}"])
+        return get_config("alphago_connect_four", overrides=[f"model.cfg.lr={LEARNING_RATE}"])
 
     def test_optimizers_use_configured_learning_rate(self, config_schema: ConfigSchema[Any]) -> None:
         model = make_model(config_schema.model)
@@ -31,13 +31,13 @@ class TestAlphaGo:
 
 
 def test_alphago_config_sets_the_validation_episodes() -> None:
-    cfg = get_config("connect_four", "alphago").model.cfg
+    cfg = get_config("alphago_connect_four").model.cfg
     assert cfg.val_episodes == DEFAULT_VAL_EPISODES
 
 
 def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.MonkeyPatch) -> None:
     overrides = [f"model.cfg.val_episodes={VAL_EPISODES}"]
-    model = make_model(get_config("connect_four", "alphago", overrides=overrides).model)
+    model = make_model(get_config("alphago_connect_four", overrides=overrides).model)
     assert isinstance(model, AlphaGo)
     logged: dict[str, float] = {}
     monkeypatch.setattr(model, "log", lambda name, value, **_: logged.update({name: float(value)}))
@@ -60,7 +60,7 @@ def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.M
 
 
 def test_validation_plays_both_seats_in_the_same_order_every_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
-    model = make_model(get_config("connect_four", "alphago", overrides=["model.cfg.val_episodes=6"]).model)
+    model = make_model(get_config("alphago_connect_four", overrides=["model.cfg.val_episodes=6"]).model)
     assert isinstance(model, AlphaGo)
     monkeypatch.setattr(model, "log", lambda *args, **kwargs: None)
     seats: list[bool] = []

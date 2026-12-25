@@ -41,9 +41,9 @@ class ConfigSchema(BaseSettings, Generic[EnvType]):
         dotenv_settings: PydanticBaseSettingsSource,
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
-        """Read the YAML files of `model_config`, then the keyword arguments on top of them."""
+        """Read the YAML file of `model_config`, then the keyword arguments on top of it."""
         del env_settings, dotenv_settings, file_secret_settings
-        return init_settings, YamlConfigSettingsSource(settings_cls, deep_merge=True)
+        return init_settings, YamlConfigSettingsSource(settings_cls)
 
     @model_validator(mode="before")
     @classmethod

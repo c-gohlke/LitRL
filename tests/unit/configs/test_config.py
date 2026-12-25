@@ -12,7 +12,7 @@ from litrl.schema.config import ConfigSchema
 class TestConfig:
     @pytest.fixture()
     def config_schema(self) -> ConfigSchema[Any]:
-        return get_config("cartpole", "sac")
+        return get_config("sac_cartpole")
 
     def test_make_env(self, config_schema: ConfigSchema[Any]) -> None:
         env = make_env(config_schema.model.cfg, val=False)

@@ -14,7 +14,7 @@ DEFAULT_SCALE = 0.89
 
 
 def cartpole_sac(overrides: list[str]) -> Sac[Any]:
-    model = make_model(get_config("cartpole", "sac", overrides=overrides).model)
+    model = make_model(get_config("sac_cartpole", overrides=overrides).model)
     assert isinstance(model, Sac)
     return model
 
@@ -33,7 +33,7 @@ def test_configured_zero_scale_is_kept() -> None:
 
 
 def test_target_entropy_scale_is_required() -> None:
-    fields = RootModel(get_config("cartpole", "sac").model.cfg).model_dump()
+    fields = RootModel(get_config("sac_cartpole").model.cfg).model_dump()
     del fields["target_entropy_scale"]
     with pytest.raises(ValidationError, match="target_entropy_scale"):
         SacConfigSchema[Any](**fields)
