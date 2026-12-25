@@ -27,7 +27,6 @@ def huggingface_callback(local_path: Path) -> HuggingfaceCallback:
     return HuggingfaceCallback(
         mode="max",
         monitor="val_reward",
-        model_name="layer",
         upload_dataset=False,
         upload_model=False,
         local_path=local_path,
@@ -48,7 +47,6 @@ def post_training(
     callback = HuggingfaceCallback(
         mode="max",
         monitor="val_reward",
-        model_name="layer",
         upload_dataset=False,
         upload_model=False,
         local_path=local_path,

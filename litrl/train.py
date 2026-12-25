@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 from typing import TYPE_CHECKING
 
 import mlflow
@@ -19,14 +20,10 @@ if TYPE_CHECKING:
 
 
 def make_trainer(cfg: TrainerSchema, tags: dict[str, str]) -> Trainer:
-    return Trainer(
-        log_every_n_steps=cfg.log_every_n_steps,
-        limit_train_batches=cfg.limit_train_batches,
-        max_epochs=cfg.max_epochs,
-        num_sanity_val_steps=cfg.num_sanity_val_steps,
-        logger=LitRLLogger(tags=tags, save_dir=cfg.logger.save_dir, log_model=cfg.logger.log_model),
-        callbacks=[HuggingfaceCallback(mode=callback.mode, monitor=callback.monitor) for callback in cfg.callbacks],
-    )
+    settings = dataclasses.asdict(cfg)
+    settings["logger"] = LitRLLogger(tags=tags, **settings["logger"])
+    settings["callbacks"] = [HuggingfaceCallback(**callback) for callback in settings["callbacks"]]
+    return Trainer(**settings)
 
 
 def run_tags(cfg: ConfigSchema[EnvType]) -> dict[str, str]:

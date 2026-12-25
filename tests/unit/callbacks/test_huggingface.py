@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     import pytest
     from lightning.pytorch import Trainer
 import git
+import torch
 from huggingface_hub.repocard import metadata_load
 from lightning.pytorch.callbacks import Callback
 from lightning.pytorch.callbacks.model_summary import ModelSummary
@@ -48,19 +49,6 @@ class TestHuggingfaceCallback:
         assert isinstance(mlflow_trainer.logger, MLFlowLogger)
         assert run_id is not None
         assert run_id == mlflow_trainer.logger.run_id
-
-    def test_upload_onnx(
-        self,
-        post_training_huggingface_callback: HuggingfaceCallback,
-    ) -> None:
-        post_training_huggingface_callback.uploader.add_onnx_model()
-        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
-        commit = post_training_huggingface_callback.uploader.model_operations[0]
-        local_onnx_path = Path(str(commit.path_or_fileobj))
-        assert local_onnx_path.exists()
-        assert local_onnx_path.suffix == ".onnx"
-        hf_path = Path(commit.path_in_repo)
-        assert hf_path.suffix == ".onnx"
 
     def test_update_config(
         self,
@@ -124,10 +112,10 @@ class TestHuggingfaceCallback:
         assert len(post_training_huggingface_callback.uploader.model_operations) == 1
         commit = post_training_huggingface_callback.uploader.model_operations[0]
         local_model_path = Path(str(commit.path_or_fileobj))
-        assert local_model_path.exists()
-        assert local_model_path == Path(
-            post_training_huggingface_callback.best_model_path,
-        )
+        published = torch.load(local_model_path, weights_only=False)
+        best = torch.load(post_training_huggingface_callback.best_model_path, weights_only=False)
+        assert "loops" not in published
+        assert published["state_dict"].keys() == best["state_dict"].keys()
         hf_path = Path(commit.path_in_repo)
         assert hf_path.suffix == ".pt"
 
@@ -207,7 +195,6 @@ class TestHuggingfaceCallback:
         assert {operation.path_in_repo for operation in model_commit.kwargs["operations"]} == {
             "models/CartPole-v1/results.yaml",
             "models/CartPole-v1/BoringValRewardLoggingActor/results.yaml",
-            f"{run_dir}/model.onnx",
             f"{run_dir}/model.pt",
             f"{run_dir}/README.md",
             f"{run_dir}/model_config.yaml",

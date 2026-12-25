@@ -5,6 +5,7 @@ from huggingface_hub import HfApi
 
 from litrl.common.huggingface import DEFAULT_MODEL_REPO
 from litrl.common.load import load
+from litrl.model.typing import ModelId
 
 
 class DownloadAttemptedError(Exception):
@@ -22,4 +23,4 @@ def test_load_defaults_to_the_public_model_repo(monkeypatch: pytest.MonkeyPatch)
 
     monkeypatch.setattr(HfApi, "hf_hub_download", refuse_download)
     with pytest.raises(DownloadAttemptedError, match=DEFAULT_MODEL_REPO):
-        load(env="ConnectFour-v3", model="AlphaGo", run_id="some-run")
+        load(env="ConnectFour-v3", model=ModelId.ALPHAGO, run_id="some-run")

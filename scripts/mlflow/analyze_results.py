@@ -13,7 +13,7 @@ from litrl.model.typing import ModelId
 
 def main(env_name: EnvId, model_name: ModelId, run_id: str) -> None:
     experiment_id = "0"
-    mlruns_path = f"models/{env_name}/{model_name}/{run_id}/mlruns"
+    mlruns_path = f"models/{env_name}/{model_name.value}/{run_id}/mlruns"
     local_path = Path("mlruns")
     experiment_path = local_path.joinpath(experiment_id)
     snapshot_path = Path(
@@ -53,7 +53,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--env", default="ConnectFour-v3")
-    parser.add_argument("--model", default="AlphaGo")
+    parser.add_argument("--model", type=ModelId, default=ModelId.ALPHAGO)
     parser.add_argument("--run-id", default="c41c930321fa46aaa184a10a086755d7")
     args = parser.parse_args()
 

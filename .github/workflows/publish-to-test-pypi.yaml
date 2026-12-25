@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   build:
+    # The release workflow pushes this commit itself; it needs no checks and must not start another release.
+    if: "!startsWith(github.event.head_commit.message, 'Bump version to ')"
     name: Bump the version and build distribution 📦
     runs-on: ubuntu-latest
     outputs:
@@ -28,7 +30,7 @@ jobs:
         python-version: "3.13"
     - name: Bump the patch version on main
       id: bump
-      # "[skip ci]" keeps the bump commit from starting the workflows again, this one included.
+      # The workflows recognise the bump commit by the start of its message and skip it, this one included.
       run: |
         uv version --frozen --bump patch
         version=$(uv version --short)
@@ -40,7 +42,7 @@ jobs:
         fi
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git commit --message "Bump version to $version [skip ci]" pyproject.toml uv.lock
+        git commit --message "Bump version to $version" pyproject.toml uv.lock
         git push origin HEAD:refs/heads/main  # the repository also has a tag called "main"
         echo "version=$version" >> "$GITHUB_OUTPUT"
         echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
