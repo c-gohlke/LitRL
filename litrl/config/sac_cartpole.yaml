@@ -1,6 +1,7 @@
 # uv run python -m litrl --config=sac_cartpole
 
 load_path: null
+tags: {} # MLflow tags of the run, next to its model and env
 
 model:
   id: sac

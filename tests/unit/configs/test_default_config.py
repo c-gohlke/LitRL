@@ -5,6 +5,7 @@ from typing import get_args
 import pytest
 
 from litrl.common.config import CONFIG_DIR, ConfigId, get_config
+from litrl.train import run_tags
 
 
 def test_config_ids_match_config_files() -> None:
@@ -18,9 +19,10 @@ def test_config_file_is_complete(name: ConfigId) -> None:
 
 
 def test_overrides_change_the_values_of_the_file() -> None:
-    config = get_config("masac_connect_four", overrides=["model.cfg.lr=0.5", "trainer.callbacks=[]"])
+    overrides = ["model.cfg.lr=0.5", "trainer.callbacks=[]", "tags.note=test"]
+    config = get_config("masac_connect_four", overrides=overrides)
     assert config.model.cfg.env_id == "ConnectFour-v3"
-    assert config.tags["model"] == "masac"
+    assert run_tags(config) == {"model": "masac", "env": "ConnectFour-v3", "note": "test"}
     assert config.model.cfg.lr == 0.5
     assert config.model.cfg.hidden_size == 64
     assert config.trainer.callbacks == []

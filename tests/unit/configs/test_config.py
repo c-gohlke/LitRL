@@ -26,5 +26,5 @@ class TestConfig:
         assert isinstance(model, Sac)
 
     def test_reading_the_config_starts_no_mlflow_run(self, config_schema: ConfigSchema[Any]) -> None:
-        assert config_schema.tags == {"model": "sac", "env": "CartPole-v1"}
+        assert config_schema.tags == {}
         assert mlflow.active_run() is None

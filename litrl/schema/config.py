@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, Generic, Optional
+from typing import TYPE_CHECKING, Dict, Generic, Optional
 
-from pydantic import ConfigDict, field_validator, model_validator
+from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict, YamlConfigSettingsSource
 
@@ -27,7 +27,7 @@ class ConfigSchema(BaseSettings, Generic[EnvType]):
 
     model: ModelSchema[EnvType]
     trainer: TrainerSchema
-    tags: Dict[str, str]  # noqa: UP006
+    tags: Dict[str, str]  # noqa: UP006  # MLflow tags of the run, next to its model and env
     load_path: Optional[str]  # noqa: UP007
 
     @classmethod
@@ -42,17 +42,6 @@ class ConfigSchema(BaseSettings, Generic[EnvType]):
         """Read the YAML file of `model_config`, then the keyword arguments on top of it."""
         del env_settings, dotenv_settings, file_secret_settings
         return init_settings, YamlConfigSettingsSource(settings_cls)
-
-    @model_validator(mode="before")
-    @classmethod
-    def tag_run(cls: type[Self], data: dict[str, Any]) -> dict[str, Any]:
-        """Tag the run with what it trains."""
-        tags = {
-            "model": data["model"]["id"],
-            "env": data["model"]["cfg"]["env_id"],
-            **data.get("tags", {}),
-        }
-        return {**data, "tags": tags}
 
     @field_validator("load_path")
     @classmethod

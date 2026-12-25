@@ -29,10 +29,16 @@ def make_trainer(cfg: TrainerSchema, tags: dict[str, str]) -> Trainer:
     )
 
 
+def run_tags(cfg: ConfigSchema[EnvType]) -> dict[str, str]:
+    """Tag the run with the model and the env it trains, next to the tags of the config."""
+    return {"model": cfg.model.id, "env": cfg.model.cfg.env_id, **cfg.tags}
+
+
 def train(cfg: ConfigSchema[EnvType]) -> None:
+    tags = run_tags(cfg)
     mlflow.set_tracking_uri(cfg.trainer.logger.save_dir)  # where `load_path: latest` looks for earlier runs
-    load_path: Path | None = get_load_path(tags=cfg.tags, load=cfg.load_path)
-    trainer = make_trainer(cfg.trainer, cfg.tags)
+    load_path: Path | None = get_load_path(tags=tags, load=cfg.load_path)
+    trainer = make_trainer(cfg.trainer, tags)
     trainer.fit(
         model=make_model(cfg.model),
         ckpt_path=str(load_path) if load_path is not None else None,
