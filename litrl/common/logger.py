@@ -20,6 +20,7 @@ class LitRLLogger(MLFlowLogger):
             logger.info(f"Save dir is {save_dir}")
 
         super().__init__(
+            experiment_name="Default",  # MLflow's own experiment, where runs and their artifacts share a folder
             tracking_uri=str(save_dir),
             artifact_location=str(save_dir),
             save_dir=str(save_dir),
