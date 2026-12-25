@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 
 if TYPE_CHECKING:
     import pytest
-import torch
     from lightning.pytorch import Trainer
 import git
+import torch
 from huggingface_hub.repocard import metadata_load
 from lightning.pytorch.callbacks import Callback
 from lightning.pytorch.callbacks.model_summary import ModelSummary
