@@ -5,10 +5,11 @@ import pytest
 import torch
 from huggingface_hub import HfApi
 
-from litrl.common.hydra import get_config
+from litrl.common.config import get_config
 from litrl.model.alphago import model as alphago_model
 from litrl.model.alphago.gen_dataset import gen_dataset
 from litrl.model.alphago.model import AlphaGo
+from litrl.model.make import make_model
 
 N_STEPS = 4
 DATASET = "mcts_experience/some-id/experience.pt"
@@ -35,7 +36,7 @@ def test_dataset_is_generated_without_a_dataset_repo() -> None:
 @pytest.mark.usefixtures("_no_dataset_repo")
 def test_training_data_is_generated_without_a_dataset_repo() -> None:
     overrides = [f"model.cfg.warm_start_steps={N_STEPS}", f"model.cfg.buffer.batch_size={N_STEPS}"]
-    model = get_config("connect_four", "alphago", overrides=overrides).model.instantiate()
+    model = make_model(get_config("alphago_connect_four", overrides=overrides).model)
     assert isinstance(model, AlphaGo)
     assert len(model.train_dataloader()) == N_STEPS
 
@@ -54,7 +55,7 @@ def test_training_data_is_read_from_the_configured_dataset(tmp_path: Path, monke
     monkeypatch.setattr(alphago_model, "hf_hub_download", download)
     monkeypatch.setattr(alphago_model, "gen_dataset", lambda **_: pytest.fail("generated a dataset"))
     overrides = [f"model.cfg.dataset={DATASET}", f"model.cfg.buffer.batch_size={N_STEPS}"]
-    model = get_config("connect_four", "alphago", overrides=overrides).model.instantiate()
+    model = make_model(get_config("alphago_connect_four", overrides=overrides).model)
     assert isinstance(model, AlphaGo)
 
     assert len(model.train_dataloader()) == N_STEPS + 1

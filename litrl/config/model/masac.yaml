@@ -1,7 +1,0 @@
-defaults:
-  - sac
-  - _self_
-
-_target_: litrl.model.sac.masac.MaSac
-cfg:
-  update_opponent_score: 0.5

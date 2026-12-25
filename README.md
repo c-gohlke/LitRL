@@ -92,7 +92,7 @@ npm run dev --prefix demo/frontend
 ## Train
 
 ```bash
-uv run -m litrl model=sac env=cartpole trainer.limit_train_batches=500
+uv run -m litrl --config=sac_cartpole trainer.limit_train_batches=500
 ```
 
 ## Acknowledgments

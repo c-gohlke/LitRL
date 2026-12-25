@@ -1,0 +1,37 @@
+# uv run python -m litrl --config=alphago_connect_four
+
+load_path: null
+tags: {} # MLflow tags of the run, next to its model and env
+
+model:
+  id: alphago
+  cfg:
+    seed: 123
+    env_id: ConnectFour-v3
+    opponent:
+      agent: random
+    val_opponent:
+      agent: mcts
+      simulations: 500
+    render_each_n_episodes: 1
+    network: mlp # dense layers on the flattened observation
+    lr: 1.0e-4
+    warm_start_steps: 10000
+    hidden_size: 64
+    n_hidden_layers: 1 # hidden-to-hidden layers, as in SAC
+    dataset: null # path of an MCTS dataset in the HF_DATASET_REPO repository; null generates one
+    val_episodes: 10 # games per validation for each (actor or critic, opponent) pair
+    buffer:
+      batch_size: 256
+      max_size: 1000000
+
+trainer:
+  log_every_n_steps: 500
+  num_sanity_val_steps: 2
+  max_epochs: 500
+  limit_train_batches: 5000
+  logger:
+    log_model: True
+  callbacks:
+  - mode: max # each entry is a HuggingfaceCallback
+    monitor: val_reward

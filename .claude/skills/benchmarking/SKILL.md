@@ -7,16 +7,15 @@ description: Use when asked to benchmark, retrain or compare LitRL models (e.g. 
 
 A benchmark is a set of training runs that differ only in the config values under test.
 Every run is logged to MLflow, and the config is what you filter on to pick the runs to compare.
-There is no separate benchmark script: a run is `python -m litrl` with Hydra overrides.
+There is no separate benchmark script: a run is `python -m litrl` with `key=value` overrides.
 
 ## How results are recorded
 
 - **Store**: a file-based MLflow store at `temp/mlruns`, relative to the directory the run was started from.
-  Hydra's copy of the config and overrides is in `temp/hydra/<run_id>/`.
 - **Metrics**: `val_reward` (once per epoch), `episode_reward` and `epoch`. The x axis is the training step.
 - **Config as params**: the whole `model.cfg` block is logged as MLflow params named `cfg/<key>`,
   nested keys with slashes: `cfg/lr`, `cfg/seed`, `cfg/env_id`, `cfg/buffer/batch_size`.
-- **Config as tags**: `litrl/config/default.yaml` defines `tags.model` (`model._target_`), `tags.env` (`model.cfg.env_id`) and `tags.run_id`,
+- **Config as tags**: `run_tags` (`litrl/train.py`) sets `tags.model` (`model.id`), `tags.env` (`model.cfg.env_id`),
   and `load_path: latest` searches on them (`litrl/common/mlflow.py`).
 - **Checkpoint**: the best one, in `temp/mlruns/<experiment_id>/<run_id>/checkpoints/`, named `val_reward=…__epoch=…__step=….ckpt`.
 
@@ -25,13 +24,13 @@ There is no separate benchmark script: a run is `python -m litrl` with Hydra ove
 Work from one directory for the whole benchmark (see the store trap below).
 
 ```bash
-uv run -m litrl env=cartpole model=sac load_path=null \
+uv run -m litrl --config=sac_cartpole load_path=null \
   model.cfg.seed=1 trainer.max_epochs=10
 ```
 
 - By default benchmark runs upload to Hugging Face: keep `HF_MODEL_REPO`, `HF_DATASET_REPO` and `HUGGINGFACE_TOKEN` set.
   If a repo variable is missing the run still trains and only logs a warning that the upload is skipped.
-- `env=` is a file in `litrl/config/env/`, `model=` a file in `litrl/config/model/`.
+- `--config=` is a file in `litrl/config/`, named `<model>_<env>`, that holds every value of the run.
 - Any config value can be overridden: `model.cfg.lr=3e-4`, `trainer.limit_train_batches=1000`.
 - One epoch is `trainer.limit_train_batches` steps (default 5000). Validation and `val_reward` come once per epoch.
 - For a comparison, give every variant the same budget and the same set of seeds, and change only the value under test.
@@ -78,6 +77,5 @@ Report a comparison as mean and spread over seeds per variant, with the budget a
 3. **The store path is relative.** `temp/mlruns` resolves against the current directory, so each worktree has its own store. Start runs and query them from the same directory, or pass an absolute path when querying.
 4. **MLflow refuses the file store outside LitRL.** `import litrl` sets `MLFLOW_ALLOW_FILE_STORE=true`; a standalone script or `mlflow ui` has to set it itself or fails with a "maintenance mode" error.
 5. **Param filters compare strings.** ``params.`cfg/lr` = '1e-4'`` matches nothing; the stored value is `'0.0001'`. Look the exact string up in the `params.*` columns of an unfiltered `search_runs` first.
-6. **Resolving the config creates a run.** `run_id: ${mlflow:null}` starts an MLflow run as soon as the config is composed, including through `litrl.common.hydra.get_config` in a script or test. These runs have no params and no metrics. The param filter drops them; an unfiltered listing shows them.
-7. **Killed and live runs look the same.** Both have status `RUNNING` and no end time. Filter on `attributes.status = 'FINISHED'`, or check that the process is alive before reading a `RUNNING` run as in progress.
-8. **`metrics.val_reward` in `search_runs` is the last value, not the best.** Use `get_metric_history` for the best value or the curve. The checkpoint file name carries the best value.
+6. **Killed and live runs look the same.** Both have status `RUNNING` and no end time. Filter on `attributes.status = 'FINISHED'`, or check that the process is alive before reading a `RUNNING` run as in progress.
+7. **`metrics.val_reward` in `search_runs` is the last value, not the best.** Use `get_metric_history` for the best value or the curve. The checkpoint file name carries the best value.

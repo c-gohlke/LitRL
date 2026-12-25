@@ -23,6 +23,7 @@ from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from litrl.common.constants import ILLEGAL_LOGIT
 from litrl.common.dummy_loader import DummyLoader
 from litrl.common.observation import process_obs
+from litrl.env.make import make_env
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.base_module import LitRLModule
 from litrl.schema.model import NetworkType, SacConfigSchema
@@ -167,8 +168,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         super().__init__()
         self.cfg = cfg
         self.save_hyperparameters()
-        self.env = cfg.env_fabric.instantiate()
-        self.val_env = cfg.val_env_fabric.instantiate()
+        self.env = make_env(cfg, val=False)
+        self.val_env = make_env(cfg, val=True)
         if not isinstance(self.env.action_space, Discrete):
             raise TypeError
         # A discrete policy's entropy lies in [0, log(n_actions)]: aim for a fraction of that maximum.
@@ -372,7 +373,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         return val_reward
 
     def random_action(self, mask: Mask) -> ActionType:
-        return self.env.action_space.sample(mask)
+        return self.env.action_space.sample(mask)  # type: ignore[no-any-return]  # the action type is not in the env's type
 
     def train_dataloader(self) -> DataLoader[Experience]:
         logger.warning("The dataloader is not loaded from a previous checkpoint")  # TODO

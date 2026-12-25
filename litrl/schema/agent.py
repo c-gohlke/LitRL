@@ -1,24 +1,26 @@
 from __future__ import annotations
 
-from typing import Any, Optional
+from enum import Enum
+from typing import Literal, Union
 
 from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from litrl.common.agent import Agent
-from litrl.schema.instantiator import InstantiatorClass
+
+class OpponentAgent(str, Enum):
+    RANDOM = "random"  # plays a legal move at random
+    MCTS = "mcts"  # searches with Monte Carlo tree search
 
 
 @pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class MCTSConfigSchema:
+class RandomOpponentSchema:
+    agent: Literal[OpponentAgent.RANDOM]
+
+
+@pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
+class MCTSOpponentSchema:
+    agent: Literal[OpponentAgent.MCTS]
     simulations: int
 
 
-@pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class AgentSchema(InstantiatorClass[Agent[Any, Any]]):
-    pass
-
-
-@pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class MCTSAgentSchema(InstantiatorClass[Agent[Any, Any]]):
-    cfg: Optional[MCTSConfigSchema]  # noqa: UP007
+OpponentSchema = Union[RandomOpponentSchema, MCTSOpponentSchema]
