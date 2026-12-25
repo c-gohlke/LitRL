@@ -50,9 +50,10 @@ class SacMultiAgent(Agent[SacMultiAgentEnv, SacActionType], ABC):
 class SacStochasticAgent(SacMultiAgent):
     def get_action(self, env: SacMultiAgentEnv) -> SacActionType:
         obs = env.observe(env.unwrapped.agent_selection)
+        device = next(self._actor.parameters()).device  # a self-play opponent is a copy of the actor being trained
         return np.int64(
             self._actor.get_action(
-                process_obs(obs["observation"]),
+                process_obs(obs["observation"], device),
                 obs["action_mask"],
             ),
         )
