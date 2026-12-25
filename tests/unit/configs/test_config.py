@@ -1,5 +1,6 @@
 from typing import Any
 
+import mlflow
 import pytest
 
 from litrl.common.config import get_config
@@ -24,5 +25,6 @@ class TestConfig:
         model = make_model(config_schema.model)
         assert isinstance(model, Sac)
 
-    def test_consistent_run_id(self, config_schema: ConfigSchema[Any]) -> None:
-        assert config_schema.run_id == config_schema.tags["run_id"]
+    def test_reading_the_config_starts_no_mlflow_run(self, config_schema: ConfigSchema[Any]) -> None:
+        assert config_schema.tags == {"model": "sac", "env": "CartPole-v1"}
+        assert mlflow.active_run() is None

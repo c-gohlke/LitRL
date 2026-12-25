@@ -7,7 +7,6 @@ from pydantic import ConfigDict, field_validator, model_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict, YamlConfigSettingsSource
 
-from litrl.common.mlflow import get_mlflow_run_id
 from litrl.env.typing import EnvType
 from litrl.model.typing import ConfigModelId  # noqa: TCH001
 from litrl.schema.model import AnyModelConfigSchema  # noqa: TCH001
@@ -30,7 +29,6 @@ class ConfigSchema(BaseSettings, Generic[EnvType]):
     trainer: TrainerSchema
     tags: Dict[str, str]  # noqa: UP006
     load_path: Optional[str]  # noqa: UP007
-    run_id: str
 
     @classmethod
     def settings_customise_sources(  # noqa: PLR0913
@@ -47,16 +45,14 @@ class ConfigSchema(BaseSettings, Generic[EnvType]):
 
     @model_validator(mode="before")
     @classmethod
-    def identify_run(cls: type[Self], data: dict[str, Any]) -> dict[str, Any]:
-        """Give the run an MLflow id and tag it with what it trains."""
-        run_id = data["run_id"] if "run_id" in data else get_mlflow_run_id()
+    def tag_run(cls: type[Self], data: dict[str, Any]) -> dict[str, Any]:
+        """Tag the run with what it trains."""
         tags = {
             "model": data["model"]["id"],
             "env": data["model"]["cfg"]["env_id"],
-            "run_id": run_id,
             **data.get("tags", {}),
         }
-        return {**data, "run_id": run_id, "tags": tags}
+        return {**data, "tags": tags}
 
     @field_validator("load_path")
     @classmethod

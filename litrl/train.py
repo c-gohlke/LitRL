@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import mlflow
 from lightning import Trainer
 
 from litrl.common.huggingface import HuggingfaceCallback
@@ -23,7 +24,6 @@ def make_trainer(cfg: ConfigSchema[EnvType]) -> Trainer:
         max_epochs=cfg.trainer.max_epochs,
         num_sanity_val_steps=cfg.trainer.num_sanity_val_steps,
         logger=LitRLLogger(
-            run_id=cfg.run_id,
             tags=cfg.tags,
             save_dir=cfg.trainer.logger.save_dir,
             log_model=cfg.trainer.logger.log_model,
@@ -35,6 +35,7 @@ def make_trainer(cfg: ConfigSchema[EnvType]) -> Trainer:
 
 
 def train(cfg: ConfigSchema[EnvType]) -> None:
+    mlflow.set_tracking_uri(cfg.trainer.logger.save_dir)  # where `load_path: latest` looks for earlier runs
     load_path: Path | None = get_load_path(tags=cfg.tags, load=cfg.load_path)
     trainer = make_trainer(cfg)
     trainer.fit(
