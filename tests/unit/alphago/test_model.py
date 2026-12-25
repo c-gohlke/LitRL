@@ -5,6 +5,7 @@ import torch
 
 from litrl.common.config import get_config
 from litrl.model.alphago.model import AlphaGo
+from litrl.model.make import make_model
 from litrl.schema.config import ConfigSchema
 from litrl.wrappers.validation_wrapper import RecordCustomVideo
 
@@ -19,7 +20,7 @@ class TestAlphaGo:
         return get_config("connect_four", "alphago", overrides=[f"model.cfg.lr={LEARNING_RATE}"])
 
     def test_optimizers_use_configured_learning_rate(self, config_schema: ConfigSchema[Any]) -> None:
-        model = config_schema.model.instantiate()
+        model = make_model(config_schema.model)
         assert isinstance(model, AlphaGo)
         optimizers = model.configure_optimizers()
         assert isinstance(optimizers, tuple)
@@ -36,7 +37,7 @@ def test_alphago_config_sets_the_validation_episodes() -> None:
 
 def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.MonkeyPatch) -> None:
     overrides = [f"model.cfg.val_episodes={VAL_EPISODES}"]
-    model = get_config("connect_four", "alphago", overrides=overrides).model.instantiate()
+    model = make_model(get_config("connect_four", "alphago", overrides=overrides).model)
     assert isinstance(model, AlphaGo)
     logged: dict[str, float] = {}
     monkeypatch.setattr(model, "log", lambda name, value, **_: logged.update({name: float(value)}))
@@ -59,7 +60,7 @@ def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.M
 
 
 def test_validation_plays_both_seats_in_the_same_order_every_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
-    model = get_config("connect_four", "alphago", overrides=["model.cfg.val_episodes=6"]).model.instantiate()
+    model = make_model(get_config("connect_four", "alphago", overrides=["model.cfg.val_episodes=6"]).model)
     assert isinstance(model, AlphaGo)
     monkeypatch.setattr(model, "log", lambda *args, **kwargs: None)
     seats: list[bool] = []

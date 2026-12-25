@@ -1,13 +1,8 @@
 model:
   cfg:
-    env_id: &env_id ConnectFour-v3
-    env_fabric:
-      id: *env_id
-      opponent:
-        _target_: litrl.common.agent.RandomMultiAgent
-    val_env_fabric:
-      id: *env_id
-      opponent:
-        _target_: litrl.algo.mcts.agent.MCTSAgent
-        cfg:
-          simulations: 500
+    env_id: ConnectFour-v3
+    opponent:
+      agent: random
+    val_opponent:
+      agent: mcts
+      simulations: 500

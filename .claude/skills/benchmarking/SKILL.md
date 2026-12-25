@@ -15,7 +15,7 @@ There is no separate benchmark script: a run is `python -m litrl` with `key=valu
 - **Metrics**: `val_reward` (once per epoch), `episode_reward` and `epoch`. The x axis is the training step.
 - **Config as params**: the whole `model.cfg` block is logged as MLflow params named `cfg/<key>`,
   nested keys with slashes: `cfg/lr`, `cfg/seed`, `cfg/env_id`, `cfg/buffer/batch_size`.
-- **Config as tags**: `ConfigSchema` (`litrl/schema/config.py`) sets `tags.model` (`model._target_`), `tags.env` (`model.cfg.env_id`) and `tags.run_id`,
+- **Config as tags**: `ConfigSchema` (`litrl/schema/config.py`) sets `tags.model` (`model.id`), `tags.env` (`model.cfg.env_id`) and `tags.run_id`,
   and `load_path: latest` searches on them (`litrl/common/mlflow.py`).
 - **Checkpoint**: the best one, in `temp/mlruns/<experiment_id>/<run_id>/checkpoints/`, named `val_reward=…__epoch=…__step=….ckpt`.
 

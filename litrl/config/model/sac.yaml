@@ -1,5 +1,5 @@
 model:
-  _target_: litrl.model.sac.model.Sac
+  id: sac
 
   cfg:
     lr: 1.0e-4

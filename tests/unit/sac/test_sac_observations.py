@@ -6,6 +6,7 @@ import torch
 from pydantic import RootModel, ValidationError
 
 from litrl.common.config import get_config
+from litrl.model.make import make_model
 from litrl.model.sac.model import Sac, init_module
 from litrl.schema.model import NetworkType, SacConfigSchema
 
@@ -47,7 +48,7 @@ def test_network_is_required() -> None:
 
 @pytest.mark.parametrize("model_id", ["sac", "masac"])
 def test_sac_on_connect_four_flattens_the_board(model_id: Any) -> None:
-    model = get_config("connect_four", model_id).model.instantiate()
+    model = make_model(get_config("connect_four", model_id).model)
     assert isinstance(model, Sac)
     assert model.obs.shape == (1, BOARD_SIZE)
     obs = model.process_obs(np.ones(BOARD_SHAPE, dtype=np.int8))
@@ -57,7 +58,7 @@ def test_sac_on_connect_four_flattens_the_board(model_id: Any) -> None:
 
 
 def test_cnn_scales_pixels() -> None:
-    model = get_config("cartpole", "sac").model.instantiate()
+    model = make_model(get_config("cartpole", "sac").model)
     assert isinstance(model, Sac)
     # The config is frozen; only process_obs is exercised here.
     object.__setattr__(model.cfg, "network", NetworkType.CNN)

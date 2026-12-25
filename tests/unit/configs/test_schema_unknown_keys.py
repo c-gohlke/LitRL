@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from litrl.common.config import get_config
+from litrl.schema.agent import MCTSOpponentSchema
 
 SIMULATIONS = 500
 
@@ -11,9 +12,9 @@ SIMULATIONS = 500
     [
         "trainer.acelerator=gpu",
         "trainer.logger.experiment=test",
-        "trainer.callbacks=[{_target_: litrl.common.huggingface.HuggingfaceCallback, patience: 3}]",
-        "model.cfg.env_fabric.render_fps=30",
-        "model.cfg.val_env_fabric.opponent.cfg.depth=3",
+        "trainer.callbacks=[{mode: max, monitor: val_reward, patience: 3}]",
+        "model.cfg.render_fps=30",
+        "model.cfg.val_opponent.depth=3",
     ],
 )
 def test_unknown_key_is_rejected(override: str) -> None:
@@ -23,10 +24,8 @@ def test_unknown_key_is_rejected(override: str) -> None:
 
 
 def test_declared_keys_reach_the_schema() -> None:
-    config = get_config("connect_four", "alphago", overrides=["model.cfg.val_env_fabric.render_each_n_episodes=4"])
+    config = get_config("connect_four", "alphago", overrides=["model.cfg.render_each_n_episodes=4"])
     callback = config.trainer.callbacks[0]
     assert (callback.mode, callback.monitor) == ("max", "val_reward")
-    val_env = config.model.cfg.val_env_fabric
-    assert val_env.render_each_n_episodes == 4
-    assert val_env.opponent is not None
-    assert val_env.opponent.cfg.simulations == SIMULATIONS  # type: ignore[union-attr]
+    assert config.model.cfg.render_each_n_episodes == 4
+    assert config.model.cfg.val_opponent == MCTSOpponentSchema(agent="mcts", simulations=SIMULATIONS)

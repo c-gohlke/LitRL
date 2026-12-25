@@ -1,7 +1,3 @@
 model:
   cfg:
-    env_id: &env_id LunarLander-v2
-    env_fabric:
-      id: *env_id
-    val_env_fabric:
-      id: *env_id
+    env_id: LunarLander-v2

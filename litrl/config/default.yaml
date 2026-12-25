@@ -4,15 +4,12 @@ model:
     seed: 123
 
 trainer:
-  _target_: lightning.Trainer
   log_every_n_steps: 500
   num_sanity_val_steps: 2
   max_epochs: 500
   limit_train_batches: 5000
   logger:
-    _target_: litrl.common.logger.LitRLLogger
     log_model: True
   callbacks:
-  - _target_: litrl.common.huggingface.HuggingfaceCallback
-    mode: max
+  - mode: max # each entry is a HuggingfaceCallback
     monitor: val_reward

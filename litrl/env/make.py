@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 import gymnasium as gym
 from gymnasium.wrappers import (
@@ -11,9 +11,16 @@ from gymnasium.wrappers import (
 )
 from loguru import logger
 
+from litrl.algo.mcts.agent import MCTSAgent
+from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
+from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.connect_four import ConnectFour
-from litrl.env.typing import GYM_IDS, PETTINGZOO_IDS, GymId, PettingZooId
+from litrl.env.typing import GYM_IDS, PETTINGZOO_IDS, GymId, PettingZooId, SingleAgentEnv
 from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
+
+if TYPE_CHECKING:
+    from litrl.schema.agent import OpponentSchema
+    from litrl.schema.model import ModelConfigSchema
 
 
 def make_multiagent(
@@ -76,3 +83,22 @@ def make(
     if val:
         env = ValidationWrapper(env=env, render_each_n_episodes=render_each_n_episodes)
     return env
+
+
+def make_opponent(cfg: OpponentSchema | None) -> Agent[Any, Any] | None:
+    if cfg is None:
+        return None
+    if cfg.agent == "random":
+        return RandomMultiAgent()
+    return MCTSAgent(MCTSConfigBuilder().set_simulations(cfg.simulations).build())
+
+
+def make_env(cfg: ModelConfigSchema[Any], *, val: bool) -> SingleAgentEnv[Any, Any]:
+    """Create the env a model trains on, or the one it is validated on."""
+    env = make(
+        cfg.env_id,
+        val=val,
+        opponent=make_opponent(cfg.val_opponent if val else cfg.opponent),
+        render_each_n_episodes=cfg.render_each_n_episodes,
+    )
+    return cast(SingleAgentEnv[Any, Any], env)

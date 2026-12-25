@@ -12,7 +12,7 @@ from pydantic import ConfigDict, PositiveInt, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from litrl.env.typing import EnvType, GymId, PettingZooId
-from litrl.schema.env import EnvSchema  # noqa: TCH001
+from litrl.schema.agent import OpponentSchema  # noqa: TCH001
 
 
 class NetworkType(Enum):
@@ -36,8 +36,9 @@ class ModelConfigSchema(Generic[EnvType]):
     hidden_size: int
     n_hidden_layers: int
     buffer: BufferSchema
-    env_fabric: EnvSchema[EnvType]
-    val_env_fabric: EnvSchema[EnvType]
+    opponent: Optional[OpponentSchema]  # noqa: UP007  # the other player of a two-player env while training
+    val_opponent: Optional[OpponentSchema]  # noqa: UP007  # the other player of a two-player env while validating
+    render_each_n_episodes: PositiveInt  # a video is recorded for one validation episode out of this many
     network: NetworkType
     val_episodes: PositiveInt  # episodes per validation; their mean reward picks the best checkpoint
     warm_start_steps: Optional[int] = None  # noqa: UP007

@@ -5,12 +5,13 @@ from lightning import Trainer
 
 from litrl.common.config import get_config
 from litrl.common.logger import LitRLLogger
+from litrl.model.make import make_model
 
 MAX_EPOCHS = 2
 
 
 def test_validation_videos_are_logged_to_the_run(tmp_path: Path) -> None:
-    model = get_config("cartpole", "sac", overrides=["model.cfg.warm_start_steps=10"]).model.instantiate()
+    model = make_model(get_config("cartpole", "sac", overrides=["model.cfg.warm_start_steps=10"]).model)
     mlflow_logger = LitRLLogger(save_dir=tmp_path.joinpath("mlruns").as_uri())
     trainer = Trainer(
         max_epochs=MAX_EPOCHS,
@@ -33,7 +34,7 @@ def test_validation_videos_are_logged_to_the_run(tmp_path: Path) -> None:
 def test_alphago_validation_videos_are_logged_to_the_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("HF_DATASET_REPO", raising=False)  # generate a tiny dataset, download nothing
     overrides = ["model.cfg.warm_start_steps=4", "model.cfg.buffer.batch_size=4"]
-    model = get_config("connect_four", "alphago", overrides=overrides).model.instantiate()
+    model = make_model(get_config("connect_four", "alphago", overrides=overrides).model)
     mlflow_logger = LitRLLogger(save_dir=tmp_path.joinpath("mlruns").as_uri())
     trainer = Trainer(
         max_epochs=1,

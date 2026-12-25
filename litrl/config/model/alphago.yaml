@@ -1,5 +1,5 @@
 model:
-  _target_: litrl.model.alphago.model.AlphaGo
+  id: alphago
 
   cfg:
     lr: 1.0e-4

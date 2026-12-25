@@ -1,5 +1,5 @@
 model:
-  _target_: litrl.model.sac.masac.MaSac
+  id: masac
 
   cfg:
     lr: 1.0e-4

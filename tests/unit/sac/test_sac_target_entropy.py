@@ -5,6 +5,7 @@ import pytest
 from pydantic import RootModel, ValidationError
 
 from litrl.common.config import get_config
+from litrl.model.make import make_model
 from litrl.model.sac.model import Sac
 from litrl.schema.model import SacConfigSchema
 
@@ -13,7 +14,7 @@ DEFAULT_SCALE = 0.89
 
 
 def cartpole_sac(overrides: list[str]) -> Sac[Any]:
-    model = get_config("cartpole", "sac", overrides=overrides).model.instantiate()
+    model = make_model(get_config("cartpole", "sac", overrides=overrides).model)
     assert isinstance(model, Sac)
     return model
 

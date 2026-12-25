@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, Generic, Literal, Optional
+from typing import TYPE_CHECKING, Any, Dict, Generic, Optional
 
 from pydantic import ConfigDict, field_validator, model_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
@@ -9,9 +9,8 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 
 from litrl.common.mlflow import get_mlflow_run_id
 from litrl.env.typing import EnvType
-from litrl.model.base_module import LitRLModule
-from litrl.schema.instantiator import InstantiatorClass
-from litrl.schema.model import AnyModelConfigSchema, ModelConfigSchema
+from litrl.model.typing import ConfigModelId  # noqa: TCH001
+from litrl.schema.model import AnyModelConfigSchema  # noqa: TCH001
 from litrl.schema.trainer import TrainerSchema  # noqa: TCH001
 
 if TYPE_CHECKING:
@@ -19,13 +18,9 @@ if TYPE_CHECKING:
 
 
 @pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class ModelSchema(
-    InstantiatorClass[LitRLModule[ModelConfigSchema[EnvType]]],
-    Generic[EnvType],
-):
-    _target_: str
+class ModelSchema(Generic[EnvType]):
+    id: ConfigModelId  # noqa: A003
     cfg: AnyModelConfigSchema[EnvType]
-    _recursive_: Literal[False] = False
 
 
 class ConfigSchema(BaseSettings, Generic[EnvType]):
@@ -53,16 +48,15 @@ class ConfigSchema(BaseSettings, Generic[EnvType]):
     @model_validator(mode="before")
     @classmethod
     def identify_run(cls: type[Self], data: dict[str, Any]) -> dict[str, Any]:
-        """Give the run an MLflow id, tag it with what it trains, and pass both on to the logger."""
+        """Give the run an MLflow id and tag it with what it trains."""
         run_id = data["run_id"] if "run_id" in data else get_mlflow_run_id()
         tags = {
-            "model": data["model"]["_target_"],
+            "model": data["model"]["id"],
             "env": data["model"]["cfg"]["env_id"],
             "run_id": run_id,
             **data.get("tags", {}),
         }
-        logger = {**data["trainer"]["logger"], "tags": tags, "run_id": run_id}
-        return {**data, "run_id": run_id, "tags": tags, "trainer": {**data["trainer"], "logger": logger}}
+        return {**data, "run_id": run_id, "tags": tags}
 
     @field_validator("load_path")
     @classmethod
