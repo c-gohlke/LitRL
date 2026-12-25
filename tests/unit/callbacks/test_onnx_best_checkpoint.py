@@ -36,6 +36,8 @@ def test_exported_onnx_model_has_the_weights_of_the_best_checkpoint(tmp_path: Pa
     session = onnxruntime.InferenceSession(str(operation.path_or_fileobj))
     (exported,) = session.run(None, {"input": observation.numpy()})
 
+    assert [path.stem for path in tmp_path.glob("*.onnx")] == [Path(callback.best_model_path).stem]
+
     best = BoringValRewardLoggingActor()
     best.load_state_dict(torch.load(callback.best_model_path, weights_only=False)["state_dict"])
     np.testing.assert_allclose(exported, best.layer(observation).detach().numpy(), rtol=1e-5)

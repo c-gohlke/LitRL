@@ -122,7 +122,6 @@ class HuggingfaceCallback(ModelCheckpoint):
                 log_dir=Path(trainer.logger.save_dir),
                 tempdir=tempdir,
                 mp4_dir=mp4_dir,
-                model_name=self.model_name,
                 model=model,
                 dummy_input=dummy_input,
                 buffer=buffer,
@@ -130,6 +129,15 @@ class HuggingfaceCallback(ModelCheckpoint):
             upload_model=self.upload_model,
             upload_dataset=self.upload_dataset,
         )
+
+    def _save_checkpoint(self, trainer: Trainer, filepath: str) -> None:
+        """Save the ONNX model next to each checkpoint, so both hold the same weights."""
+        super()._save_checkpoint(trainer, filepath)
+        self.uploader.export_onnx_model(Path(filepath).with_suffix(".onnx"))
+
+    def _remove_checkpoint(self, trainer: Trainer, filepath: str) -> None:
+        super()._remove_checkpoint(trainer, filepath)
+        Path(filepath).with_suffix(".onnx").unlink(missing_ok=True)
 
     def on_exception(  # type: ignore[override]
         self,

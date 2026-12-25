@@ -39,7 +39,6 @@ class TrainingRun:
     log_dir: Path
     tempdir: Path
     mp4_dir: Path | None
-    model_name: str  # the attribute of the Lightning module that holds `model`
     model: torch.nn.Module | None
     dummy_input: torch.Tensor | None
     buffer: Any
@@ -207,9 +206,9 @@ class RunUploader:
         self.model_operations.append(gif_commit)
 
     def add_onnx_model(self, best_model_path: str) -> None:
-        onnx_path = self._export_onnx_model(best_model_path)
-        if onnx_path is None:
-            logger.error("onnx path is None")
+        onnx_path = Path(best_model_path).with_suffix(".onnx")
+        if not onnx_path.exists():
+            logger.error(f"no onnx model at {onnx_path}")
             return
         hf_onnx_path = f"{self.hf_model_run_dir}/model.onnx"
         onnx_commit = CommitOperationAdd(
@@ -317,30 +316,18 @@ class RunUploader:
         metadata["run_info"] = {"litrl": litrl_info}
         metadata_save(local_path=readme_path, data=metadata)
 
-    def _export_onnx_model(self, best_model_path: str) -> Path | None:
-        """Export the model with the weights of the best checkpoint, on the CPU."""
-        if self.run.model is None or self.run.dummy_input is None or best_model_path == "":
-            return None
-        # The checkpoint is this run's own; it holds the pickled config next to the weights.
-        checkpoint = torch.load(best_model_path, map_location="cpu", weights_only=False)  # nosec B614
-        prefix = f"{self.run.model_name}."
-        best_model = deepcopy(self.run.model).cpu()
-        best_model.load_state_dict(
-            {
-                name.removeprefix(prefix): weights
-                for name, weights in checkpoint["state_dict"].items()
-                if name.startswith(prefix)
-            },
-        )
-        onnx_path = self.run.tempdir.joinpath("model.onnx")
+    def export_onnx_model(self, onnx_path: Path) -> None:
+        """Write the model as it is now to `onnx_path`."""
+        if self.run.model is None or self.run.dummy_input is None:
+            return
         torch.onnx.export(
-            model=best_model,
+            # Exported from a copy on the CPU; training goes on with the model on its own device.
+            model=deepcopy(self.run.model).cpu(),
             args=(self.run.dummy_input.cpu(),),
             f=str(onnx_path),
             input_names=["input"],
             output_names=["output"],
         )
-        return onnx_path
 
     def add_dataset(self) -> None:
         if self.run.buffer is None:
