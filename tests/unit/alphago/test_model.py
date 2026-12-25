@@ -56,3 +56,26 @@ def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.M
     assert model.val_env.get_wrapper_attr("episode_id") - games_before == pairings * VAL_EPISODES
     assert len(videos) == len(set(videos)) == pairings
     assert -1 <= logged["val_reward"] <= 1
+
+
+def test_validation_plays_both_seats_in_the_same_order_every_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = get_config("connect_four", "alphago", overrides=["model.cfg.val_episodes=6"]).model.instantiate()
+    assert isinstance(model, AlphaGo)
+    monkeypatch.setattr(model, "log", lambda *args, **kwargs: None)
+    seats: list[bool] = []
+    reset = model.val_env.reset
+
+    def record_seat(**kwargs: Any) -> Any:
+        result = reset(**kwargs)
+        seats.append(model.val_env.get_wrapper_attr("_agent_started"))
+        return result
+
+    monkeypatch.setattr(model.val_env, "reset", record_seat)
+
+    model.validation_step(None)
+    first_validation = list(seats)
+    seats.clear()
+    model.validation_step(None)
+
+    assert set(first_validation) == {True, False}
+    assert seats == first_validation

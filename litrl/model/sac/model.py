@@ -189,7 +189,6 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
             module="torchmetrics",
         )
         self.train_reward_metric = RunningMean(window=100)
-        self.val_metric = RunningMean(window=5)
         self.net: torch.nn.Module
         self.automatic_optimization = False
         # A parameter, so that it is saved in checkpoints and follows the module to its device.
@@ -368,7 +367,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
                 )
             total_reward += float(info["episode"]["r"])
 
-        return torch.tensor(total_reward / self.cfg.val_episodes)
+        val_reward = torch.tensor(total_reward / self.cfg.val_episodes)
+        self.log("val_reward", val_reward, prog_bar=True, batch_size=1)
+        return val_reward
 
     def random_action(self, mask: Mask) -> ActionType:
         return self.env.action_space.sample(mask)
@@ -411,25 +412,3 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         if self.cfg.tau is not None:
             self.polyak_update(self.critic, self.critic_target, self.cfg.tau)
         return super().on_train_batch_end(outputs, batch, batch_idx)
-
-    def on_validation_batch_end(
-        self,
-        outputs: STEP_OUTPUT,
-        batch: Any,
-        batch_idx: int,
-        dataloader_idx: int = 0,
-    ) -> None:
-        self.val_metric(outputs)
-        running_mean = self.val_metric.compute()
-        self.log(
-            "val_reward",
-            running_mean,
-            prog_bar=True,
-            batch_size=1,
-        )
-        return super().on_validation_batch_end(
-            outputs,
-            batch,
-            batch_idx,
-            dataloader_idx,
-        )

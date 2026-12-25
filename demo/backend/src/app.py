@@ -103,13 +103,9 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> float:
         if isinstance(app_state.agent, MCTSAgent):
-            if app_state.cpu_config.simulations is None:
-                raise ValueError
             if app_state.agent.mcts is None:
                 return 1.0
-            return float(
-                app_state.agent.mcts.root.visits / app_state.cpu_config.simulations,
-            )  # TODO why not recognized as float?
+            return float(app_state.agent.mcts.root.visits / app_state.agent.mcts.cfg.simulations)
         return 1.0
 
     @app.get(path="/connect_four/reset", response_model=GridResponseType)

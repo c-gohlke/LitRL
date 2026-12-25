@@ -3,11 +3,12 @@ from __future__ import annotations
 import enum
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from litrl.env.connect_four import Board
 
 ObservationType = List[Board]
+MAX_SIMULATIONS = 5000  # the most one search may cost the server; also the top of the frontend's slider
 
 
 class AgentType(enum.Enum):
@@ -23,7 +24,7 @@ class RolloutPolicy(enum.Enum):
 
 class CpuConfig(BaseModel):
     agent_type: AgentType
-    simulations: Optional[int] = None  # noqa: UP007
+    simulations: Optional[int] = Field(default=None, ge=1, le=MAX_SIMULATIONS)  # noqa: UP007
     rollout_policy: Optional[RolloutPolicy] = None  # noqa: UP007
 
 

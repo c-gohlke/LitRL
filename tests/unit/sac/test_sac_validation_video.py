@@ -59,3 +59,15 @@ def test_validation_plays_the_configured_episodes_and_records_one(monkeypatch: p
     assert len(episode_rewards) == VAL_EPISODES
     assert float(reward) == pytest.approx(sum(episode_rewards) / VAL_EPISODES)
     assert len(videos) == 1
+
+
+def test_validation_logs_the_reward_of_that_validation_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = get_config("cartpole", "sac", overrides=[f"model.cfg.val_episodes={VAL_EPISODES}"]).model.instantiate()
+    assert isinstance(model, Sac)
+    logged: list[float] = []
+    monkeypatch.setattr(model, "log", lambda *args, **kwargs: logged.append(float(args[1])))
+
+    rewards = [float(model.validation_step(batch=None)) for _ in range(3)]
+    model.teardown("fit")
+
+    assert logged == rewards

@@ -145,7 +145,8 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
                 pairing_reward = 0.0
                 for game in range(self.cfg.val_episodes):
                     self.val_env.reset(
-                        seed=self.cfg.seed,
+                        # Seeded once per pairing: the seats then vary between its games, in the same order every epoch.
+                        seed=self.cfg.seed if game == 0 else None,
                         options={
                             "name_prefix": f"{agent_name}_{opponent_name}",
                             "epoch": self.current_epoch,
