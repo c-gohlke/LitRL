@@ -49,21 +49,6 @@ class TestHuggingfaceCallback:
         assert run_id is not None
         assert run_id == mlflow_trainer.logger.run_id
 
-    def test_upload_onnx(
-        self,
-        post_training_huggingface_callback: HuggingfaceCallback,
-    ) -> None:
-        post_training_huggingface_callback.uploader.add_onnx_model(
-            post_training_huggingface_callback.best_model_path,
-        )
-        assert len(post_training_huggingface_callback.uploader.model_operations) == 1
-        commit = post_training_huggingface_callback.uploader.model_operations[0]
-        local_onnx_path = Path(str(commit.path_or_fileobj))
-        assert local_onnx_path.exists()
-        assert local_onnx_path.suffix == ".onnx"
-        hf_path = Path(commit.path_in_repo)
-        assert hf_path.suffix == ".onnx"
-
     def test_update_config(
         self,
         post_training_huggingface_callback: HuggingfaceCallback,
@@ -209,7 +194,6 @@ class TestHuggingfaceCallback:
         assert {operation.path_in_repo for operation in model_commit.kwargs["operations"]} == {
             "models/CartPole-v1/results.yaml",
             "models/CartPole-v1/BoringValRewardLoggingActor/results.yaml",
-            f"{run_dir}/model.onnx",
             f"{run_dir}/model.pt",
             f"{run_dir}/README.md",
             f"{run_dir}/model_config.yaml",

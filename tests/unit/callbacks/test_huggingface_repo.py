@@ -29,8 +29,6 @@ def uploader(*, upload: bool = True) -> RunUploader:
         log_dir=Path("mlruns"),
         tempdir=Path("temp"),
         mp4_dir=None,
-        model=None,
-        dummy_input=None,
         buffer=None,
     )
     run_uploader = RunUploader(run, upload_model=upload, upload_dataset=upload)
@@ -88,7 +86,6 @@ def test_model_repo_exists_before_results_are_read(monkeypatch: pytest.MonkeyPat
     for step in (
         "add_env_results",
         "add_model_results",
-        "add_onnx_model",
         "add_checkpoint",
         "add_readme",
         "add_config",

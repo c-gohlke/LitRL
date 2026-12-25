@@ -1,0 +1,87 @@
+from pathlib import Path
+from typing import Any
+
+import pytest
+import torch
+from huggingface_hub import HfApi
+from lightning import Trainer
+
+from litrl.common.huggingface import HuggingfaceCallback
+from litrl.common.hydra import get_config
+from litrl.common.load import best_run_id, load
+from litrl.common.logger import LitRLLogger
+from litrl.env.connect_four import ConnectFour
+from litrl.model.sac.agents import SacDeterministicAgent
+from litrl.model.sac.masac import MaSac
+
+PREFERRED_ACTION = 5
+N_ROWS = 6
+RUN_DIR = "models/ConnectFour-v3/MaSac/best-run"
+
+
+def masac() -> MaSac:
+    overrides = ["model.cfg.warm_start_steps=50", "model.cfg.buffer.batch_size=16", "model.cfg.val_episodes=1"]
+    model = get_config("connect_four", "masac", overrides=overrides).model.instantiate()
+    assert isinstance(model, MaSac)
+    return model
+
+
+def serve(monkeypatch: pytest.MonkeyPatch, files: dict[str, Path]) -> None:
+    def download(_: HfApi, repo_id: str, filename: str) -> str:
+        del repo_id
+        return str(files[filename])
+
+    monkeypatch.setattr(HfApi, "hf_hub_download", download)
+
+
+def test_best_run_is_the_one_with_the_highest_score(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    results_path = tmp_path.joinpath("results.yaml")
+    results_path.write_text("worse-run: 0.5\nbest-run: 1.0\n")
+    serve(monkeypatch, {"models/ConnectFour-v3/MaSac/results.yaml": results_path})
+    assert best_run_id("ConnectFour-v3", "MaSac") == "best-run"
+
+
+def test_published_masac_run_loads_with_its_checkpoint_weights(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    callback = HuggingfaceCallback(upload_model=False, upload_dataset=False, local_path=tmp_path)
+    trainer = Trainer(
+        callbacks=[callback],
+        logger=LitRLLogger(save_dir=str(tmp_path.joinpath("mlruns"))),
+        accelerator="cpu",
+        max_epochs=1,
+        limit_train_batches=5,
+        num_sanity_val_steps=0,
+        enable_progress_bar=False,
+    )
+    trainer.fit(masac())
+    callback.uploader.add_config()
+    (config,) = callback.uploader.model_operations
+    files = {
+        f"{RUN_DIR}/model.pt": Path(callback.best_model_path),
+        f"{RUN_DIR}/model_config.yaml": Path(str(config.path_or_fileobj)),
+    }
+    serve(monkeypatch, files)
+
+    model = load("ConnectFour-v3", "MaSac", "best-run")
+
+    assert isinstance(model, MaSac)
+    saved: dict[str, Any] = torch.load(callback.best_model_path, weights_only=False)["state_dict"]
+    for name, weights in model.actor.state_dict().items():
+        assert torch.equal(weights.cpu(), saved[f"actor.{name}"].cpu())
+
+
+def test_deterministic_agent_plays_the_actors_best_legal_move(connect_four: ConnectFour) -> None:
+    actor = masac().actor
+    output_layer = [module for module in actor.modules() if isinstance(module, torch.nn.Linear)][-1]
+    with torch.no_grad():
+        output_layer.weight.zero_()
+        output_layer.bias.zero_()
+        output_layer.bias[PREFERRED_ACTION] = 20
+    agent = SacDeterministicAgent(actor)
+
+    for _ in range(N_ROWS):
+        assert agent.get_action(connect_four) == PREFERRED_ACTION
+        connect_four.step(PREFERRED_ACTION)
+
+    full_column_action = agent.get_action(connect_four)
+    assert full_column_action != PREFERRED_ACTION
+    assert connect_four.observe(connect_four.agent_selection)["action_mask"][full_column_action] == 1

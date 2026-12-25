@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -39,8 +38,6 @@ class TrainingRun:
     log_dir: Path
     tempdir: Path
     mp4_dir: Path | None
-    model: torch.nn.Module | None
-    dummy_input: torch.Tensor | None
     buffer: Any
 
 
@@ -73,7 +70,6 @@ class RunUploader:
             self.ensure_repo(os.environ["HF_MODEL_REPO"], MODEL_REPO_TYPE)
             self.add_env_results(best_model_score)
             self.add_model_results(best_model_score)
-            self.add_onnx_model(best_model_path)
             self.add_checkpoint(best_model_path)
             self.add_readme()
             self.add_config()
@@ -205,18 +201,6 @@ class RunUploader:
         )
         self.model_operations.append(gif_commit)
 
-    def add_onnx_model(self, best_model_path: str) -> None:
-        onnx_path = Path(best_model_path).with_suffix(".onnx")
-        if not onnx_path.exists():
-            logger.error(f"no onnx model at {onnx_path}")
-            return
-        hf_onnx_path = f"{self.hf_model_run_dir}/model.onnx"
-        onnx_commit = CommitOperationAdd(
-            path_in_repo=hf_onnx_path,
-            path_or_fileobj=str(onnx_path),
-        )
-        self.model_operations.append(onnx_commit)
-
     def add_checkpoint(self, best_model_path: str) -> None:
         hf_checkpoint_path = f"{self.hf_model_run_dir}/model.pt"
         logger.info(f"best model path is {best_model_path}")
@@ -315,19 +299,6 @@ class RunUploader:
             litrl_info["commit_hash"] = repo.head.object.hexsha
         metadata["run_info"] = {"litrl": litrl_info}
         metadata_save(local_path=readme_path, data=metadata)
-
-    def export_onnx_model(self, onnx_path: Path) -> None:
-        """Write the model as it is now to `onnx_path`."""
-        if self.run.model is None or self.run.dummy_input is None:
-            return
-        torch.onnx.export(
-            # Exported from a copy on the CPU; training goes on with the model on its own device.
-            model=deepcopy(self.run.model).cpu(),
-            args=(self.run.dummy_input.cpu(),),
-            f=str(onnx_path),
-            input_names=["input"],
-            output_names=["output"],
-        )
 
     def add_dataset(self) -> None:
         if self.run.buffer is None:

@@ -19,20 +19,11 @@ from litrl.common.hub_upload import (
 )
 
 if TYPE_CHECKING:
-    import torch
     from lightning import Trainer
 
     from litrl.model.base_module import LitRLModule
 
 __all__ = ["DATASET_REPO_TYPE", "DEFAULT_MODEL_REPO", "MODEL_REPO_TYPE", "HuggingfaceCallback"]
-
-
-class DummyInputNotFoundWarning(Warning):
-    pass
-
-
-class ModelNotFoundWarning(Warning):
-    pass
 
 
 class NoBufferFoundWarning(Warning):
@@ -44,7 +35,6 @@ class HuggingfaceCallback(ModelCheckpoint):
         self,
         mode: Literal["min", "max"] = "max",
         monitor: Literal["val_reward"] = "val_reward",
-        model_name: str = "actor",
         local_path: Path | None = None,
         *,
         upload_model: bool = True,
@@ -59,7 +49,6 @@ class HuggingfaceCallback(ModelCheckpoint):
             filename="{val_reward:.2f}__{epoch}__{step}",
             **kwargs,
         )
-        self.model_name = model_name
         self.upload_model = upload_model and self._repo_is_configured("HF_MODEL_REPO")
         self.upload_dataset = upload_dataset and self._repo_is_configured("HF_DATASET_REPO")
         self.upload_space = upload_space
@@ -96,18 +85,6 @@ class HuggingfaceCallback(ModelCheckpoint):
         except AttributeError:
             mp4_dir = None
 
-        model: torch.nn.Module | None
-        try:
-            model = getattr(pl_module, self.model_name)
-        except AttributeError:
-            warnings.warn(ModelNotFoundWarning(), stacklevel=1)
-            model = None
-        dummy_input: torch.Tensor | None
-        try:
-            dummy_input = pl_module.obs
-        except AttributeError:
-            warnings.warn(DummyInputNotFoundWarning(), stacklevel=1)
-            dummy_input = None
         try:
             buffer = pl_module.buffer
         except AttributeError:
@@ -122,22 +99,11 @@ class HuggingfaceCallback(ModelCheckpoint):
                 log_dir=Path(trainer.logger.save_dir),
                 tempdir=tempdir,
                 mp4_dir=mp4_dir,
-                model=model,
-                dummy_input=dummy_input,
                 buffer=buffer,
             ),
             upload_model=self.upload_model,
             upload_dataset=self.upload_dataset,
         )
-
-    def _save_checkpoint(self, trainer: Trainer, filepath: str) -> None:
-        """Save the ONNX model next to each checkpoint, so both hold the same weights."""
-        super()._save_checkpoint(trainer, filepath)
-        self.uploader.export_onnx_model(Path(filepath).with_suffix(".onnx"))
-
-    def _remove_checkpoint(self, trainer: Trainer, filepath: str) -> None:
-        super()._remove_checkpoint(trainer, filepath)
-        Path(filepath).with_suffix(".onnx").unlink(missing_ok=True)
 
     def on_exception(  # type: ignore[override]
         self,
