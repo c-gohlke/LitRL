@@ -6,11 +6,12 @@ import torch
 from huggingface_hub import HfApi
 from lightning import Trainer
 
+from litrl.common.config import get_config
 from litrl.common.huggingface import HuggingfaceCallback
-from litrl.common.hydra import get_config
 from litrl.common.load import best_run_id, load
 from litrl.common.logger import LitRLLogger
 from litrl.env.connect_four import ConnectFour
+from litrl.model.make import make_model
 from litrl.model.sac.agents import SacDeterministicAgent
 from litrl.model.sac.masac import MaSac
 from litrl.model.typing import ModelId
@@ -22,7 +23,7 @@ RUN_DIR = "models/ConnectFour-v3/MaSac/best-run"
 
 def masac() -> MaSac:
     overrides = ["model.cfg.warm_start_steps=50", "model.cfg.buffer.batch_size=16", "model.cfg.val_episodes=1"]
-    model = get_config("connect_four", "masac", overrides=overrides).model.instantiate()
+    model = make_model(get_config("masac_connect_four", overrides=overrides).model)
     assert isinstance(model, MaSac)
     return model
 
