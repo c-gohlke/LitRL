@@ -280,7 +280,7 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         return n_actions, observation_shape
 
     def acquire_experience(self) -> None:
-        if self.cfg.epsilon is not None and self.np_random.random() < self.cfg.epsilon:
+        if self.np_random.random() < self.cfg.epsilon:
             action = self.random_action(self.mask)
         else:
             # Observations are kept on the CPU for the replay buffer, the networks may be elsewhere.
@@ -414,6 +414,5 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         batch: Any,
         batch_idx: int,
     ) -> None:
-        if self.cfg.tau is not None:
-            self.polyak_update(self.critic, self.critic_target, self.cfg.tau)
+        self.polyak_update(self.critic, self.critic_target, self.cfg.tau)
         return super().on_train_batch_end(outputs, batch, batch_idx)

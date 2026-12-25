@@ -30,6 +30,12 @@ def test_sac_setting_is_rejected_for_alphago() -> None:
         get_config("alphago_connect_four", overrides=["model.cfg.tau=0.005"])
 
 
+@pytest.mark.parametrize("setting", ["gamma", "tau", "epsilon"])
+def test_sac_setting_cannot_be_left_empty(setting: str) -> None:
+    with pytest.raises(ValidationError):
+        get_config("sac_cartpole", overrides=[f"model.cfg.{setting}=null"])
+
+
 @pytest.mark.parametrize("name", ["sac_connect_four", "masac_connect_four"])
 def test_unknown_model_key_is_rejected(name: ConfigId) -> None:
     with pytest.raises(ValidationError):

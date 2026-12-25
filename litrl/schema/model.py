@@ -50,9 +50,9 @@ class ModelConfigSchema(Generic[EnvType]):
 @pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
 class SacConfigSchema(ModelConfigSchema[EnvType]):
     target_entropy_scale: float
-    epsilon: Optional[float] = None  # noqa: UP007
-    gamma: Optional[float] = None  # noqa: UP007
-    tau: Optional[float] = None  # noqa: UP007
+    epsilon: float  # chance of a random action in place of the actor's
+    gamma: float  # discount of future rewards
+    tau: float  # share of the critic copied into its target after each training step
 
 
 @pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
