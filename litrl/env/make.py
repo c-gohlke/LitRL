@@ -16,6 +16,7 @@ from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.connect_four import ConnectFour
 from litrl.env.typing import GYM_IDS, PETTINGZOO_IDS, GymId, PettingZooId, SingleAgentEnv
+from litrl.schema.agent import OpponentAgent
 from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
 
 if TYPE_CHECKING:
@@ -88,9 +89,11 @@ def make(
 def make_opponent(cfg: OpponentSchema | None) -> Agent[Any, Any] | None:
     if cfg is None:
         return None
-    if cfg.agent == "random":
-        return RandomMultiAgent()
-    return MCTSAgent(MCTSConfigBuilder().set_simulations(cfg.simulations).build())
+    match cfg.agent:
+        case OpponentAgent.RANDOM:
+            return RandomMultiAgent()
+        case OpponentAgent.MCTS:
+            return MCTSAgent(MCTSConfigBuilder().set_simulations(cfg.simulations).build())
 
 
 def make_env(cfg: ModelConfigSchema[Any], *, val: bool) -> SingleAgentEnv[Any, Any]:

@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from litrl.common.config import ConfigId, get_config
+from litrl.model.make import make_model
 from litrl.schema.model import AlphaGoConfigSchema, MultiagentConfigSchema, SacConfigSchema
 
 UPDATE_OPPONENT_SCORE = 0.5
@@ -33,3 +34,9 @@ def test_sac_setting_is_rejected_for_alphago() -> None:
 def test_unknown_model_key_is_rejected(name: ConfigId) -> None:
     with pytest.raises(ValidationError):
         get_config(name, overrides=["model.cfg.not_a_setting=1"])
+
+
+def test_model_id_must_match_its_config() -> None:
+    config = get_config("alphago_connect_four", overrides=["model.id=masac"])
+    with pytest.raises(TypeError, match="masac cannot be built from a AlphaGoConfigSchema"):
+        make_model(config.model)

@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from litrl.common.config import get_config
-from litrl.schema.agent import MCTSOpponentSchema
+from litrl.schema.agent import MCTSOpponentSchema, OpponentAgent
 
 SIMULATIONS = 500
 
@@ -28,4 +28,4 @@ def test_declared_keys_reach_the_schema() -> None:
     callback = config.trainer.callbacks[0]
     assert (callback.mode, callback.monitor) == ("max", "val_reward")
     assert config.model.cfg.render_each_n_episodes == 4
-    assert config.model.cfg.val_opponent == MCTSOpponentSchema(agent="mcts", simulations=SIMULATIONS)
+    assert config.model.cfg.val_opponent == MCTSOpponentSchema(agent=OpponentAgent.MCTS, simulations=SIMULATIONS)
