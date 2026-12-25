@@ -21,7 +21,7 @@ from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationW
 
 if TYPE_CHECKING:
     from litrl.schema.agent import OpponentSchema
-    from litrl.schema.model import ModelConfigSchema
+    from litrl.schema.env import EnvSchema
 
 
 def make_multiagent(
@@ -96,10 +96,10 @@ def make_opponent(cfg: OpponentSchema | None) -> Agent[Any, Any] | None:
             return MCTSAgent(MCTSConfigBuilder().set_simulations(cfg.simulations).build())
 
 
-def make_env(cfg: ModelConfigSchema[Any], *, val: bool) -> SingleAgentEnv[Any, Any]:
-    """Create the env a model trains on, or the one it is validated on."""
+def make_env(cfg: EnvSchema, *, val: bool) -> SingleAgentEnv[Any, Any]:
+    """Create the env to train on, or the one to validate on."""
     env = make(
-        cfg.env_id,
+        cfg.id,
         val=val,
         opponent=make_opponent(cfg.val_opponent if val else cfg.opponent),
         render_each_n_episodes=cfg.render_each_n_episodes,

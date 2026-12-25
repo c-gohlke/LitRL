@@ -9,17 +9,17 @@ from litrl.schema.model import AlphaGoConfigSchema, MultiagentConfigSchema, SacC
 
 if TYPE_CHECKING:
     from litrl.model.base_module import LitRLModule
-    from litrl.schema.config import ModelSchema
+    from litrl.schema.config import ConfigSchema
 
 
-def make_model(cfg: ModelSchema[Any]) -> LitRLModule[Any]:
-    match cfg.id, cfg.cfg:
+def make_model(cfg: ConfigSchema[Any]) -> LitRLModule[Any]:
+    match cfg.model.id, cfg.model.cfg:
         case "sac", SacConfigSchema() as model_cfg:
-            return Sac(model_cfg)
+            return Sac(model_cfg, cfg.env)
         case "masac", MultiagentConfigSchema() as model_cfg:
-            return MaSac(model_cfg)
+            return MaSac(model_cfg, cfg.env)
         case "alphago", AlphaGoConfigSchema() as model_cfg:
-            return AlphaGo(model_cfg)
+            return AlphaGo(model_cfg, cfg.env)
         case _:
-            msg = f"Model {cfg.id} cannot be built from a {type(cfg.cfg).__name__}"
+            msg = f"Model {cfg.model.id} cannot be built from a {type(cfg.model.cfg).__name__}"
             raise TypeError(msg)

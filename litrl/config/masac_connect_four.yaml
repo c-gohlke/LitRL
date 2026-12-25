@@ -3,17 +3,19 @@
 load_path: null
 tags: {} # MLflow tags of the run, next to its model and env
 
+env:
+  id: ConnectFour-v3
+  opponent:
+    agent: random
+  val_opponent:
+    agent: mcts
+    simulations: 500
+  render_each_n_episodes: 1
+
 model:
   id: masac
   cfg:
     seed: 123
-    env_id: ConnectFour-v3
-    opponent:
-      agent: random
-    val_opponent:
-      agent: mcts
-      simulations: 500
-    render_each_n_episodes: 1
     network: mlp # dense layers on the flattened observation
     lr: 1.0e-4
     gamma: 0.99

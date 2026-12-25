@@ -12,6 +12,7 @@ from litrl.schema.model import MultiagentConfigSchema
 
 if TYPE_CHECKING:
     from litrl.common.agent import Agent
+    from litrl.schema.env import EnvSchema
 
 EnvType = OpponentEnv[Any, Any]
 
@@ -20,8 +21,9 @@ class MaSac(Sac[MultiagentConfigSchema[EnvType]]):
     def __init__(
         self,
         cfg: MultiagentConfigSchema[EnvType],
+        env_cfg: EnvSchema,
     ) -> None:
-        super().__init__(cfg)
+        super().__init__(cfg, env_cfg)
 
     def get_opponent(self, env: EnvType) -> Agent[Any, Any]:
         return env.get_wrapper_attr("opponent")  # type: ignore[no-any-return]

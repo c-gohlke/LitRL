@@ -12,6 +12,8 @@ if TYPE_CHECKING:
     import torch
     from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 
+    from litrl.schema.env import EnvSchema
+
 
 class LitRLModule(LightningModule, ABC, Generic[ModelConfigSchemaType]):
     default_config: "ModelConfigSchemaType"
@@ -21,6 +23,7 @@ class LitRLModule(LightningModule, ABC, Generic[ModelConfigSchemaType]):
         self.buffer: "TensorDictReplayBuffer"
         self.obs: "torch.Tensor"
         self.cfg: "ModelConfigSchemaType"
+        self.env_cfg: "EnvSchema"
 
     def on_validation_epoch_end(self) -> None:
         """Log the epoch's validation videos to the MLflow run."""

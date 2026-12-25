@@ -117,6 +117,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         self.uploader = RunUploader(
             TrainingRun(
                 cfg=pl_module.cfg,
+                env_cfg=pl_module.env_cfg,
                 run_id=run_id,
                 model_identifier=pl_module.__class__.__name__,
                 log_dir=Path(trainer.logger.save_dir),

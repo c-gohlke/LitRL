@@ -35,7 +35,7 @@ def test_masked_logits_without_a_mask_are_unchanged() -> None:
 
 
 def test_experience_stores_the_mask_of_both_states() -> None:
-    model = make_model(get_config("sac_connect_four").model)
+    model = make_model(get_config("sac_connect_four"))
     assert isinstance(model, Sac)
     mask = torch.tensor(model.mask)
     model.experience_step(np.int64(0))
@@ -48,7 +48,7 @@ def test_experience_stores_the_mask_of_both_states() -> None:
 
 @pytest.mark.parametrize("name", ["sac_connect_four", "sac_cartpole"])
 def test_sac_trains_with_and_without_masks(name: Any) -> None:
-    model = make_model(get_config(name, overrides=["model.cfg.warm_start_steps=50"]).model)
+    model = make_model(get_config(name, overrides=["model.cfg.warm_start_steps=50"]))
     trainer = Trainer(
         max_epochs=1,
         limit_train_batches=5,

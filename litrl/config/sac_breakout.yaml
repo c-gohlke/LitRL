@@ -3,14 +3,16 @@
 load_path: null
 tags: {} # MLflow tags of the run, next to its model and env
 
+env:
+  id: BreakoutNoFrameskip-v4
+  opponent: null
+  val_opponent: null
+  render_each_n_episodes: 1
+
 model:
   id: sac
   cfg:
     seed: 123
-    env_id: BreakoutNoFrameskip-v4
-    opponent: null
-    val_opponent: null
-    render_each_n_episodes: 1
     network: cnn # convolutions on the stacked frames
     lr: 1.0e-4
     gamma: 0.99
