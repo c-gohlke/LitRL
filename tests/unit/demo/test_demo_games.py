@@ -81,3 +81,15 @@ class TestGames:
         assert played.status_code == 200
         expected = model.actor.greedy_action(torch.zeros((1, 84)), None)
         assert played.json()["action"] == expected
+
+    def test_game_cannot_be_restarted_or_played_while_the_bot_is_thinking(self, client: TestClient) -> None:
+        played = client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+        thinking = backend._games["alice"].lock
+        with thinking:  # as during the bot's search
+            assert client.get("/connect_four/reset", headers=game("alice")).status_code == 409
+            bot_play = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
+            assert bot_play.status_code == 409
+            assert client.post("/connect_four/play", params={"action": 3}, headers=game("alice")).status_code == 409
+            assert client.get("/connect_four/bot_progress", headers=game("alice")).status_code == 200
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"] == played.json()["grid"]
+        assert client.get("/connect_four/reset", headers=game("alice")).status_code == 200

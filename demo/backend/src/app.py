@@ -12,7 +12,7 @@ if sys.version_info[:2] >= (3, 11):
 else:
     from typing_extensions import Annotated  # noqa: TCH002
 
-from fastapi import Depends, FastAPI, Header, Request, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
@@ -58,6 +58,18 @@ def get_app_state(x_game_id: Annotated[str, Header(min_length=1, max_length=GAME
         return _games[x_game_id]
 
 
+def exclusive_game(
+    app_state: Annotated[AppState, Depends(dependency=get_app_state)],
+) -> Generator[AppState, None, None]:
+    """Hand out the visitor's game for one change at a time; a bot's search can hold it for seconds."""
+    if not app_state.lock.acquire(blocking=False):
+        raise HTTPException(status.HTTP_409_CONFLICT, "the game is busy with another move")
+    try:
+        yield app_state
+    finally:
+        app_state.lock.release()
+
+
 @cache
 def get_hf_client() -> HuggingFaceClient:
     """Build the client once: creating it lists the model repo and downloads every environment's video."""
@@ -74,7 +86,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     @app.post(path="/connect_four/play", response_model=GridResponseType)
     def endpoint_play(
         action: int,
-        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
+        app_state: Annotated[AppState, Depends(dependency=exclusive_game)],
     ) -> GridResponseType:
         return app_state.step(action)
 
@@ -87,7 +99,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
     @app.post(path="/connect_four/bot_play", response_model=BotResponseType)
     def endpoint_bot_play(
         cpu_config: CpuConfig,
-        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
+        app_state: Annotated[AppState, Depends(dependency=exclusive_game)],
     ) -> BotResponseType:
         app_state.set_config(cpu_config)
         action = app_state.get_action()
@@ -110,7 +122,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
 
     @app.get(path="/connect_four/reset", response_model=GridResponseType)
     def endpoint_reset(
-        app_state: Annotated[AppState, Depends(dependency=get_app_state)],
+        app_state: Annotated[AppState, Depends(dependency=exclusive_game)],
     ) -> GridResponseType:
         return app_state.reset()
 

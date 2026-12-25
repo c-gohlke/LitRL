@@ -58,7 +58,13 @@ function getGameId(): string {
 const gameApi = axios.create({ headers: { "X-Game-Id": getGameId() } });
 
 async function reset(setGrid: any, setDone: any, setPlayerTurn: any): Promise<void> {//TODO  remove any
-  let res = await gameApi.get(apiUrl + "/connect_four/reset");
+  let res;
+  try {
+    res = await gameApi.get(apiUrl + "/connect_four/reset");
+  } catch (error) {
+    console.warn("the game could not be restarted, the bot may still be thinking", error);
+    return;
+  }
   console.log("response post action is", res);
   setGrid(res.data["grid"]);
   setDone(res.data["done"]);
