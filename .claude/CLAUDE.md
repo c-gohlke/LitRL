@@ -49,6 +49,8 @@ five linters on every push, so push early and let it do the full run. A PR is re
 - **Value scale.** Game outcomes are in [-1, 1] everywhere. Convert as late as possible, where a formula needs
   another range (`outcome_to_value` for UCB).
 - **Types.** mypy strict is the reference. A `type: ignore` names its error code and, when not obvious, why.
+- **Enums over strings.** A value that is one of a fixed set of names (a model, a network type) is an `Enum`, not a
+  `str` or a `Literal`. Use `.value` only where the name leaves Python, such as a path or a config file.
 - **Logging.** `loguru` only, no `print` in the library.
 - **Tests.** Assert on outputs, not only that nothing raised. Don't add a test for a trivial change. Test file
   basenames are unique across the repo: test directories are not packages, so a duplicate breaks collection for the

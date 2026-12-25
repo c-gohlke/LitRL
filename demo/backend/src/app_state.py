@@ -16,6 +16,7 @@ from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.common.load import best_run_id, load
 from litrl.model.sac.agents import SacDeterministicAgent
+from litrl.model.typing import ModelId
 from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
 
 DEFAULT_SIMULATIONS = 50
@@ -24,7 +25,7 @@ DEFAULT_SIMULATIONS = 50
 @cache
 def best_sac_agent() -> SacDeterministicAgent:
     """Load the best published Connect Four policy once; every game shares it, as it keeps no state between moves."""
-    model = load("ConnectFour-v3", "MaSac", best_run_id("ConnectFour-v3", "MaSac"))
+    model = load("ConnectFour-v3", ModelId.MASAC, best_run_id("ConnectFour-v3", ModelId.MASAC))
     return SacDeterministicAgent(model.actor)
 
 
