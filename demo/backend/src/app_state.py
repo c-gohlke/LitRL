@@ -13,7 +13,7 @@ from litrl.algo.mcts.agent import MCTSAgent
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
-from litrl.model.sac.multi_agent import OnnxSacDeterministicMultiAgent
+from litrl.model.sac.agents import OnnxSacDeterministicMultiAgent
 from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
 
 DEFAULT_SIMULATIONS = 50

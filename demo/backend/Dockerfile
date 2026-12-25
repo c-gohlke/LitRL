@@ -4,7 +4,7 @@ WORKDIR /opt
 RUN apt-get update \
     && apt-get install swig -y
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
-RUN uv pip install --system --no-cache "litrl[demo, torchrl]~=0.0.16"
+RUN uv pip install --system --no-cache "litrl[demo, torchrl]~=0.0.27"
 
 COPY ./src /opt/src
 COPY ./run.py /opt/run.py
