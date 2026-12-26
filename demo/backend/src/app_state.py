@@ -95,6 +95,10 @@ class AppState:
             raise ValueError
         return self.agent.get_action(env=self.env)
 
+    def is_legal(self, action: int) -> bool:
+        mask = self.env.observe(self.env.agent_selection)["action_mask"]
+        return 0 <= action < len(mask) and bool(mask[action])
+
     def step(self, action: int) -> GridResponseType:
         if isinstance(self.agent, MCTSAgent):
             self.agent.step(self.env, action)

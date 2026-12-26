@@ -12,7 +12,7 @@ if sys.version_info[:2] >= (3, 11):
 else:
     from typing_extensions import Annotated  # noqa: TCH002
 
-from fastapi import Depends, FastAPI, Header, Request, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
@@ -76,6 +76,8 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         action: int,
         app_state: Annotated[AppState, Depends(dependency=get_app_state)],
     ) -> GridResponseType:
+        if not app_state.is_legal(action):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"column {action} cannot be played")
         return app_state.step(action)
 
     @app.get(path="/connect_four/observe", response_model=GridResponseType)
