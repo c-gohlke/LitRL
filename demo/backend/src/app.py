@@ -3,9 +3,8 @@ from __future__ import annotations
 import sys
 from collections import OrderedDict
 from functools import cache
-from pathlib import Path
 from threading import Lock
-from typing import Any, Generator, Union
+from typing import TYPE_CHECKING, Any, Generator, Union
 
 if sys.version_info[:2] >= (3, 11):
     from typing import Annotated
@@ -16,16 +15,16 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
-from gymnasium.wrappers import RecordVideo
 from loguru import logger
 
 from litrl.algo.mcts.agent import MCTSAgent
-from litrl.common.agent import RandomAgent
-from litrl.env.make import make
 from litrl.env.typing import GymId, PettingZooId  # noqa: TCH001
 from src.app_state import AppState
 from src.huggingface.huggingface_client import HuggingFaceClient
 from src.typing import BotResponseType, CpuConfig, GridResponseType
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def stream_mp4(mp4_path: Path) -> StreamingResponse:
@@ -134,29 +133,6 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         hf_client: Annotated[HuggingFaceClient, Depends(dependency=get_hf_client)],
     ) -> StreamingResponse:
         return stream_mp4(mp4_path=hf_client.mp4_paths[env_id])
-
-    @app.get(path="/get_env_video")
-    def endpoint_get_env_video(
-        env_id: GymId,
-    ) -> StreamingResponse:
-        env = make(id=env_id, render_mode="rgb_array")
-        video_name = f"{env_id}-random-agent"
-        env = RecordVideo(
-            env=env,
-            video_folder="tmp",
-            episode_trigger=lambda _: True,
-            name_prefix=video_name,
-        )
-        env.reset(seed=123)
-
-        agent = RandomAgent[Any, Any]()
-        terminated, truncated = False, False
-        while not (terminated or truncated):
-            action = agent.get_action(env=env)  # type: ignore[arg-type]
-            _, _, terminated, truncated, _ = env.step(action=action)
-        video_folder = Path(env.video_folder)
-        env.close()  # writes the recording to disk
-        return stream_mp4(mp4_path=video_folder.joinpath(f"{video_name}-episode-0.mp4"))
 
     @app.exception_handler(exc_class_or_status_code=RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
