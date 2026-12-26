@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 ConfigEnvId = Literal["cartpole", "lunar_lander", "breakout", "connect_four"]
 PettingZooId = Literal["ConnectFour-v3"]
-GymId = Literal["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
+GymId = Literal["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2", "UnitCommitment-v0"]
 EnvId = ConfigEnvId
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
