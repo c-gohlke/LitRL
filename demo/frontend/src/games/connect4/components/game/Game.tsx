@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import React from "react";
 import Modal from "../modal/Modal";
+import EndScreen from "../endscreen/EndScreen";
 import {
   IonGrid,
   IonRow,
@@ -57,7 +58,7 @@ function getGameId(): string {
 
 const gameApi = axios.create({ headers: { "X-Game-Id": getGameId() } });
 
-async function reset(setGrid: any, setDone: any, setPlayerTurn: any): Promise<void> {//TODO  remove any
+async function reset(setGrid: any, setOutcome: any, setPlayerTurn: any): Promise<void> {//TODO  remove any
   let res;
   try {
     res = await gameApi.get(apiUrl + "/connect_four/reset");
@@ -67,14 +68,14 @@ async function reset(setGrid: any, setDone: any, setPlayerTurn: any): Promise<vo
   }
   console.log("response post action is", res);
   setGrid(res.data["grid"]);
-  setDone(res.data["done"]);
+  setOutcome(res.data["outcome"]);
   setPlayerTurn(human_player)
 }
 
 async function sendPlay(
   column: number,
   setGrid: any,
-  setDone: any,
+  setOutcome: any,
   cpuConfig: CpuConfig,
   setPlayerTurn: any,
   cpuProgress: number,
@@ -100,9 +101,9 @@ async function sendPlay(
   }
   console.log("response post action is", res);
   setGrid(res.data["grid"]);
-  setDone(res.data["done"]);
+  setOutcome(res.data["outcome"]);
 
-  if (!res.data["done"]) {
+  if (res.data["outcome"] === null) {
     let config = {
       headers: {
         "Content-Type": "application/json",
@@ -146,7 +147,7 @@ async function sendPlay(
       return;
     }
     setGrid(response.data["grid"]);
-    setDone(response.data["done"]);
+    setOutcome(response.data["outcome"]);
     setPlayerTurn(human_player);
     setProgress(1);
   }
@@ -241,7 +242,7 @@ function setDisks(grid: number[][][]|null) {
 const Game = () => {
   const [hover, setHover] = useState<null | number>(null);
   const [grid, setGrid] = useState<null | number[][][]>(null);
-  const [done, setDone] = useState<null | number[][][]>(null);
+  const [outcome, setOutcome] = useState<null | number>(null);
   const [playerTurn, setPlayerTurn] = useState<number>(1);
   const [cpuProgress, setCpuProgress] = useState(0);
   const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>(DEFAULT_CPU_CONFIG);
@@ -250,7 +251,7 @@ const Game = () => {
     gameApi.get(apiUrl + "/connect_four/observe").then((res) => {
       console.log("observation response is", res);
       setGrid(res.data["grid"]);
-      setDone(res.data["done"]);
+      setOutcome(res.data["outcome"]);
     });
   }, []); // <-- empty dependency array, calls only once
 
@@ -265,7 +266,7 @@ const Game = () => {
           </IonCol>
           <IonCol>
             <IonButton id="restart-game" expand="block" style={{maxWidth: "80%", margin: "auto"}} onClick={() => {
-              reset(setGrid, setDone, setPlayerTurn);
+              reset(setGrid, setOutcome, setPlayerTurn);
             }}>
               Restart
             </IonButton>
@@ -288,21 +289,22 @@ const Game = () => {
             onMouseLeave={()=>setHover(null)}
             onMouseOver={() => (playerTurn === human_player) && setHover(index)}
             onClick={() => {
-              if (done) {
+              if (outcome !== null) {
                 console.log("Game is done");
               } else if (playerTurn !== human_player){
                 console.log("Opponent's turn to play");
               }else {
-                sendPlay(index, setGrid, setDone, cpuConfig, setPlayerTurn, cpuProgress, setCpuProgress);
+                sendPlay(index, setGrid, setOutcome, cpuConfig, setPlayerTurn, cpuProgress, setCpuProgress);
               }
             }}
           >
           </svg>
         ))}
-        {!done && (playerTurn === human_player) && hoverMark(human_player, hover)}
+        {outcome === null && (playerTurn === human_player) && hoverMark(human_player, hover)}
         <>
         {setDisks(grid)}
         </>
+        {outcome !== null && <EndScreen outcome={outcome} />}
         <Modal cpuConfig={cpuConfig} setCpuConfig={setCpuConfig} />
       </div>
     </>

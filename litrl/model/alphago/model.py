@@ -50,14 +50,17 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
         self.automatic_optimization = False
         self.cfg = cfg
         self.env_cfg = env_cfg
-        self.env = make_env(env_cfg, val=False)
+        torch.manual_seed(self.cfg.seed)
+        # Each opponent and the dataset's two agents draw from their own stream: seed + 1, seed + 2, ...
+        self.env = make_env(env_cfg, val=False, opponent_seed=self.cfg.seed + 1)
         self.env.reset(seed=self.cfg.seed)
-        self.val_env = make_env(env_cfg, val=True)
+        self.val_env = make_env(env_cfg, val=True, opponent_seed=self.cfg.seed + 2)
 
         self.actor_criterion = torch.nn.CrossEntropyLoss()
         self.critic_criterion = torch.nn.MSELoss()
         self.opponents: dict[str, Agent[Any, int]] = {
-            opponent.name: make_opponent(opponent) for opponent in self.cfg.val_opponents
+            opponent.name: make_opponent(opponent, self.cfg.seed + 5 + index)
+            for index, opponent in enumerate(self.cfg.val_opponents)
         }
         action_space = self.val_env.action_space
         obs_space = self.val_env.observation_space
@@ -109,7 +112,7 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
 
     def train_dataloader(self) -> DataLoader[Experience]:
         if self.cfg.dataset is None:
-            experience = gen_dataset(buffer_size=self.cfg.warm_start_steps)
+            experience = gen_dataset(buffer_size=self.cfg.warm_start_steps, seed=self.cfg.seed + 3)
         else:
             experience = self._published_experience(self.cfg.dataset)
 

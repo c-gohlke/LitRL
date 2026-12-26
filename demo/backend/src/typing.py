@@ -30,7 +30,7 @@ class CpuConfig(BaseModel):
 
 class GridResponseType(BaseModel):
     grid: ObservationType
-    done: bool
+    outcome: Optional[float]  # noqa: UP007  # the visitor's, in [-1, 1] (loss, draw, win); None until the game is over
 
 
 class BotResponseType(GridResponseType):

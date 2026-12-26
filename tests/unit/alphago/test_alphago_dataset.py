@@ -29,7 +29,7 @@ def _no_dataset_repo(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.usefixtures("_no_dataset_repo")
 def test_dataset_is_generated_without_a_dataset_repo() -> None:
-    experience = gen_dataset(buffer_size=N_STEPS)
+    experience = gen_dataset(buffer_size=N_STEPS, seed=0)
     assert len(experience.to_tensordict()) == N_STEPS  # type: ignore[attr-defined]
 
 
@@ -44,7 +44,7 @@ def test_training_data_is_generated_without_a_dataset_repo() -> None:
 def test_training_data_is_read_from_the_configured_dataset(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("HF_DATASET_REPO", raising=False)
     dataset_file = tmp_path.joinpath("experience.pt")
-    torch.save(gen_dataset(buffer_size=N_STEPS + 1), dataset_file)
+    torch.save(gen_dataset(buffer_size=N_STEPS + 1, seed=0), dataset_file)
     monkeypatch.setenv("HF_DATASET_REPO", "someone/datasets")
     requested: list[tuple[str, str]] = []
 
