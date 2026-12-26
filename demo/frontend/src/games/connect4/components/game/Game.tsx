@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { IonProgressBar } from '@ionic/react';
 import PLAYER1DISK from "../../../../../resources/connect4/player-1-disk.svg";
 import PLAYER2DISK from "../../../../../resources/connect4/player-2-disk.svg";
@@ -41,10 +41,22 @@ const rowOffset = 13.9
 const topOffset = 4
 const colOffset = 14.8
 const human_player = 1;
-const bot_player = 2;
 const PROGRESS_POLL_MS = 100;
+const BUSY_RETRY_MS = 500;
+const HTTP_CONFLICT = 409;
 const apiUrl = import.meta.env.VITE_API_URL; // "https://c-gohlke-litrl-api.hf.space" or "http://0.0.0.0:7860"
 const GAME_ID_KEY = "litrl-connect-four-game-id";
+
+enum Player {
+  Human = "human",
+  Bot = "bot",
+}
+
+interface GameState {
+  grid: number[][][];
+  outcome: number | null; // the visitor's, in [-1, 1] (loss, draw, win); null until the game is over
+  turn: Player | null; // who moves next; null once the game is over
+}
 
 // Each browser tab plays its own game: the backend keeps one board per id.
 function getGameId(): string {
@@ -58,7 +70,17 @@ function getGameId(): string {
 
 const gameApi = axios.create({ headers: { "X-Game-Id": getGameId() } });
 
-async function reset(setGrid: any, setOutcome: any, setPlayerTurn: any): Promise<void> {//TODO  remove any
+// The game as the server holds it, or null when the server cannot be reached.
+async function observe(): Promise<GameState | null> {
+  try {
+    return (await gameApi.get(apiUrl + "/connect_four/observe")).data;
+  } catch (error) {
+    console.warn("could not read the game", error);
+    return null;
+  }
+}
+
+async function reset(applyState: (state: GameState) => void): Promise<void> {
   let res;
   try {
     res = await gameApi.get(apiUrl + "/connect_four/reset");
@@ -66,22 +88,10 @@ async function reset(setGrid: any, setOutcome: any, setPlayerTurn: any): Promise
     console.warn("the game could not be restarted, the bot may still be thinking", error);
     return;
   }
-  console.log("response post action is", res);
-  setGrid(res.data["grid"]);
-  setOutcome(res.data["outcome"]);
-  setPlayerTurn(human_player)
+  applyState(res.data);
 }
 
-async function sendPlay(
-  column: number,
-  setGrid: any,
-  setOutcome: any,
-  cpuConfig: CpuConfig,
-  setPlayerTurn: any,
-  cpuProgress: number,
-  setProgress: any,
-): Promise<void> {
-  setPlayerTurn(bot_player)
+async function sendPlay(column: number, applyState: (state: GameState) => void): Promise<void> {
   let config = {
     headers: {
       "Content-Type": "application/json",
@@ -95,22 +105,30 @@ async function sendPlay(
   try {
     res = await gameApi.post(apiUrl + "/connect_four/play", "", config);
   } catch (error) {
-    console.warn("the move was refused", error);
-    setPlayerTurn(human_player); // e.g. a full column: the visitor picks another one
+    console.warn("the move was refused", error); // e.g. a full column: the visitor picks another one
+    const state = await observe();
+    if (state !== null) {
+      applyState(state);
+    }
     return;
   }
-  console.log("response post action is", res);
-  setGrid(res.data["grid"]);
-  setOutcome(res.data["outcome"]);
+  applyState(res.data);
+}
 
-  if (res.data["outcome"] === null) {
-    let config = {
-      headers: {
-        "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
-      },
-    };
-    setProgress(0);
+// Asks for the bot's move until the server no longer waits for it. Resolves to false when the bot could not play.
+async function botTurn(
+  cpuConfig: CpuConfig,
+  applyState: (state: GameState) => void,
+  setProgress: (progress: number) => void,
+): Promise<boolean> {
+  let config = {
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    },
+  };
+  setProgress(0);
+  while (true) {
     let botDone = false;
     // Turn a failure into a value, so that the polling loop below always ends.
     const botPlay = gameApi.post(
@@ -132,24 +150,41 @@ async function sendPlay(
       if (botDone) {
         break;
       }
-      try {
-        const progress = await gameApi.get(apiUrl + "/connect_four/bot_progress");
-        setProgress(progress.data);
-      } catch (error) {
-        console.warn("could not read the bot's progress", error); // the bar is cosmetic, keep waiting for the move
-      }
+      await pollProgress(setProgress);
     }
 
     const { response, error } = await botPlay;
-    if (response === null) {
-      console.error("The bot could not play. Restart the game to continue.", error);
-      setProgress(0);
-      return;
+    if (response !== null) {
+      applyState(response.data);
+      setProgress(1);
+      return true;
     }
-    setGrid(response.data["grid"]);
-    setOutcome(response.data["outcome"]);
-    setPlayerTurn(human_player);
-    setProgress(1);
+    const state = await observe();
+    if (state === null) {
+      console.error("The bot could not play.", error);
+      return false;
+    }
+    applyState(state);
+    if (state.turn !== Player.Bot) {
+      setProgress(1);
+      return true;
+    }
+    if (!(axios.isAxiosError(error) && error.response?.status === HTTP_CONFLICT)) {
+      console.error("The bot could not play.", error);
+      return false;
+    }
+    // The server is still searching for a request sent before the page was reloaded: show its progress and ask again.
+    await new Promise((r) => setTimeout(r, BUSY_RETRY_MS));
+    await pollProgress(setProgress);
+  }
+}
+
+async function pollProgress(setProgress: (progress: number) => void): Promise<void> {
+  try {
+    const progress = await gameApi.get(apiUrl + "/connect_four/bot_progress");
+    setProgress(progress.data);
+  } catch (error) {
+    console.warn("could not read the bot's progress", error); // the bar is cosmetic, keep waiting for the move
   }
 }
 
@@ -243,17 +278,38 @@ const Game = () => {
   const [hover, setHover] = useState<null | number>(null);
   const [grid, setGrid] = useState<null | number[][][]>(null);
   const [outcome, setOutcome] = useState<null | number>(null);
-  const [playerTurn, setPlayerTurn] = useState<number>(1);
+  const [turn, setTurn] = useState<null | Player>(null);
+  const [botFailed, setBotFailed] = useState(false);
   const [cpuProgress, setCpuProgress] = useState(0);
   const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>(DEFAULT_CPU_CONFIG);
+  const playRequested = useRef(false);
+  const botRequested = useRef(false);
+
+  function applyState(state: GameState) {
+    setGrid(state.grid);
+    setOutcome(state.outcome);
+    setTurn(state.turn);
+    setBotFailed(false);
+  }
 
   useEffect(() => {
-    gameApi.get(apiUrl + "/connect_four/observe").then((res) => {
-      console.log("observation response is", res);
-      setGrid(res.data["grid"]);
-      setOutcome(res.data["outcome"]);
+    observe().then((state) => {
+      if (state !== null) {
+        applyState(state);
+      }
     });
   }, []); // <-- empty dependency array, calls only once
+
+  useEffect(() => {
+    if (turn !== Player.Bot || botFailed || botRequested.current) {
+      return;
+    }
+    botRequested.current = true;
+    botTurn(cpuConfig, applyState, setCpuProgress).then((played) => {
+      botRequested.current = false;
+      setBotFailed(!played);
+    });
+  }, [turn, botFailed]);
 
   return (
     <>
@@ -266,12 +322,23 @@ const Game = () => {
           </IonCol>
           <IonCol>
             <IonButton id="restart-game" expand="block" style={{maxWidth: "80%", margin: "auto"}} onClick={() => {
-              reset(setGrid, setOutcome, setPlayerTurn);
+              reset(applyState);
             }}>
               Restart
             </IonButton>
           </IonCol>
         </IonRow>
+        {botFailed && (
+          <IonRow>
+            <IonCol>
+              <IonButton id="retry-bot" color="warning" expand="block" style={{maxWidth: "80%", margin: "auto"}} onClick={() => {
+                setBotFailed(false);
+              }}>
+                The bot could not play. Retry
+              </IonButton>
+            </IonCol>
+          </IonRow>
+        )}
       </IonGrid>
       <div className="grid-stack">
         <IonProgressBar value={cpuProgress}></IonProgressBar>
@@ -287,20 +354,18 @@ const Game = () => {
               width: colOffset + "%"
             }}
             onMouseLeave={()=>setHover(null)}
-            onMouseOver={() => (playerTurn === human_player) && setHover(index)}
+            onMouseOver={() => (turn === Player.Human) && setHover(index)}
             onClick={() => {
-              if (outcome !== null) {
-                console.log("Game is done");
-              } else if (playerTurn !== human_player){
-                console.log("Opponent's turn to play");
-              }else {
-                sendPlay(index, setGrid, setOutcome, cpuConfig, setPlayerTurn, cpuProgress, setCpuProgress);
+              if (turn !== Player.Human || playRequested.current) {
+                return;
               }
+              playRequested.current = true;
+              sendPlay(index, applyState).finally(() => { playRequested.current = false; });
             }}
           >
           </svg>
         ))}
-        {outcome === null && (playerTurn === human_player) && hoverMark(human_player, hover)}
+        {(turn === Player.Human) && hoverMark(human_player, hover)}
         <>
         {setDisks(grid)}
         </>
