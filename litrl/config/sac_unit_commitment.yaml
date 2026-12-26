@@ -21,7 +21,7 @@ model:
     n_hidden_layers: 2
     epsilon: 0
     tau: 0.005
-    target_entropy_scale: 0.6 # entropy target as a fraction of the maximum, log(n_actions)
+    target_entropy_scale: 0.3 # entropy target as a fraction of the maximum, log(n_actions)
     val_episodes: 10 # episodes per validation
     buffer:
       batch_size: 256
