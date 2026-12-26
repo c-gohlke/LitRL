@@ -4,7 +4,7 @@ import sys
 from collections import OrderedDict
 from functools import cache
 from threading import Lock
-from typing import TYPE_CHECKING, Any, Generator, Union
+from typing import TYPE_CHECKING, Any, Generator
 
 if sys.version_info[:2] >= (3, 11):
     from typing import Annotated
@@ -133,7 +133,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
 
     @app.get(path="/get_huggingface_video")
     def endpoint_get_huggingface_video(
-        env_id: Union[GymId, PettingZooId],  # noqa: UP007
+        env_id: GymId | PettingZooId,
         hf_client: Annotated[HuggingFaceClient, Depends(dependency=get_hf_client)],
     ) -> StreamingResponse:
         return stream_mp4(mp4_path=hf_client.mp4_paths[env_id])

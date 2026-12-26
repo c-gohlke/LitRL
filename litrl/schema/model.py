@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Generic, List, Optional, Type, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, List, Type, TypeVar
 
 if TYPE_CHECKING:
     from typing_extensions import Self
@@ -37,7 +37,7 @@ class ModelConfigSchema(Generic[EnvType]):
     buffer: BufferSchema
     network: NetworkType
     val_episodes: PositiveInt  # episodes per validation; their mean reward picks the best checkpoint
-    warm_start_steps: Optional[int] = None  # noqa: UP007
+    warm_start_steps: int | None = None
 
     @field_validator("lr")
     @classmethod
@@ -66,7 +66,7 @@ class MultiagentConfigSchema(SacConfigSchema[EnvType]):
 @pydantic_dataclass(frozen=True, kw_only=True, config=ConfigDict(extra="forbid"))
 class AlphaGoConfigSchema(ModelConfigSchema[EnvType]):
     # Path of an MCTS dataset in the HF_DATASET_REPO repository to train on; None generates a dataset.
-    dataset: Optional[str]  # noqa: UP007
+    dataset: str | None
     warm_start_steps: PositiveInt  # steps of the generated dataset; not read when `dataset` is set
     # Validation plays every opponent in turn; metrics and videos carry the opponent's name.
     val_opponents: List[OpponentSchema]  # noqa: UP006

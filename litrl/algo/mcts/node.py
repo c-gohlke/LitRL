@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Generic, Optional, TypeVar
+from typing import TYPE_CHECKING, Generic, TypeVar
 
 import numpy as np
 
@@ -53,7 +53,7 @@ class Node(Generic[EdgeType], ABC):
 
     @property
     @abstractmethod
-    def parent(self) -> Optional[AnyNode]:  # noqa: UP007
+    def parent(self) -> AnyNode | None:
         raise NotImplementedError
 
     @property
