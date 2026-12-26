@@ -57,7 +57,7 @@ jobs:
         run: uv run --no-project --with huggingface-hub==2.8.0 --with pyrootutils==1.0.4 python -m scripts.huggingface.deploy_backend
       - name: Build Frontend
         run: |
-          npm install --prefix demo/frontend
+          npm ci --prefix demo/frontend
           npm run build --prefix demo/frontend
       - name: Deploy Frontend
         env:
