@@ -131,7 +131,8 @@ class RunUploader:
     def _add_results(self, results: dict[str, float], hf_results_path: str, local_name: str) -> None:
         local_path = self.run.tempdir.joinpath(local_name)
         with local_path.open("w") as file:
-            yaml.dump(results, file)
+            # Runs stay in upload order: on equal scores the one listed last is the best.
+            yaml.dump(results, file, sort_keys=False)
         self.model_operations.append(
             CommitOperationAdd(path_in_repo=hf_results_path, path_or_fileobj=str(local_path)),
         )
