@@ -6,5 +6,5 @@ class EndpointFilter(logging.Filter):
         return record.getMessage().find("/connect_four/bot_progress") == -1
 
 
-# Filter out /endpoint
+# The frontend polls the bot's progress for as long as it thinks; those requests stay out of the access log.
 logging.getLogger("uvicorn.access").addFilter(EndpointFilter())

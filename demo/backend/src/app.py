@@ -1,15 +1,9 @@
 from __future__ import annotations
 
-import sys
 from collections import OrderedDict
 from functools import cache
 from threading import Lock
-from typing import TYPE_CHECKING, Any, Generator
-
-if sys.version_info[:2] >= (3, 11):
-    from typing import Annotated
-else:
-    from typing_extensions import Annotated  # noqa: TCH002
+from typing import TYPE_CHECKING, Annotated, Any, Generator
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
