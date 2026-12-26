@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from loguru import logger
 
-from litrl.env.static_opponent import StaticOpponentEnv
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.sac.agents import SacMultiAgent, SacStochasticAgent
 from litrl.model.sac.model import Sac
@@ -13,6 +12,7 @@ from litrl.schema.model import MultiagentConfigSchema
 
 if TYPE_CHECKING:
     from litrl.common.agent import Agent
+    from litrl.env.static_opponent import StaticOpponentEnv
     from litrl.schema.env import EnvSchema
 
 EnvType = SingleAgentEnv[Any, Any]
@@ -20,6 +20,8 @@ OPPONENT_ACTOR = "opponent_actor"  # checkpoint key of the self-play opponent's 
 
 
 class MaSac(Sac[MultiagentConfigSchema[EnvType]]):
+    env: StaticOpponentEnv[Any, Any]  # type: ignore[assignment]  # Sac types it as any single-agent env
+
     def __init__(
         self,
         cfg: MultiagentConfigSchema[EnvType],
@@ -27,10 +29,10 @@ class MaSac(Sac[MultiagentConfigSchema[EnvType]]):
     ) -> None:
         super().__init__(cfg, env_cfg)
 
-    def get_opponent(self, env: EnvType) -> Agent[Any, Any]:
-        return cast(StaticOpponentEnv[Any, Any], env).opponent
+    def get_opponent(self, env: StaticOpponentEnv[Any, Any]) -> Agent[Any, Any]:
+        return env.opponent
 
-    def update_actor(self, env: EnvType) -> None:
+    def update_actor(self, env: StaticOpponentEnv[Any, Any]) -> None:
         opponent = self.get_opponent(env)
         if isinstance(opponent, SacMultiAgent):
             logger.info("Updating the opponent")
@@ -38,7 +40,7 @@ class MaSac(Sac[MultiagentConfigSchema[EnvType]]):
             return
         # Any other opponent (the default is a random one) cannot take the actor, so it is replaced.
         logger.info(f"replacing opponent {opponent} with a SAC agent")
-        cast(StaticOpponentEnv[Any, Any], env).opponent = SacStochasticAgent(deepcopy(self.actor))
+        env.opponent = SacStochasticAgent(deepcopy(self.actor))
 
     def update_train_opponent_if_good_training_performance(self) -> None:
         score = self.train_reward_metric.compute()
@@ -65,7 +67,7 @@ class MaSac(Sac[MultiagentConfigSchema[EnvType]]):
         if OPPONENT_ACTOR in checkpoint:
             actor = deepcopy(self.actor)
             actor.load_state_dict(checkpoint[OPPONENT_ACTOR])
-            cast(StaticOpponentEnv[Any, Any], self.env).opponent = SacStochasticAgent(actor)
+            self.env.opponent = SacStochasticAgent(actor)
 
     def on_train_epoch_end(self) -> None:
         self.update_train_opponent_if_good_training_performance()
