@@ -39,4 +39,6 @@ def train(cfg: ConfigSchema[EnvType]) -> None:
     trainer.fit(
         model=make_model(cfg),
         ckpt_path=str(load_path) if load_path is not None else None,
+        # The checkpoint is one of our own runs; it holds the pickled config next to the weights.
+        weights_only=False,
     )
