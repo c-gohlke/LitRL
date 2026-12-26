@@ -127,6 +127,7 @@ directory = "reports/junit/report.html"
 strict = true
 namespace_packages = true
 explicit_package_bases = true
+mypy_path = ["demo/backend"]  # the backend imports its own modules as `src.*`
 exclude = ["build", ".venv", "node_modules"]
 disallow_untyped_calls = false
 disallow_untyped_decorators = false
