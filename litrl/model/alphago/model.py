@@ -12,12 +12,9 @@ from huggingface_hub import hf_hub_download
 from torchrl.data import LazyMemmapStorage
 from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 
-from litrl.algo.mcts.agent import MCTSAgent
-from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
-from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.common.dummy_loader import DummyLoader
 from litrl.common.huggingface import DATASET_REPO_TYPE
-from litrl.env.make import make_env
+from litrl.env.make import make_env, make_opponent
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
@@ -31,6 +28,7 @@ if TYPE_CHECKING:
     from tensordict import TensorDictBase
     from torch.utils.data import DataLoader
 
+    from litrl.common.agent import Agent
     from litrl.schema.env import EnvSchema
 
 ObsType = npt.NDArray[np.float64]
@@ -59,10 +57,8 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
         self.actor_criterion = torch.nn.CrossEntropyLoss()
         self.critic_criterion = torch.nn.MSELoss()
         self.opponents: dict[str, Agent[Any, int]] = {
-            f"mcts_{simulations}": MCTSAgent(MCTSConfigBuilder().set_simulations(simulations).build())
-            for simulations in [10]  # , 25, 50, 100, 250, 500]
+            opponent.name: make_opponent(opponent) for opponent in self.cfg.val_opponents
         }
-        self.opponents["random"] = RandomMultiAgent()
         action_space = self.val_env.action_space
         obs_space = self.val_env.observation_space
         if not isinstance(action_space, Discrete):
@@ -113,7 +109,7 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
 
     def train_dataloader(self) -> DataLoader[Experience]:
         if self.cfg.dataset is None:
-            experience = gen_dataset(buffer_size=self.cfg.warm_start_steps or 10_000)
+            experience = gen_dataset(buffer_size=self.cfg.warm_start_steps)
         else:
             experience = self._published_experience(self.cfg.dataset)
 

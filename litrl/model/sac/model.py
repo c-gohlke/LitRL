@@ -56,42 +56,39 @@ def init_module(
     network: NetworkType,
 ) -> nn.Sequential:
     """Build the network the config asks for: `mlp` on the flattened observation, `cnn` on stacked frames."""
+    layers: list[nn.Module]
     if network is NetworkType.MLP:
         layers = [
             nn.Linear(math.prod(observation_shape), hidden_size),
             nn.ReLU(),
         ]
-        for _ in range(n_hidden_layers):
-            layers.extend(
-                [
-                    nn.Linear(hidden_size, hidden_size),
-                    nn.ReLU(),
-                ],
-            )
-        layers.append(nn.Linear(hidden_size, int(n_actions)))
-        return nn.Sequential(
-            *layers,
+    else:
+        conv = nn.Sequential(
+            nn.Conv2d(observation_shape[0], 32, kernel_size=8, stride=4),
+            nn.ReLU(),
+            nn.Conv2d(32, 64, kernel_size=4, stride=2),
+            nn.ReLU(),
+            nn.Conv2d(64, 64, kernel_size=3, stride=1),
+            nn.Flatten(),
         )
-
-    conv = nn.Sequential(
-        nn.Conv2d(observation_shape[0], 32, kernel_size=8, stride=4),
-        nn.ReLU(),
-        nn.Conv2d(32, 64, kernel_size=4, stride=2),
-        nn.ReLU(),
-        nn.Conv2d(64, 64, kernel_size=3, stride=1),
-        nn.Flatten(),
-    )
-    with torch.inference_mode():
-        output_dim = conv(torch.zeros(1, *observation_shape)).shape[1]
-
-    fc1 = nn.Linear(output_dim, 512)
-    fc_q = nn.Linear(512, int(n_actions))
+        with torch.inference_mode():
+            output_dim = conv(torch.zeros(1, *observation_shape)).shape[1]
+        layers = [
+            conv,
+            nn.ReLU(),
+            nn.Linear(output_dim, hidden_size),
+            nn.ReLU(),
+        ]
+    for _ in range(n_hidden_layers):
+        layers.extend(
+            [
+                nn.Linear(hidden_size, hidden_size),
+                nn.ReLU(),
+            ],
+        )
+    layers.append(nn.Linear(hidden_size, int(n_actions)))
     return nn.Sequential(
-        conv,
-        nn.ReLU(),
-        fc1,
-        nn.ReLU(),
-        fc_q,
+        *layers,
     )
 
 
@@ -208,6 +205,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.np_random = np.random.default_rng(self.cfg.seed)
         torch.manual_seed(self.cfg.seed)
         self.env.reset(seed=self.cfg.seed)
+        # Resetting an env does not seed its action space, which the warm start samples from.
+        self.env.action_space.seed(self.cfg.seed)
         self.val_env.reset(
             seed=self.cfg.seed + 1,
         )  # seeds should be different for train and val

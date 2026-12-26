@@ -43,6 +43,13 @@ def test_best_run_is_the_one_with_the_highest_score(tmp_path: Path, monkeypatch:
     assert best_run_id("ConnectFour-v3", ModelId.MASAC) == "best-run"
 
 
+def test_newest_run_is_the_best_of_equal_scores(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    results_path = tmp_path.joinpath("results.yaml")
+    results_path.write_text("older-run: 1.0\nworse-run: 0.5\nnewer-run: 1.0\n")
+    serve(monkeypatch, {"models/ConnectFour-v3/MaSac/results.yaml": results_path})
+    assert best_run_id("ConnectFour-v3", ModelId.MASAC) == "newer-run"
+
+
 def test_published_masac_run_loads_with_its_checkpoint_weights(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     callback = HuggingfaceCallback(upload_model=False, upload_dataset=False, local_path=tmp_path)
     trainer = Trainer(

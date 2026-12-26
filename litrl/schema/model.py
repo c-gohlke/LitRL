@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Generic, Optional, Type, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, List, Optional, Type, TypeVar
 
 if TYPE_CHECKING:
     from typing_extensions import Self
@@ -12,6 +12,7 @@ from pydantic import ConfigDict, PositiveInt, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from litrl.env.typing import EnvType
+from litrl.schema.agent import OpponentSchema  # noqa: TCH001
 
 
 class NetworkType(Enum):
@@ -66,6 +67,9 @@ class MultiagentConfigSchema(SacConfigSchema[EnvType]):
 class AlphaGoConfigSchema(ModelConfigSchema[EnvType]):
     # Path of an MCTS dataset in the HF_DATASET_REPO repository to train on; None generates a dataset.
     dataset: Optional[str]  # noqa: UP007
+    warm_start_steps: PositiveInt  # steps of the generated dataset; not read when `dataset` is set
+    # Validation plays every opponent in turn; metrics and videos carry the opponent's name.
+    val_opponents: List[OpponentSchema]  # noqa: UP006
 
 
 AnyModelConfigSchema = Union[

@@ -83,9 +83,7 @@ def make(
     return env
 
 
-def make_opponent(cfg: OpponentSchema | None) -> Agent[Any, Any] | None:
-    if cfg is None:
-        return None
+def make_opponent(cfg: OpponentSchema) -> Agent[Any, Any]:
     match cfg.agent:
         case OpponentAgent.RANDOM:
             return RandomMultiAgent()
@@ -95,10 +93,11 @@ def make_opponent(cfg: OpponentSchema | None) -> Agent[Any, Any] | None:
 
 def make_env(cfg: EnvSchema, *, val: bool) -> SingleAgentEnv[Any, Any]:
     """Create the env to train on, or the one to validate on."""
+    opponent = cfg.val_opponent if val else cfg.opponent
     env = make(
         cfg.id,
         val=val,
-        opponent=make_opponent(cfg.val_opponent if val else cfg.opponent),
+        opponent=None if opponent is None else make_opponent(opponent),
         render_each_n_episodes=cfg.render_each_n_episodes,
     )
     return cast(SingleAgentEnv[Any, Any], env)
