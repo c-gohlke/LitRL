@@ -4,6 +4,8 @@ from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.env.connect_four import ConnectFour
 
+SEED = 123
+
 
 class TestPlayGoodActions:
     @pytest.mark.parametrize(
@@ -17,7 +19,7 @@ class TestPlayGoodActions:
         simulations: int,
         expected_action: int,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         action = mcts.get_action()
         assert mcts.root.edges[action].reward_sum == mcts.root.edges[action].visits
@@ -34,7 +36,7 @@ class TestPlayGoodActions:
         simulations: int,
         expected_action: int,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         action = mcts.get_action()
         assert action == expected_action

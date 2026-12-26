@@ -31,10 +31,10 @@ class StaticOpponentWrapper(
     def __init__(
         self,
         env: MultiAgentEnv[Any, Any, AgentID],
-        opponent: AgentType | None = None,
+        opponent: AgentType | None,
     ) -> None:
         super().__init__(env=env)
-        self._opponent: AgentType = opponent if opponent is not None else RandomMultiAgent()  # type: ignore[assignment]
+        self._opponent = opponent
         # The seat is drawn at reset. Until then a default keeps the spaces, which are the same for both
         # seats, readable: models build their networks from them before the first reset.
         self._agent_started: bool = True
@@ -62,6 +62,12 @@ class StaticOpponentWrapper(
 
     @property
     def opponent(self) -> AgentType:
+        if self._opponent is None:
+            msg = (
+                f"{self.__class__.__name__} has no opponent: set `env.opponent` or `env.val_opponent` in the config, "
+                "pass `opponent=` to `make`, or call `set_opponent` before the first reset."
+            )
+            raise ValueError(msg)
         return self._opponent
 
     def set_opponent(self, opponent: AgentType) -> None:
@@ -91,7 +97,7 @@ class StaticOpponentWrapper(
         opponent_step: bool = True,
     ) -> tuple[ObsType, float, bool, bool, MaskedInfo[Any]]:
         super().step(action)
-        self._opponent.on_step(self.unwrapped, action)  # type: ignore[arg-type]
+        self.opponent.on_step(self.unwrapped, action)  # type: ignore[arg-type]
         terminated = self.terminations[self._agent_name]
         truncated = self.truncations[self._agent_name]
         if not (terminated or truncated) and opponent_step:
@@ -110,9 +116,9 @@ class StaticOpponentWrapper(
         )
 
     def _opponent_step(self) -> None:
-        action = self._opponent.get_action(self.unwrapped)  # type: ignore[arg-type]
+        action = self.opponent.get_action(self.unwrapped)  # type: ignore[arg-type]
         super().step(action)
-        self._opponent.on_step(self.unwrapped, action)  # type: ignore[arg-type]
+        self.opponent.on_step(self.unwrapped, action)  # type: ignore[arg-type]
         if self.render_mode is not None:
             self.render()
 
@@ -125,7 +131,7 @@ class StaticOpponentWrapper(
             self._np_random = np.random.default_rng(seed)
 
         super().reset(seed=seed, options=options)
-        self._opponent.on_reset(self.unwrapped)  # type: ignore[arg-type]
+        self.opponent.on_reset(self.unwrapped)  # type: ignore[arg-type]
         self._agent_started = bool(self._np_random.choice([True, False]))
         if seed is not None:
             self.env.action_space(self._agent_name).seed(seed)

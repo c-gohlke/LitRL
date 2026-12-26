@@ -7,6 +7,8 @@ from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
 from litrl.algo.mcts.select import VanillaSelection
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
 
+SEED = 123
+
 
 @pytest.fixture()
 def simulations() -> int:
@@ -15,7 +17,7 @@ def simulations() -> int:
 
 @pytest.fixture()
 def mcts_config(simulations: int) -> MCTSConfig:
-    return MCTSConfigBuilder().set_simulations(simulations).build()
+    return MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
 
 
 @pytest.fixture()

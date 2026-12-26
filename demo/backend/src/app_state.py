@@ -21,6 +21,7 @@ from litrl.model.typing import ModelId
 from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
 
 DEFAULT_SIMULATIONS = 50
+ROLLOUT_SEED = 123  # every MCTS bot draws its random rollouts from the same stream
 VISITOR: ConnectFourAgentID = "player_0"  # the visitor opens every game, the bot replies
 
 
@@ -58,7 +59,7 @@ class AppState:
     def create_rollout(self, rollout_policy: RolloutPolicy) -> Agent[Any, Any]:
         if rollout_policy == RolloutPolicy.SAC:
             return best_sac_agent()
-        return RandomMultiAgent(np.random.default_rng(seed=123))
+        return RandomMultiAgent(np.random.default_rng(seed=ROLLOUT_SEED))
 
     def can_reuse_mcts_computations(self, cpu_config: CpuConfig) -> bool:
         return (

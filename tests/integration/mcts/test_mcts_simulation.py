@@ -7,11 +7,18 @@ from litrl.algo.mcts.rollout import HardcodedRolloutAgent, VanillaRollout
 from litrl.algo.mcts.select import HardcodedSelectionStrategy
 from litrl.env.connect_four import ConnectFour
 
+SEED = 123
+
 
 class TestMCTS:
     @pytest.mark.parametrize("connect_four", ["board34_p0"], indirect=True)
     def test_mcts_winning_select(self, connect_four: ConnectFour) -> None:
-        mcts_config = MCTSConfigBuilder().set_selection_strategy(HardcodedSelectionStrategy(actions=iter([3]))).build()
+        mcts_config = (
+            MCTSConfigBuilder()
+            .set_seed(SEED)
+            .set_selection_strategy(HardcodedSelectionStrategy(actions=iter([3])))
+            .build()
+        )
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.simulate()
         assert mcts.root.visits == 1
@@ -22,7 +29,10 @@ class TestMCTS:
     @pytest.mark.parametrize("connect_four", ["board34_p0"], indirect=True)
     def test_mcts_losing_select(self, connect_four: ConnectFour) -> None:
         mcts_config = (
-            MCTSConfigBuilder().set_selection_strategy(HardcodedSelectionStrategy(actions=iter([2, 4]))).build()
+            MCTSConfigBuilder()
+            .set_seed(SEED)
+            .set_selection_strategy(HardcodedSelectionStrategy(actions=iter([2, 4])))
+            .build()
         )
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.simulate()
@@ -65,7 +75,7 @@ class TestMCTS:
         connect_four: ConnectFour,
         simulations: int = 3,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.get_action()
         assert mcts.root.visits == simulations
@@ -76,7 +86,7 @@ class TestMCTS:
         connect_four: ConnectFour,
         simulations: int = 50,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.get_action()
         assert mcts.root.visits == simulations
@@ -86,7 +96,7 @@ class TestMCTS:
         connect_four: ConnectFour,
         simulations: int = 50,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         agent = MCTSAgent(mcts_config)
         action = agent.get_action(connect_four)
         agent.step(connect_four, action)
@@ -103,7 +113,7 @@ class TestMCTS:
         simulations: int = 20,
     ) -> None:
         """After a reset the rewards must be scored for the player to move at the game root again."""
-        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         agent = MCTSAgent(mcts_config)
         for _ in range(n_steps):
             agent.step(connect_four, agent.get_action(connect_four))

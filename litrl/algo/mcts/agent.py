@@ -5,24 +5,22 @@ from typing import TYPE_CHECKING
 from loguru import logger
 
 from litrl.algo.mcts.mcts import MCTS
-from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
 from litrl.algo.mcts.typing import MultiAgentMctsEnv
 from litrl.common.agent import Agent
 from litrl.env.connect_four import ConnectFour
 
 if TYPE_CHECKING:
+    from litrl.algo.mcts.mcts_config import MCTSConfig
     from litrl.algo.mcts.node import Root
 
 
 class MCTSAgent(Agent[MultiAgentMctsEnv, int]):
     def __init__(
         self,
-        cfg: MCTSConfig | None = None,
+        cfg: MCTSConfig,
         *,
         prompt_action: bool = False,
     ) -> None:
-        if cfg is None:
-            cfg = MCTSConfigBuilder().build()
         super().__init__()
         self._cfg = cfg
         self._prompt_action = prompt_action

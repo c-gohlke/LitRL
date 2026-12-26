@@ -5,18 +5,16 @@ from typing import TYPE_CHECKING
 from litrl.algo.mcts.node import Root
 
 if TYPE_CHECKING:
+    from litrl.algo.mcts.mcts_config import MCTSConfig
     from litrl.algo.mcts.typing import MultiAgentMctsEnv
-
-from litrl.algo.mcts.mcts_config import MCTSConfig, MCTSConfigBuilder
 
 
 class MCTS:
     def __init__(
         self,
         env: MultiAgentMctsEnv,
-        cfg: MCTSConfig | None = None,
+        cfg: MCTSConfig,
     ) -> None:
-        cfg = cfg if cfg is not None else MCTSConfigBuilder().build()
         self.cfg = cfg
         self.root = Root(env)
         self.cfg.expansion_strategy.expand(self.root.env, self.root)
