@@ -87,8 +87,10 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         action: int,
         app_state: Annotated[AppState, Depends(dependency=exclusive_game)],
     ) -> GridResponseType:
+        if not app_state.is_humans_turn():
+            raise HTTPException(status.HTTP_409_CONFLICT, "it is the bot's turn")
         if not app_state.is_legal(action):
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"column {action} cannot be played")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"column {action} cannot be played")
         return app_state.step(action)
 
     @app.get(path="/connect_four/observe", response_model=GridResponseType)
@@ -102,6 +104,8 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         cpu_config: CpuConfig,
         app_state: Annotated[AppState, Depends(dependency=exclusive_game)],
     ) -> BotResponseType:
+        if app_state.is_humans_turn():
+            raise HTTPException(status.HTTP_409_CONFLICT, "it is the human's turn")
         app_state.set_config(cpu_config)
         action = app_state.get_action()
         response = app_state.step(action)
@@ -143,7 +147,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         logger.error(f"{request}: {exc}")
         exc_str = str(exc).replace("\n", " ").replace("   ", " ")
         content = {"status_code": 10422, "message": exc_str, "data": None}
-        return JSONResponse(content=content, status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        return JSONResponse(content=content, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
 
     app.add_middleware(
         middleware_class=CORSMiddleware,

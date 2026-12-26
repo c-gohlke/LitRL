@@ -8,7 +8,7 @@ import numpy as np
 from loguru import logger
 
 if TYPE_CHECKING:
-    from litrl.env.connect_four import ConnectFour
+    from litrl.env.connect_four import ConnectFour, ConnectFourAgentID
 
 from litrl import make_multiagent
 from litrl.algo.mcts.agent import MCTSAgent
@@ -41,6 +41,7 @@ class AppState:
         self.env = make_multiagent(id="ConnectFour-v3", render_mode="rgb_array")
         self.env.reset(seed=123)
         self.lock = Lock()  # held while a move or a restart changes the game
+        self.human: ConnectFourAgentID = "player_0"  # the visitor opens every game, the bot replies
 
         self.cpu_config: CpuConfig = CpuConfig(agent_type=AgentType.MCTS, simulations=500)
         self.set_agent(self.cpu_config)  # TODO in properties setter.
@@ -96,6 +97,9 @@ class AppState:
         if self.agent is None:
             raise ValueError
         return self.agent.get_action(env=self.env)
+
+    def is_humans_turn(self) -> bool:
+        return self.env.agent_selection == self.human
 
     def is_legal(self, action: int) -> bool:
         mask = self.env.observe(self.env.agent_selection)["action_mask"]
