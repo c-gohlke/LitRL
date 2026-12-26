@@ -46,6 +46,7 @@ const BUSY_RETRY_MS = 500;
 const HTTP_CONFLICT = 409;
 const apiUrl = import.meta.env.VITE_API_URL; // "https://c-gohlke-litrl-api.hf.space" or "http://0.0.0.0:7860"
 const GAME_ID_KEY = "litrl-connect-four-game-id";
+const CPU_CONFIG_KEY = "litrl-connect-four-cpu-config";
 
 enum Player {
   Human = "human",
@@ -66,6 +67,12 @@ function getGameId(): string {
     sessionStorage.setItem(GAME_ID_KEY, gameId);
   }
   return gameId;
+}
+
+// The opponent settings live as long as the game id, so a reloaded page keeps playing against the same bot.
+function storedCpuConfig(): CpuConfig {
+  const stored = sessionStorage.getItem(CPU_CONFIG_KEY);
+  return stored === null ? DEFAULT_CPU_CONFIG : JSON.parse(stored);
 }
 
 const gameApi = axios.create({ headers: { "X-Game-Id": getGameId() } });
@@ -173,18 +180,27 @@ async function botTurn(
       console.error("The bot could not play.", error);
       return false;
     }
-    // The server is still searching for a request sent before the page was reloaded: show its progress and ask again.
-    await new Promise((r) => setTimeout(r, BUSY_RETRY_MS));
-    await pollProgress(setProgress);
+    // The server is still searching for a request sent before the page was reloaded: follow its progress, and ask
+    // again once the progress stands still, which is when that search has ended.
+    let previous: number | null;
+    let progress = await pollProgress(setProgress);
+    do {
+      previous = progress;
+      await new Promise((r) => setTimeout(r, BUSY_RETRY_MS));
+      progress = await pollProgress(setProgress);
+    } while (progress !== previous);
   }
 }
 
-async function pollProgress(setProgress: (progress: number) => void): Promise<void> {
+// The search's progress as the server reports it, or null when it could not be read.
+async function pollProgress(setProgress: (progress: number) => void): Promise<number | null> {
   try {
     const progress = await gameApi.get(apiUrl + "/connect_four/bot_progress");
     setProgress(progress.data);
+    return progress.data;
   } catch (error) {
     console.warn("could not read the bot's progress", error); // the bar is cosmetic, keep waiting for the move
+    return null;
   }
 }
 
@@ -281,7 +297,7 @@ const Game = () => {
   const [turn, setTurn] = useState<null | Player>(null);
   const [botFailed, setBotFailed] = useState(false);
   const [cpuProgress, setCpuProgress] = useState(0);
-  const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>(DEFAULT_CPU_CONFIG);
+  const [cpuConfig, setCpuConfig] = React.useState<CpuConfig>(storedCpuConfig);
   const playRequested = useRef(false);
   const botRequested = useRef(false);
 
@@ -291,6 +307,10 @@ const Game = () => {
     setTurn(state.turn);
     setBotFailed(false);
   }
+
+  useEffect(() => {
+    sessionStorage.setItem(CPU_CONFIG_KEY, JSON.stringify(cpuConfig));
+  }, [cpuConfig]);
 
   useEffect(() => {
     observe().then((state) => {
