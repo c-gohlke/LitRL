@@ -208,6 +208,8 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.np_random = np.random.default_rng(self.cfg.seed)
         torch.manual_seed(self.cfg.seed)
         self.env.reset(seed=self.cfg.seed)
+        # Resetting an env does not seed its action space, which the warm start samples from.
+        self.env.action_space.seed(self.cfg.seed)
         self.val_env.reset(
             seed=self.cfg.seed + 1,
         )  # seeds should be different for train and val
