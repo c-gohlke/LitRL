@@ -10,5 +10,5 @@ N_DATASETS = 20
 if __name__ == "__main__":
     logger.remove()
     logger.add(sys.stdout, level="INFO")
-    for _ in range(N_DATASETS):
-        gen_dataset()
+    for dataset in range(N_DATASETS):
+        gen_dataset(seed=2 * dataset)  # a dataset uses its seed and the next one

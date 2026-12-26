@@ -21,6 +21,7 @@ from litrl.model.typing import ModelId
 from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
 
 DEFAULT_SIMULATIONS = 50
+VISITOR: ConnectFourAgentID = "player_0"  # the visitor opens every game, the bot replies
 
 
 @cache
@@ -121,9 +122,10 @@ class AppState:
 
     def observe(self) -> None:
         obs = self.env.observe("player_1")
+        done = bool(
+            self.env.terminations[self.env.agent_selection] or self.env.truncations[self.env.agent_selection],
+        )  # TODO why needed?
         return GridResponseType(  # type: ignore[no-any-return]
             grid=obs["observation"].tolist(),
-            done=bool(
-                self.env.terminations[self.env.agent_selection] or self.env.truncations[self.env.agent_selection],
-            ),  # TODO why needed?
+            outcome=float(self.env.rewards[VISITOR]) if done else None,
         )

@@ -47,7 +47,7 @@ class TestMCTS:
         response = client.post("connect_four/bot_play", json=mcts_cpu_config.model_dump(mode="json"))
         assert response.status_code == 200
         assert response.json()["action"] == expected_action
-        assert response.json()["done"]
+        assert response.json()["outcome"] is not None
 
     @pytest.mark.parametrize(
         ("connect_four", "winning_action"),
@@ -66,7 +66,7 @@ class TestMCTS:
         app_state.human = connect_four.agent_selection
         response = client.post("connect_four/play", params={"action": winning_action})
         assert response.status_code == 200
-        assert response.json()["done"]
+        assert response.json()["outcome"] is not None
         assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
         assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
 
@@ -93,7 +93,7 @@ class TestMCTS:
             human_action = int(np_random.choice(np.where(valid_actions)[0]))
             response = client.post("connect_four/play", params={"action": human_action})
             assert response.status_code == 200
-            done = response.json()["done"]
+            done = response.json()["outcome"] is not None
             assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
             assert np.count_nonzero(connect_four.board) == turns
 
@@ -102,7 +102,7 @@ class TestMCTS:
                 turns += 1
                 response = client.post("connect_four/bot_play", json=mcts_cpu_config.model_dump(mode="json"))
                 assert response.status_code == 200
-                done = response.json()["done"]
+                done = response.json()["outcome"] is not None
                 assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
                 assert np.count_nonzero(connect_four.board) == turns
                 assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
@@ -126,12 +126,12 @@ class TestMCTS:
             human_action = int(np_random.choice(np.where(valid_actions)[0]))
             response = client.post("connect_four/play", params={"action": human_action})
             assert response.status_code == 200
-            done = response.json()["done"]
+            done = response.json()["outcome"] is not None
             assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
             assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
             if not done:
                 response = client.post("connect_four/bot_play", json=mcts_cpu_config.model_dump(mode="json"))
                 assert response.status_code == 200
-                done = response.json()["done"]
+                done = response.json()["outcome"] is not None
                 assert np.count_nonzero(connect_four.board) == np.count_nonzero(response.json()["grid"])
                 assert response.json()["grid"] == connect_four.observe("player_1")["observation"].tolist()
