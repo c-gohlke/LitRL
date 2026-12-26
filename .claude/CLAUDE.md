@@ -47,6 +47,22 @@ Python 3.13, `uv` only.
 Iterate fast: while working, run only the tests and linters that cover the change. CI runs the full suite and all
 five linters on every push, so push early and let it do the full run. A PR is ready once CI is green.
 
+## Pull requests
+
+The description opens with what the reviewer needs to decide: the context, the why and the problem it fixes, in a few
+bullets. Relevant but non-critical information (what was run and what was not, configs to reproduce a run, logs,
+follow-ups) goes below in foldable `<details>` sections, one per topic, each with a `<summary>` that names its content:
+
+````markdown
+<details>
+<summary>Verification</summary>
+
+- Ran: `uv run pytest tests/unit/test_replay_buffer.py`
+- Not run: the integration suite
+
+</details>
+````
+
 ## Conventions
 
 - **Value scale.** Game outcomes are in [-1, 1] everywhere. Convert as late as possible, where a formula needs
