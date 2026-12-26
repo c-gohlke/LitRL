@@ -5,7 +5,8 @@ tags: {} # MLflow tags of the run, next to its model and env
 
 env:
   id: ConnectFour-v3
-  opponent: null # AlphaGo trains on an MCTS dataset, without playing the env
+  opponent:
+    agent: random
   val_opponent: null # validation plays model.cfg.val_opponents
   render_each_n_episodes: 1
 
