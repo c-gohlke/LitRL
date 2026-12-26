@@ -43,6 +43,7 @@ InfoType = Dict[str, Any]
 # pylint: enable=duplicate-code
 
 EnvType = SingleAgentEnv[Any, np.int64]
+TRAIN_REWARD = "train_reward"  # checkpoint key of the running training reward
 
 
 ModelSchemaType = TypeVar("ModelSchemaType", bound=SacConfigSchema[EnvType])
@@ -201,6 +202,22 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.env.close()
         self.val_env.close()
         super().teardown(stage)
+
+    def on_save_checkpoint(self, checkpoint: dict[str, Any]) -> None:
+        """Save the running training reward, which torchmetrics keeps out of the module's weights."""
+        super().on_save_checkpoint(checkpoint)
+        checkpoint[TRAIN_REWARD] = {
+            "states": self.train_reward_metric.metric_state,
+            "num_vals_seen": self.train_reward_metric._num_vals_seen,  # noqa: SLF001
+        }
+
+    def on_load_checkpoint(self, checkpoint: dict[str, Any]) -> None:
+        """Take the running training reward back; a checkpoint without one leaves it empty."""
+        super().on_load_checkpoint(checkpoint)
+        if TRAIN_REWARD in checkpoint:
+            for name, value in checkpoint[TRAIN_REWARD]["states"].items():
+                setattr(self.train_reward_metric, name, value)
+            self.train_reward_metric._num_vals_seen = checkpoint[TRAIN_REWARD]["num_vals_seen"]  # noqa: SLF001
 
     def seed_all(self) -> None:
         self.np_random = np.random.default_rng(self.cfg.seed)
