@@ -43,7 +43,7 @@ def _download(filename: str) -> Path:
 
 def best_run_id(env: PettingZooId | GymId, model: ModelId) -> str:
     """Name the published run of `model` on `env` with the best score; of equal scores, the newest run."""
-    with _download(f"models/{env}/{model.value}/results.yaml").open() as file:
+    with _download(f"models/{env.value}/{model.value}/results.yaml").open() as file:
         results: dict[str, float] = yaml.safe_load(file)
     # The results list runs in upload order, and `max` keeps the first of equal scores.
     return max(reversed(results), key=lambda run_id: results[run_id])
@@ -55,7 +55,7 @@ def load(
     run_id: str,
 ) -> Any:
     """Build a published model from its configs and load its checkpoint."""
-    run_dir = f"models/{env}/{model.value}/{run_id}"
+    run_dir = f"models/{env.value}/{model.value}/{run_id}"
     model_path = _download(f"{run_dir}/model.pt")
     cfg = load_model_config(_download(f"{run_dir}/model_config.yaml"))
     env_cfg = load_env_config(_download(f"{run_dir}/env_config.yaml"))

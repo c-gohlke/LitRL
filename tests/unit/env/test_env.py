@@ -3,6 +3,7 @@ import pytest
 
 from litrl import make_multiagent
 from litrl.env.connect_four import ConnectFour
+from litrl.env.typing import PettingZooId
 
 
 class TestEnv:
@@ -36,7 +37,7 @@ class TestEnv:
 
 
 def test_copy_is_an_independent_game_at_the_same_position() -> None:
-    env = make_multiagent("ConnectFour-v3")
+    env = make_multiagent(PettingZooId.CONNECT_FOUR)
     env.reset(seed=123)
     env.step(3)
     board, mover = list(env.board), env.agent_selection

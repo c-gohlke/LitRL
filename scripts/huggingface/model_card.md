@@ -45,9 +45,10 @@ Load the best CartPole model:
 
 ```python
 from litrl.common.load import best_run_id, load
+from litrl.env.typing import GymId
 from litrl.model.typing import ModelId
 
-model = load("CartPole-v1", ModelId.SAC, best_run_id("CartPole-v1", ModelId.SAC))
+model = load(GymId.CARTPOLE, ModelId.SAC, best_run_id(GymId.CARTPOLE, ModelId.SAC))
 ```
 
 Train and upload your own with `pip install "litrl[torchrl]"`.

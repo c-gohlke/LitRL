@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 from litrl.model.alphago.model import AlphaGo
 from litrl.model.sac.masac import MaSac
 from litrl.model.sac.model import Sac
+from litrl.model.typing import ConfigModelId
 from litrl.schema.model import AlphaGoConfigSchema, MultiagentConfigSchema, SacConfigSchema
 
 if TYPE_CHECKING:
@@ -14,12 +15,12 @@ if TYPE_CHECKING:
 
 def make_model(cfg: ConfigSchema[Any]) -> LitRLModule[Any]:
     match cfg.model.id, cfg.model.cfg:
-        case "sac", SacConfigSchema() as model_cfg:
+        case ConfigModelId.SAC, SacConfigSchema() as model_cfg:
             return Sac(model_cfg, cfg.env)
-        case "masac", MultiagentConfigSchema() as model_cfg:
+        case ConfigModelId.MASAC, MultiagentConfigSchema() as model_cfg:
             return MaSac(model_cfg, cfg.env)
-        case "alphago", AlphaGoConfigSchema() as model_cfg:
+        case ConfigModelId.ALPHAGO, AlphaGoConfigSchema() as model_cfg:
             return AlphaGo(model_cfg, cfg.env)
         case _:
-            msg = f"Model {cfg.model.id} cannot be built from a {type(cfg.model.cfg).__name__}"
+            msg = f"Model {cfg.model.id.value} cannot be built from a {type(cfg.model.cfg).__name__}"
             raise TypeError(msg)

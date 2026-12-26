@@ -13,6 +13,7 @@ from lightning.pytorch.loggers import CSVLogger
 
 from litrl.common.huggingface import HuggingfaceCallback
 from litrl.common.logger import LitRLLogger
+from litrl.schema.callback import CheckpointMode
 from tests.fixtures.lightning.boring import BoringValRewardLoggingActor
 
 
@@ -25,7 +26,7 @@ def local_path() -> Path:
 @pytest.fixture(scope="class")
 def huggingface_callback(local_path: Path) -> HuggingfaceCallback:
     return HuggingfaceCallback(
-        mode="max",
+        mode=CheckpointMode.MAX,
         monitor="val_reward",
         upload_dataset=False,
         upload_model=False,
@@ -45,7 +46,7 @@ def post_training(
 ) -> tuple[BoringValRewardLoggingActor, HuggingfaceCallback]:
     boring_model = BoringValRewardLoggingActor()
     callback = HuggingfaceCallback(
-        mode="max",
+        mode=CheckpointMode.MAX,
         monitor="val_reward",
         upload_dataset=False,
         upload_model=False,

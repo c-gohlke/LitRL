@@ -14,7 +14,7 @@ from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.connect_four import ConnectFour
 from litrl.env.env import Env, GymEnv
 from litrl.env.static_opponent import StaticOpponentEnv
-from litrl.env.typing import GYM_IDS, PETTINGZOO_IDS, GymId, PettingZooId, SingleAgentEnv
+from litrl.env.typing import GymId, PettingZooId, SingleAgentEnv
 from litrl.schema.agent import OpponentAgent
 
 if TYPE_CHECKING:
@@ -28,9 +28,7 @@ def make_multiagent(
 ) -> ConnectFour:
     kwargs.pop("opponent", None)
     kwargs.pop("val", None)
-    if id not in PETTINGZOO_IDS:
-        msg = f"Unsupported multiagent environment: {id}"
-        raise NotImplementedError(msg)
+    del id
     return ConnectFour(**kwargs)
 
 
@@ -40,29 +38,26 @@ def make(
     val: bool = False,
     **kwargs: Any,
 ) -> Env[Any, Any]:
-    if id not in [*GYM_IDS, *PETTINGZOO_IDS]:
-        msg = f"Unsupported multiagent environment: {id}"
-        raise NotImplementedError(msg)
-    logger.debug(f"Creating environment: {id} with kwargs {kwargs}")
+    logger.debug(f"Creating environment: {id.value} with kwargs {kwargs}")
     render_mode = kwargs.pop("render_mode", "rgb_array") if val else kwargs.pop("render_mode", None)
     render_each_n_episodes = kwargs.pop("render_each_n_episodes", 1)
     video_each_n_episodes = render_each_n_episodes if val else None
     opponent = kwargs.pop("opponent", None)
     env: gym.Env[Any, Any]
     match id:
-        case "ConnectFour-v3":
+        case PettingZooId.CONNECT_FOUR:
             return StaticOpponentEnv(
-                make_multiagent("ConnectFour-v3", render_mode=render_mode, **kwargs),
+                make_multiagent(PettingZooId.CONNECT_FOUR, render_mode=render_mode, **kwargs),
                 opponent,
                 video_each_n_episodes,
             )
-        case "CartPole-v1":
-            env = gym.make(id="CartPole-v1", render_mode=render_mode, **kwargs)
-        case "BreakoutNoFrameskip-v4":
+        case GymId.CARTPOLE:
+            env = gym.make(id=id.value, render_mode=render_mode, **kwargs)
+        case GymId.BREAKOUT:
             # Imported here: stable-baselines3 takes seconds to import and only Atari needs it.
             from stable_baselines3.common import atari_wrappers
 
-            env = gym.make("BreakoutNoFrameskip-v4", render_mode=render_mode, **kwargs)
+            env = gym.make(id.value, render_mode=render_mode, **kwargs)
             env = atari_wrappers.NoopResetEnv(env, noop_max=30)
             env = atari_wrappers.MaxAndSkipEnv(env, skip=4)
             env = atari_wrappers.EpisodicLifeEnv(env)
@@ -72,12 +67,9 @@ def make(
             env = ResizeObservation(env, (84, 84))
             env = GrayscaleObservation(env)
             env = FrameStackObservation(env, stack_size=4)
-        case "LunarLander-v2":
+        case GymId.LUNAR_LANDER:
             # Gymnasium 1.x only ships v3; "LunarLander-v2" stays as the LitRL id (configs, model repo paths).
             env = gym.make(id="LunarLander-v3", render_mode=render_mode, **kwargs)
-        case _:
-            message = f"Unsupported environment: {id}"
-            raise ValueError(message)
     return GymEnv(env, video_each_n_episodes)
 
 

@@ -11,6 +11,7 @@ from litrl.common.huggingface import HuggingfaceCallback
 from litrl.common.load import best_run_id, load
 from litrl.common.logger import LitRLLogger
 from litrl.env.connect_four import ConnectFour
+from litrl.env.typing import PettingZooId
 from litrl.model.make import make_model
 from litrl.model.sac.agents import SacDeterministicAgent
 from litrl.model.sac.masac import MaSac
@@ -40,14 +41,14 @@ def test_best_run_is_the_one_with_the_highest_score(tmp_path: Path, monkeypatch:
     results_path = tmp_path.joinpath("results.yaml")
     results_path.write_text("worse-run: 0.5\nbest-run: 1.0\n")
     serve(monkeypatch, {"models/ConnectFour-v3/MaSac/results.yaml": results_path})
-    assert best_run_id("ConnectFour-v3", ModelId.MASAC) == "best-run"
+    assert best_run_id(PettingZooId.CONNECT_FOUR, ModelId.MASAC) == "best-run"
 
 
 def test_newest_run_is_the_best_of_equal_scores(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     results_path = tmp_path.joinpath("results.yaml")
     results_path.write_text("older-run: 1.0\nworse-run: 0.5\nnewer-run: 1.0\n")
     serve(monkeypatch, {"models/ConnectFour-v3/MaSac/results.yaml": results_path})
-    assert best_run_id("ConnectFour-v3", ModelId.MASAC) == "newer-run"
+    assert best_run_id(PettingZooId.CONNECT_FOUR, ModelId.MASAC) == "newer-run"
 
 
 def test_published_masac_run_loads_with_its_checkpoint_weights(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -76,7 +77,7 @@ def test_published_masac_run_loads_with_its_checkpoint_weights(tmp_path: Path, m
     }
     serve(monkeypatch, files)
 
-    model = load("ConnectFour-v3", ModelId.MASAC, "best-run")
+    model = load(PettingZooId.CONNECT_FOUR, ModelId.MASAC, "best-run")
 
     assert isinstance(model, MaSac)
     saved: dict[str, Any] = torch.load(callback.best_model_path, weights_only=False)["state_dict"]

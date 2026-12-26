@@ -12,6 +12,7 @@ from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfig
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import RandomMultiAgent
+from litrl.env.typing import PettingZooId
 
 N_GAMES = 4
 SIMULATIONS = 20
@@ -50,7 +51,7 @@ def test_mcts_opponent_builds_one_tree_per_game(trees_built: list[MCTS]) -> None
             simulations=SIMULATIONS, evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(SEED)))
         )
     )
-    env = make(id="ConnectFour-v3", opponent=opponent)
+    env = make(id=PettingZooId.CONNECT_FOUR, opponent=opponent)
     env.reset(seed=123)
     trees_built.clear()
     rng = np.random.default_rng(123)
@@ -66,7 +67,7 @@ def test_followed_tree_keeps_the_search_below_the_played_moves() -> None:
             simulations=SIMULATIONS, evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(SEED)))
         )
     )
-    env = make(id="ConnectFour-v3", opponent=opponent)
+    env = make(id=PettingZooId.CONNECT_FOUR, opponent=opponent)
     board: Any = env.unwrapped
     _, info = env.reset(seed=123)
     if opponent.mcts is None:  # the learner moves first: let the opponent answer once so that it has a tree

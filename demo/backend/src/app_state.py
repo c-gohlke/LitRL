@@ -16,6 +16,7 @@ from litrl.algo.mcts.mcts_config import MCTSConfig
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.common.load import best_run_id, load
+from litrl.env.typing import PettingZooId
 from litrl.model.sac.agents import SacDeterministicAgent
 from litrl.model.typing import ModelId
 from src.typing import AgentType, CpuConfig, GridResponseType, Player, RolloutPolicy
@@ -28,7 +29,7 @@ VISITOR: ConnectFourAgentID = "player_0"  # the visitor opens every game, the bo
 @cache
 def best_sac_agent() -> SacDeterministicAgent:
     """Load the best published Connect Four policy once; every game shares it, as it keeps no state between moves."""
-    model = load("ConnectFour-v3", ModelId.MASAC, best_run_id("ConnectFour-v3", ModelId.MASAC))
+    model = load(PettingZooId.CONNECT_FOUR, ModelId.MASAC, best_run_id(PettingZooId.CONNECT_FOUR, ModelId.MASAC))
     return SacDeterministicAgent(model.actor)
 
 
@@ -40,7 +41,7 @@ class AppState:
     agent: Agent[Any, int] | None = None
 
     def __init__(self) -> None:
-        self.env = make_multiagent(id="ConnectFour-v3", render_mode="rgb_array")
+        self.env = make_multiagent(id=PettingZooId.CONNECT_FOUR, render_mode="rgb_array")
         self.env.reset(seed=123)
         self.lock = Lock()  # held while a move or a restart changes the game
         self.human: ConnectFourAgentID = "player_0"  # the visitor opens every game, the bot replies

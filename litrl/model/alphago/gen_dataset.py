@@ -16,6 +16,7 @@ from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import RandomMultiAgent
 from litrl.common.huggingface import DATASET_REPO_TYPE
 from litrl.env.make import make_multiagent
+from litrl.env.typing import PettingZooId
 from litrl.model.alphago.experience import Experience
 
 
@@ -54,7 +55,7 @@ def gen_dataset(buffer_size: int, *, seed: int) -> Experience:
         MCTSConfig(simulations=50, evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(seed)))),
     )
     random_agent = RandomMultiAgent[Any, Any, Any, Any](np.random.default_rng(seed + 1))
-    env = make_multiagent("ConnectFour-v3")
+    env = make_multiagent(PettingZooId.CONNECT_FOUR)
     env.reset(seed=seed)
 
     actions = list(range(7))

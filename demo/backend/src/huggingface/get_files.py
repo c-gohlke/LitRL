@@ -5,8 +5,10 @@ from pathlib import Path
 
 import yaml
 from huggingface_hub import HfApi
+from pydantic import TypeAdapter
 
 from litrl.common.load import best_run_id
+from litrl.env.typing import GymId, PettingZooId
 from litrl.model.typing import ModelId
 from src.constants import MODEL_REPO_TYPE, RUN_VIDEO
 
@@ -26,7 +28,8 @@ def get_best(env: str) -> Path:
     with Path(local_env_results_path).open() as f:
         env_results = yaml.safe_load(f)
     best_model_type = max(env_results, key=lambda model: env_results[model])
-    best_model = best_run_id(env, ModelId(best_model_type))  # type: ignore[arg-type]  # the env is a folder name
+    env_id = TypeAdapter(GymId | PettingZooId).validate_python(env)  # the env is a folder name
+    best_model = best_run_id(env_id, ModelId(best_model_type))
     return Path(
         hf_api.hf_hub_download(
             repo_id=os.environ["HF_MODEL_REPO"],

@@ -52,7 +52,7 @@ class RunUploader:
         self.model_operations: list[CommitOperationAdd] = []
         self.dataset_operations: list[CommitOperationAdd] = []
         self.hf_api = HfApi(token=os.environ.get("HUGGINGFACE_TOKEN"))
-        env_identifier = run.env_cfg.id
+        env_identifier = run.env_cfg.id.value
         self.hf_env_dir = f"models/{env_identifier}"
         self.hf_model_dir = f"{self.hf_env_dir}/{run.model_identifier}"
         self.hf_model_run_dir = f"{self.hf_model_dir}/{run.run_id}"
