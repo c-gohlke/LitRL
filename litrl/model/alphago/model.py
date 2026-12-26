@@ -124,13 +124,6 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
             self.buffer.extend(experience.to_tensordict())  # type: ignore[attr-defined]
         return self.buffer  # type: ignore[no-any-return]
 
-    def on_load_checkpoint(self, checkpoint: dict[str, Any]) -> None:
-        """Take the dataset back from the training loop's state; a published checkpoint has none."""
-        super().on_load_checkpoint(checkpoint)
-        if "loops" in checkpoint:
-            (buffer_state,) = checkpoint["loops"]["fit_loop"]["state_dict"]["combined_loader"]
-            self.buffer.load_state_dict(buffer_state)
-
     @staticmethod
     def _published_experience(dataset: str) -> Experience:
         """Fetch an MCTS dataset from the Hugging Face dataset repository."""
