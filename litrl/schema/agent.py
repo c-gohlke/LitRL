@@ -16,11 +16,19 @@ class OpponentAgent(str, Enum):
 class RandomOpponentSchema:
     agent: Literal[OpponentAgent.RANDOM]
 
+    @property
+    def name(self) -> str:
+        return OpponentAgent.RANDOM.value
+
 
 @pydantic_dataclass(frozen=True, config=ConfigDict(extra="forbid"))
 class MCTSOpponentSchema:
     agent: Literal[OpponentAgent.MCTS]
     simulations: int
+
+    @property
+    def name(self) -> str:
+        return f"{OpponentAgent.MCTS.value}_{self.simulations}"
 
 
 OpponentSchema = Union[RandomOpponentSchema, MCTSOpponentSchema]
