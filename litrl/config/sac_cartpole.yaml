@@ -34,6 +34,7 @@ trainer:
   limit_train_batches: 5000
   logger:
     log_model: True
+    save_dir: ~/mlflow # MLflow store of the runs, shared by every checkout
   callbacks:
   - mode: max # each entry is a HuggingfaceCallback
     monitor: val_reward
