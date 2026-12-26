@@ -1,4 +1,3 @@
-import { IonButton } from "@ionic/react";
 import { motion } from "framer-motion";
 
 import "./endscreen.css";
@@ -7,7 +6,6 @@ const DISK_DROP_SECONDS = 0.5;
 
 interface EndScreenProps {
   outcome: number; // the visitor's, in [-1, 1] (loss, draw, win)
-  onPlayAgain: () => void;
 }
 
 function result(outcome: number): { title: string; detail: string } {
@@ -20,7 +18,7 @@ function result(outcome: number): { title: string; detail: string } {
   return { title: "Draw", detail: "The board is full." };
 }
 
-function EndScreen({ outcome, onPlayAgain }: EndScreenProps) {
+function EndScreen({ outcome }: EndScreenProps) {
   const { title, detail } = result(outcome);
   return (
     <motion.div
@@ -34,7 +32,6 @@ function EndScreen({ outcome, onPlayAgain }: EndScreenProps) {
       <div className="endscreen-card">
         <h2>{title}</h2>
         <p>{detail}</p>
-        <IonButton onClick={onPlayAgain}>Play again</IonButton>
       </div>
     </motion.div>
   );

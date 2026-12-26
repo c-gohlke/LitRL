@@ -304,9 +304,7 @@ const Game = () => {
         <>
         {setDisks(grid)}
         </>
-        {outcome !== null && (
-          <EndScreen outcome={outcome} onPlayAgain={() => reset(setGrid, setOutcome, setPlayerTurn)} />
-        )}
+        {outcome !== null && <EndScreen outcome={outcome} />}
         <Modal cpuConfig={cpuConfig} setCpuConfig={setCpuConfig} />
       </div>
     </>
