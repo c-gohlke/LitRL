@@ -47,7 +47,7 @@ def upload_to_huggingface(experience: Experience) -> None:
     )
 
 
-def gen_dataset(buffer_size: int = 10_000, *, seed: int) -> Experience:
+def gen_dataset(buffer_size: int, *, seed: int) -> Experience:
     """Play `buffer_size` random moves and record the MCTS statistics of each position; `seed` fixes the dataset."""
     mcts_agent = MCTSAgent(MCTSConfigBuilder().set_seed(seed).build())
     random_agent = RandomMultiAgent[Any, Any, Any, Any](np.random.default_rng(seed + 1))

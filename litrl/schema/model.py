@@ -71,6 +71,26 @@ class AlphaGoConfigSchema(ModelConfigSchema[EnvType]):
     # Validation plays every opponent in turn; metrics and videos carry the opponent's name.
     val_opponents: List[OpponentSchema]  # noqa: UP006
 
+    @field_validator("network")
+    @classmethod
+    def validate_network(cls: Type[Self], network: NetworkType) -> NetworkType:  # noqa: UP006
+        if network is not NetworkType.MLP:
+            msg = f"AlphaGo only builds an MLP, got network: {network.value}"
+            raise ValueError(msg)
+        return network
+
+    @field_validator("val_opponents")
+    @classmethod
+    def validate_val_opponents(
+        cls: Type[Self],  # noqa: UP006
+        val_opponents: List[OpponentSchema],  # noqa: UP006
+    ) -> List[OpponentSchema]:  # noqa: UP006
+        names = [opponent.name for opponent in val_opponents]
+        if len(set(names)) != len(names):
+            msg = f"'val_opponents' name the metrics and videos and must differ, got: {names}"
+            raise ValueError(msg)
+        return val_opponents
+
 
 AnyModelConfigSchema = Union[
     MultiagentConfigSchema[EnvType],
