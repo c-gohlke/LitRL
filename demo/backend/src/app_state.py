@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 from litrl import make_multiagent
 from litrl.algo.mcts.agent import MCTSAgent
-from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
+from litrl.algo.mcts.mcts_config import MCTSConfig
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.common.load import best_run_id, load
@@ -73,13 +73,10 @@ class AppState:
     def set_agent(self, cpu_config: CpuConfig) -> None:
         if cpu_config.agent_type == AgentType.MCTS:
             if not self.can_reuse_mcts_computations(cpu_config):
-                # fmt: off
-                mcts_config = (
-                    MCTSConfigBuilder()
-                    .set_simulations(cpu_config.simulations or DEFAULT_SIMULATIONS)
-                    .set_evaluation_strategy(VanillaRollout(rollout_agent=self.create_rollout(cpu_config.rollout_policy)))
-                ).build()
-                # fmt: on
+                mcts_config = MCTSConfig(
+                    simulations=cpu_config.simulations or DEFAULT_SIMULATIONS,
+                    evaluation_strategy=VanillaRollout(rollout_agent=self.create_rollout(cpu_config.rollout_policy)),
+                )
                 self.agent = MCTSAgent(cfg=mcts_config)
                 logger.debug("set_agent: MCTSAgent")
             else:
