@@ -379,13 +379,21 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         return self.env.action_space.sample(mask)  # type: ignore[no-any-return]  # the action type is not in the env's type
 
     def train_dataloader(self) -> DataLoader[Experience]:
-        logger.warning("The dataloader is not loaded from a previous checkpoint")  # TODO
-        if self.cfg.warm_start_steps is not None:
+        # A resumed run already holds the experience of its checkpoint.
+        if self.cfg.warm_start_steps is not None and len(self.buffer) == 0:
             logger.info(f"Warm start, collecting {int(self.cfg.warm_start_steps)} steps with a random policy")
             for _ in range(int(self.cfg.warm_start_steps)):
                 action = self.random_action(self.mask)
                 self.experience_step(action)
         return self.buffer  # type: ignore[no-any-return]
+
+    def on_load_checkpoint(self, checkpoint: dict[str, Any]) -> None:
+        """Take the replay buffer back from the training loop's state; a published checkpoint has none."""
+        super().on_load_checkpoint(checkpoint)
+        if "loops" in checkpoint:
+            # Lightning saves the buffer as the train dataloader, and only restores it into a run stopped mid-epoch.
+            (buffer_state,) = checkpoint["loops"]["fit_loop"]["state_dict"]["combined_loader"]
+            self.buffer.load_state_dict(buffer_state)
 
     def val_dataloader(self) -> DataLoader[Generator[None, None, None]]:
         """Return a dummy dataset that will be ignored."""
