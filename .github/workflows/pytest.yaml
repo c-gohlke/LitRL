@@ -44,9 +44,9 @@ jobs:
           python-version: "3.13"
           enable-cache: true
       - name: Install python dependencies
-        # The notebook's own `!pip install litrl[torchrl]` is there for Colab. The uv environment has no pip,
-        # so that cell cannot replace the checkout: the notebook is tested against this commit, not the last
-        # PyPI release.
+        # The notebook's own `!uv pip install --system litrl[torchrl]` is there for Colab. `--system` skips the
+        # uv environment, so that cell cannot replace the checkout: the notebook is tested against this commit,
+        # not the last PyPI release.
         run: |
           make install-test
       - name: Run tests
