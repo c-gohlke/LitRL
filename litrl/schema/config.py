@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, Generic, Optional
+from typing import TYPE_CHECKING, Dict, Generic
 
 from pydantic import ConfigDict, field_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
@@ -30,7 +30,7 @@ class ConfigSchema(BaseSettings, Generic[EnvType]):
     model: ModelSchema[EnvType]
     trainer: TrainerSchema
     tags: Dict[str, str]  # noqa: UP006  # MLflow tags of the run, next to its model and env
-    load_path: Optional[str]  # noqa: UP007
+    load_path: str | None
 
     @classmethod
     def settings_customise_sources(  # noqa: PLR0913

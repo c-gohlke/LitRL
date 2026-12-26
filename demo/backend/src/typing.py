@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import enum
-from typing import List, Optional
+from typing import List
 
 from pydantic import BaseModel, Field
 
@@ -29,14 +29,14 @@ class Player(enum.Enum):
 
 class CpuConfig(BaseModel):
     agent_type: AgentType
-    simulations: Optional[int] = Field(default=None, ge=1, le=MAX_SIMULATIONS)  # noqa: UP007
-    rollout_policy: Optional[RolloutPolicy] = None  # noqa: UP007
+    simulations: int | None = Field(default=None, ge=1, le=MAX_SIMULATIONS)
+    rollout_policy: RolloutPolicy | None = None
 
 
 class GridResponseType(BaseModel):
     grid: ObservationType
-    outcome: Optional[float]  # noqa: UP007  # the visitor's, in [-1, 1] (loss, draw, win); None until the game is over
-    turn: Optional[Player]  # noqa: UP007  # who moves next; None once the game is over
+    outcome: float | None  # the visitor's, in [-1, 1] (loss, draw, win); None until the game is over
+    turn: Player | None  # who moves next; None once the game is over
 
 
 class BotResponseType(GridResponseType):
