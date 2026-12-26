@@ -24,6 +24,14 @@ class LitRLModule(LightningModule, ABC, Generic[ModelConfigSchemaType]):
         self.cfg: "ModelConfigSchemaType"
         self.env_cfg: "EnvSchema"
 
+    def on_load_checkpoint(self, checkpoint: dict[str, Any]) -> None:
+        """Take the replay buffer back from the training loop's state; a published checkpoint has none."""
+        super().on_load_checkpoint(checkpoint)
+        if "loops" in checkpoint:
+            # Lightning saves the buffer as the train dataloader, and only restores it into a run stopped mid-epoch.
+            (buffer_state,) = checkpoint["loops"]["fit_loop"]["state_dict"]["combined_loader"]
+            self.buffer.load_state_dict(buffer_state)
+
     def on_validation_epoch_end(self) -> None:
         """Log the epoch's validation videos to the MLflow run."""
         super().on_validation_epoch_end()

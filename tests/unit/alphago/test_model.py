@@ -101,3 +101,12 @@ def test_validation_plays_both_seats_in_the_same_order_every_epoch(monkeypatch: 
 
     assert set(first_validation) == {True, False}
     assert seats == first_validation
+
+
+@pytest.mark.parametrize(
+    "override",
+    ["model.cfg.network=cnn", "model.cfg.val_opponents=[{agent: random}, {agent: random}]"],
+)
+def test_alphago_rejects_a_setting_it_cannot_honour(override: str) -> None:
+    with pytest.raises(ValidationError):
+        get_config("alphago_connect_four", overrides=[override])

@@ -79,6 +79,10 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
             obs_size *= s
         self.actor = Actor(obs_size, self.cfg.hidden_size, n_actions, self.cfg.n_hidden_layers)
         self.critic = Critic(obs_size, self.cfg.hidden_size, self.cfg.n_hidden_layers)
+        self.buffer = TensorDictReplayBuffer(
+            storage=LazyMemmapStorage(max_size=self.cfg.buffer.max_size),
+            batch_size=self.cfg.buffer.batch_size,
+        )
 
     def configure_optimizers(self) -> OptimizerLRScheduler:
         return (
@@ -112,17 +116,14 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
         critic_optimizer.step()
 
     def train_dataloader(self) -> DataLoader[Experience]:
-        if self.cfg.dataset is None:
-            experience = gen_dataset(buffer_size=self.cfg.warm_start_steps, seed=self.cfg.seed + 3)
-        else:
-            experience = self._published_experience(self.cfg.dataset)
-
-        buffer = TensorDictReplayBuffer(
-            storage=LazyMemmapStorage(max_size=self.cfg.buffer.max_size),
-            batch_size=self.cfg.buffer.batch_size,
-        )
-        buffer.extend(experience.to_tensordict())  # type: ignore[attr-defined]
-        return buffer  # type: ignore[no-any-return]
+        # A resumed run already holds the dataset of its checkpoint.
+        if len(self.buffer) == 0:
+            if self.cfg.dataset is None:
+                experience = gen_dataset(buffer_size=self.cfg.warm_start_steps, seed=self.cfg.seed + 3)
+            else:
+                experience = self._published_experience(self.cfg.dataset)
+            self.buffer.extend(experience.to_tensordict())  # type: ignore[attr-defined]
+        return self.buffer  # type: ignore[no-any-return]
 
     @staticmethod
     def _published_experience(dataset: str) -> Experience:
