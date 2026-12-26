@@ -27,7 +27,7 @@ def results_operation(path: str, results: dict[str, float]) -> CommitOperationAd
     """Write the results file, or delete it once it lists nothing."""
     if len(results) == 0:
         return CommitOperationDelete(path_in_repo=path)
-    return CommitOperationAdd(path_in_repo=path, path_or_fileobj=yaml.dump(results).encode())
+    return CommitOperationAdd(path_in_repo=path, path_or_fileobj=yaml.dump(results, sort_keys=False).encode())
 
 
 def delete_run(api: HfApi, repo_id: str, env: str, model: ModelId, run_id: str) -> None:
