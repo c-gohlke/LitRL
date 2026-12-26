@@ -31,6 +31,19 @@ def test_cnn_takes_stacked_frames() -> None:
     assert net(torch.zeros(1, *FRAMES_SHAPE)).shape == (1, N_ACTIONS)
 
 
+@pytest.mark.parametrize("n_hidden_layers", [0, 2])
+def test_cnn_head_has_the_configured_size(n_hidden_layers: int) -> None:
+    net = init_module(
+        FRAMES_SHAPE,
+        hidden_size=8,
+        n_actions=N_ACTIONS,
+        n_hidden_layers=n_hidden_layers,
+        network=NetworkType.CNN,
+    )
+    head = [layer for layer in net.modules() if isinstance(layer, torch.nn.Linear)]
+    assert [layer.out_features for layer in head] == [8] * (n_hidden_layers + 1) + [N_ACTIONS]
+
+
 @pytest.mark.parametrize(
     ("name", "network"),
     [("sac_cartpole", NetworkType.MLP), ("sac_connect_four", NetworkType.MLP), ("sac_breakout", NetworkType.CNN)],
