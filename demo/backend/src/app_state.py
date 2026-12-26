@@ -55,7 +55,7 @@ class AppState:
         else:
             logger.info("cpu_config unchanged")
 
-    def create_rollout(self, rollout_policy: RolloutPolicy) -> Agent[Any, Any]:
+    def create_rollout(self, rollout_policy: RolloutPolicy | None) -> Agent[Any, Any]:
         if rollout_policy == RolloutPolicy.SAC:
             return best_sac_agent()
         return RandomMultiAgent(np.random.default_rng(seed=123))
@@ -120,12 +120,12 @@ class AppState:
             self.env.reset()
         return self.observe()
 
-    def observe(self) -> None:
+    def observe(self) -> GridResponseType:
         obs = self.env.observe("player_1")
         done = bool(
             self.env.terminations[self.env.agent_selection] or self.env.truncations[self.env.agent_selection],
         )  # TODO why needed?
-        return GridResponseType(  # type: ignore[no-any-return]
+        return GridResponseType(
             grid=obs["observation"].tolist(),
             outcome=float(self.env.rewards[VISITOR]) if done else None,
         )
