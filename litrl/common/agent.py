@@ -9,12 +9,6 @@ from litrl.env.typing import ActType, AgentID, EnvType, MaskedObs, MaskShape, Mu
 
 
 class Agent(ABC, Generic[EnvType, ActType]):
-    def __init__(self, np_random: np.random.Generator | None = None) -> None:
-        self._np_random = np_random if np_random is not None else np.random.default_rng()
-
-    def seed(self, seed: int | None = None) -> None:
-        self._np_random = np.random.default_rng(seed=seed)
-
     @abstractmethod
     def get_action(self, env: EnvType) -> ActType:
         raise NotImplementedError
@@ -44,6 +38,9 @@ class RandomMultiAgent(
     Agent[MultiAgentEnv[MaskedObs[ObsShape, MaskShape], ActType, AgentID], ActType],
     Generic[ActType, ObsShape, MaskShape, AgentID],
 ):
+    def __init__(self, np_random: np.random.Generator) -> None:
+        self._np_random = np_random
+
     def get_action(
         self,
         env: MultiAgentEnv[MaskedObs[ObsShape, MaskShape], ActType, AgentID],

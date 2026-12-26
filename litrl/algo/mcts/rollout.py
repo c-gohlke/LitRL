@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 if TYPE_CHECKING:
     from litrl.algo.mcts.typing import MctsActionType
     from litrl.env.typing import MultiAgentEnv
-from litrl.common.agent import Agent, RandomMultiAgent
+from litrl.common.agent import Agent
 
 
 class EvaluationStrategy(ABC):
@@ -18,12 +18,10 @@ class EvaluationStrategy(ABC):
 class VanillaRollout(EvaluationStrategy):
     def __init__(
         self,
-        rollout_agent: Agent[MultiAgentEnv[Any, Any, Any], MctsActionType] | None = None,
+        rollout_agent: Agent[MultiAgentEnv[Any, Any, Any], MctsActionType],
     ) -> None:
         super().__init__()
-        self.rollout_agent: Agent[MultiAgentEnv[Any, Any, Any], MctsActionType] = (
-            rollout_agent if rollout_agent is not None else RandomMultiAgent[Any, Any, Any, Any]()
-        )
+        self.rollout_agent = rollout_agent
 
     def evaluate(self, env: MultiAgentEnv[Any, Any, Any], as_player: str) -> float:
         _, reward, terminated, truncated, _ = env.last()

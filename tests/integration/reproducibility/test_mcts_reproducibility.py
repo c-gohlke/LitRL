@@ -117,8 +117,7 @@ class TestReproducibility:
     ) -> None:
         expected_action = None
         for _ in range(n_runs):
-            agent = RandomMultiAgent[Any, Any, MctsActionType, Any]()
-            agent.seed(seed=123)
+            agent = RandomMultiAgent[Any, Any, MctsActionType, Any](np.random.default_rng(seed=123))
             action = agent.get_action(connect_four)
             if expected_action is None:
                 expected_action = action
