@@ -18,7 +18,7 @@ from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.common.load import best_run_id, load
 from litrl.model.sac.agents import SacDeterministicAgent
 from litrl.model.typing import ModelId
-from src.typing import AgentType, CpuConfig, GridResponseType, RolloutPolicy
+from src.typing import AgentType, CpuConfig, GridResponseType, Player, RolloutPolicy
 
 DEFAULT_SIMULATIONS = 50
 VISITOR: ConnectFourAgentID = "player_0"  # the visitor opens every game, the bot replies
@@ -128,4 +128,5 @@ class AppState:
         return GridResponseType(
             grid=obs["observation"].tolist(),
             outcome=float(self.env.rewards[VISITOR]) if done else None,
+            turn=None if done else Player.HUMAN if self.is_humans_turn() else Player.BOT,
         )

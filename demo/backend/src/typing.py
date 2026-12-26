@@ -22,6 +22,11 @@ class RolloutPolicy(enum.Enum):
     SAC = "sac"
 
 
+class Player(enum.Enum):
+    HUMAN = "human"
+    BOT = "bot"
+
+
 class CpuConfig(BaseModel):
     agent_type: AgentType
     simulations: Optional[int] = Field(default=None, ge=1, le=MAX_SIMULATIONS)  # noqa: UP007
@@ -31,6 +36,7 @@ class CpuConfig(BaseModel):
 class GridResponseType(BaseModel):
     grid: ObservationType
     outcome: Optional[float]  # noqa: UP007  # the visitor's, in [-1, 1] (loss, draw, win); None until the game is over
+    turn: Optional[Player]  # noqa: UP007  # who moves next; None once the game is over
 
 
 class BotResponseType(GridResponseType):
