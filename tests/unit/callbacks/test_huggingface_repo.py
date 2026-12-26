@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 from huggingface_hub.errors import RepositoryNotFoundError
 
+from litrl.common import hub_upload
 from litrl.common.hub_upload import DATASET_REPO_TYPE, MODEL_REPO_TYPE, RunUploader, TrainingRun
 from litrl.common.huggingface import HuggingfaceCallback
 from tests.fixtures.lightning.boring import BoringValRewardLoggingActor
@@ -91,7 +92,7 @@ def test_model_repo_exists_before_results_are_read(monkeypatch: pytest.MonkeyPat
         "add_readme",
         "add_config",
         "add_env_config",
-        "add_videos",
+        "add_video",
         "add_logs",
         "add_dataset",
     ):
@@ -100,3 +101,22 @@ def test_model_repo_exists_before_results_are_read(monkeypatch: pytest.MonkeyPat
     assert calls[:2] == [f"ensure {MODEL_REPO}", "add_env_results"]
     assert calls[-2:] == [f"ensure {DATASET_REPO}", "add_dataset"]
     assert cast(MagicMock, run_uploader.hf_api).create_commit.call_count == 2
+
+
+def test_best_epoch_video_is_published_under_the_fixed_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(hub_upload, "VideoFileClip", MagicMock())
+    run_uploader = uploader()
+    run_uploader.run.mp4_dir = tmp_path
+    run_uploader.run.tempdir = tmp_path
+    for name in ("critic_random-epoch-5.mp4", "actor_random-epoch-5.mp4", "actor_random-epoch-0.mp4"):
+        tmp_path.joinpath(name).touch()
+    tmp_path.joinpath("video.gif").touch()  # stands for the file the mocked conversion writes
+
+    run_uploader.add_video("val_reward=1.00__epoch=5__step=100.ckpt")
+
+    published = {operation.path_in_repo: operation.path_or_fileobj for operation in run_uploader.model_operations}
+    run_dir = run_uploader.hf_model_run_dir
+    assert published == {
+        f"{run_dir}/video.mp4": str(tmp_path.joinpath("actor_random-epoch-5.mp4")),
+        f"{run_dir}/video.gif": str(tmp_path.joinpath("video.gif")),
+    }

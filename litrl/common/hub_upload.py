@@ -24,6 +24,8 @@ if TYPE_CHECKING:
 DEFAULT_MODEL_REPO = "c-gohlke/LitRL"
 MODEL_REPO_TYPE = "model"
 DATASET_REPO_TYPE = "dataset"
+RUN_VIDEO = "video.mp4"
+RUN_GIF = "video.gif"
 
 
 @dataclass
@@ -73,7 +75,7 @@ class RunUploader:
             self.add_readme()
             self.add_config()
             self.add_env_config()
-            self.add_videos(best_model_path)
+            self.add_video(best_model_path)
             self.add_logs()
             try:
                 self.hf_api.create_commit(
@@ -152,7 +154,8 @@ class RunUploader:
         results[self.run.run_id] = best_model_score
         self._add_results(results, hf_model_results_path, "model_results.yaml")
 
-    def add_videos(self, best_model_path: str) -> None:
+    def add_video(self, best_model_path: str) -> None:
+        """Publish the best epoch's video under a fixed name, as the video that shows the run."""
         if self.run.mp4_dir is None:
             logger.error("mp4_dir is None")
             return
@@ -163,42 +166,19 @@ class RunUploader:
             logger.error("Best model not found")
             return
         best_metrics = Path(best_model_path).stem.split("__")  # ['val_reward=-51.24', 'epoch=1', 'step=3000']
-        logger.debug(best_metrics)
         best_epoch = best_metrics[1].strip("epoch=")
-
-        for file in self.run.mp4_dir.iterdir():
-            logger.debug(file)
-            try:
-                _, key, value = file.stem.split("-")
-            except ValueError as e:
-                msg = f"problem processing {file.stem}"
-                raise ValueError(msg) from e
-            if key != "epoch":
-                logger.warning("unexpected format")
-                continue
-            if file.suffix != ".mp4":
-                logger.warning("unexpected format")
-                continue
-            if value == best_epoch:
-                hf_mp4_path = f"{self.hf_model_run_dir}/{file.stem}{file.suffix}"
-                mp4_commit = CommitOperationAdd(
-                    path_in_repo=hf_mp4_path,
-                    path_or_fileobj=str(file),
-                )
-                self.model_operations.append(mp4_commit)
-                self._add_gif(file)
-
-    def _add_gif(self, demo_mp4_file: Path) -> None:
-        video_clip = VideoFileClip(str(demo_mp4_file))
-        demo_gif_file = demo_mp4_file.with_suffix(".gif")
-        video_clip.write_gif(str(demo_gif_file))  # , fps=30)  # TODO check fps
-
-        hf_gif_path = f"{self.hf_model_run_dir}/{demo_gif_file.stem}{demo_gif_file.suffix}"
-        gif_commit = CommitOperationAdd(
-            path_in_repo=hf_gif_path,
-            path_or_fileobj=str(demo_gif_file),
-        )
-        self.model_operations.append(gif_commit)
+        videos = sorted(self.run.mp4_dir.glob(f"*-epoch-{best_epoch}.mp4"))
+        if len(videos) == 0:
+            logger.error(f"No video of epoch {best_epoch} in {self.run.mp4_dir}")
+            return
+        # A validation that plays several pairings records one video each; the first by name stands for the run.
+        video = videos[0]
+        gif = self.run.tempdir.joinpath(RUN_GIF)
+        VideoFileClip(str(video)).write_gif(str(gif))
+        self.model_operations += [
+            CommitOperationAdd(path_in_repo=f"{self.hf_model_run_dir}/{RUN_VIDEO}", path_or_fileobj=str(video)),
+            CommitOperationAdd(path_in_repo=f"{self.hf_model_run_dir}/{RUN_GIF}", path_or_fileobj=str(gif)),
+        ]
 
     def add_checkpoint(self, best_model_path: str) -> None:
         hf_checkpoint_path = f"{self.hf_model_run_dir}/model.pt"

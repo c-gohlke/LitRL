@@ -6,20 +6,11 @@ from pathlib import Path
 import yaml
 from huggingface_hub import HfApi
 
-from src.constants import MODEL_REPO_TYPE
+from src.constants import MODEL_REPO_TYPE, RUN_VIDEO
 
 
 def get_mp4_paths(environments: list[str]) -> dict[str, Path]:
     return {env: get_best(env) for env in environments}
-
-
-def pick_video(files: list[str], run_dir: str) -> str:
-    """Pick the video of a run: its first video by name, so the choice does not depend on the listing order."""
-    videos = sorted(file for file in files if file.startswith(f"{run_dir}/") and Path(file).suffix == ".mp4")
-    if len(videos) == 0:
-        msg = f"No video found in {run_dir}"
-        raise FileNotFoundError(msg)
-    return videos[0]
 
 
 def get_best(env: str) -> Path:
@@ -43,11 +34,10 @@ def get_best(env: str) -> Path:
         model_results = yaml.safe_load(f)
 
     best_model = max(model_results, key=lambda model: model_results[model])
-    files = hf_api.list_repo_files(
-        os.environ["HF_MODEL_REPO"],
-        repo_type=MODEL_REPO_TYPE,
-    )
-    hf_path = pick_video(files, run_dir=f"models/{env}/{best_model_type}/{best_model}")
     return Path(
-        hf_api.hf_hub_download(repo_id=os.environ["HF_MODEL_REPO"], repo_type=MODEL_REPO_TYPE, filename=hf_path),
+        hf_api.hf_hub_download(
+            repo_id=os.environ["HF_MODEL_REPO"],
+            repo_type=MODEL_REPO_TYPE,
+            filename=f"models/{env}/{best_model_type}/{best_model}/{RUN_VIDEO}",
+        ),
     )
