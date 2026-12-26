@@ -115,8 +115,7 @@ pythonpath = [
 filterwarnings = [
   "ignore:::.*mlflow",
   "ignore::DeprecationWarning",
-  "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning",
-  "ignore::UserWarning:gymnasium.wrappers.monitoring.video_recorder"
+  "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning"
 ]
 
 [tool.coverage.html]

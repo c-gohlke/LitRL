@@ -4,9 +4,9 @@ from typing import Any
 import pytest
 
 from litrl.common.config import get_config
+from litrl.env.env import Env
 from litrl.model.make import make_model
 from litrl.model.sac.model import Sac
-from litrl.wrappers.validation_wrapper import RecordCustomVideo
 
 EPOCHS = [1, 3]
 VAL_EPISODES = 3
@@ -18,12 +18,13 @@ def test_validation_videos_are_named_after_their_epoch(monkeypatch: pytest.Monke
     epoch_holder: dict[str, int] = {}
     monkeypatch.setattr(Sac, "current_epoch", property(lambda _: epoch_holder["epoch"]))
 
-    episodes_between_videos = model.val_env.get_wrapper_attr("render_each_n_episodes")
+    val_env: Any = model.val_env
+    episodes_between_videos = val_env.render_each_n_episodes
     for epoch in EPOCHS:
         epoch_holder["epoch"] = epoch
         for _ in range(episodes_between_videos):
             model.validation_step(batch=None)
-    video_folder: Any = model.val_env.get_wrapper_attr("video_folder")
+    video_folder = val_env.video_folder
     model.teardown("fit")
 
     videos = {path.name for path in Path(video_folder).glob("*.mp4")}
@@ -33,7 +34,8 @@ def test_validation_videos_are_named_after_their_epoch(monkeypatch: pytest.Monke
 def test_validation_plays_the_configured_episodes_and_records_one(monkeypatch: pytest.MonkeyPatch) -> None:
     model = make_model(get_config("sac_cartpole", overrides=[f"model.cfg.val_episodes={VAL_EPISODES}"]))
     assert isinstance(model, Sac)
-    episodes_before = model.val_env.get_wrapper_attr("episode_id")
+    val_env: Any = model.val_env
+    episodes_before = val_env.episode_id
     episode_rewards: list[float] = []
     env_step = model.val_env.step
 
@@ -45,18 +47,18 @@ def test_validation_plays_the_configured_episodes_and_records_one(monkeypatch: p
 
     monkeypatch.setattr(model.val_env, "step", collect_reward)
     videos: list[str] = []
-    start_recording = RecordCustomVideo.start_recording
+    start_recording = Env.start_recording
 
-    def count_recording(self: RecordCustomVideo, video_name: str) -> None:
+    def count_recording(self: Env[Any, Any], video_name: str) -> None:
         videos.append(video_name)
         start_recording(self, video_name)
 
-    monkeypatch.setattr(RecordCustomVideo, "start_recording", count_recording)
+    monkeypatch.setattr(Env, "start_recording", count_recording)
 
     reward = model.validation_step(batch=None)
     model.teardown("fit")
 
-    assert model.val_env.get_wrapper_attr("episode_id") - episodes_before == VAL_EPISODES
+    assert val_env.episode_id - episodes_before == VAL_EPISODES
     assert len(episode_rewards) == VAL_EPISODES
     assert float(reward) == pytest.approx(sum(episode_rewards) / VAL_EPISODES)
     assert len(videos) == 1
