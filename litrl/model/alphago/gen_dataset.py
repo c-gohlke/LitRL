@@ -5,11 +5,13 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import torch
 from huggingface_hub import CommitOperationAdd, HfApi
 from loguru import logger
 
 from litrl.algo.mcts.agent import MCTSAgent
+from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.common.agent import RandomMultiAgent
 from litrl.common.huggingface import DATASET_REPO_TYPE
 from litrl.env.make import make_multiagent
@@ -45,11 +47,12 @@ def upload_to_huggingface(experience: Experience) -> None:
     )
 
 
-def gen_dataset(buffer_size: int = 10_000) -> Experience:
-    mcts_agent = MCTSAgent()
-    random_agent = RandomMultiAgent[Any, Any, Any, Any]()
+def gen_dataset(buffer_size: int = 10_000, *, seed: int) -> Experience:
+    """Play `buffer_size` random moves and record the MCTS statistics of each position; `seed` fixes the dataset."""
+    mcts_agent = MCTSAgent(MCTSConfigBuilder().set_seed(seed).build())
+    random_agent = RandomMultiAgent[Any, Any, Any, Any](np.random.default_rng(seed + 1))
     env = make_multiagent("ConnectFour-v3")
-    env.reset(seed=123)
+    env.reset(seed=seed)
 
     actions = list(range(7))
 

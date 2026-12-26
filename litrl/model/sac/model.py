@@ -169,8 +169,9 @@ class Sac(LitRLModule[ModelSchemaType], Generic[ModelSchemaType]):
         self.cfg = cfg
         self.env_cfg = env_cfg
         self.save_hyperparameters()
-        self.env = make_env(env_cfg, val=False)
-        self.val_env = make_env(env_cfg, val=True)
+        # The opponents draw from their own streams, apart from the two that `seed_all` gives the envs.
+        self.env = make_env(env_cfg, val=False, opponent_seed=cfg.seed + 2)
+        self.val_env = make_env(env_cfg, val=True, opponent_seed=cfg.seed + 3)
         if not isinstance(self.env.action_space, Discrete):
             raise TypeError
         # A discrete policy's entropy lies in [0, log(n_actions)]: aim for a fraction of that maximum.
