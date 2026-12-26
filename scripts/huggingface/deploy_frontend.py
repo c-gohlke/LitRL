@@ -31,6 +31,8 @@ def deploy_static(root: Path, api: HfApi) -> None:
         repo_type=SPACE_REPO_TYPE,
         path_in_repo=".",
         folder_path=root.joinpath("demo", "frontend", "dist"),
+        # Vite names the bundles after their content, so every build leaves the previous ones behind.
+        delete_patterns="assets/*",
     )
 
 
@@ -41,7 +43,7 @@ def deploy_server(root: Path, api: HfApi) -> None:
             path_in_repo=file,
             path_or_fileobj=root.joinpath("demo", "frontend", file),
         )
-        for file in ["Dockerfile", "package.json", "vite.config.ts"]
+        for file in ["Dockerfile", "package.json", "package-lock.json", "vite.config.ts"]
     ]
     api.create_commit(
         repo_id=os.environ["HF_FRONTEND_SERVER_REPO"],
@@ -54,6 +56,8 @@ def deploy_server(root: Path, api: HfApi) -> None:
         repo_type=SPACE_REPO_TYPE,
         path_in_repo="dist",
         folder_path=root.joinpath("demo", "frontend", "dist"),
+        # Patterns are relative to dist/: the Space's files outside of it are kept.
+        delete_patterns="*",
     )
 
 
