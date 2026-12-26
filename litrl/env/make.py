@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, cast
 
 import gymnasium as gym
+import numpy as np
 from gymnasium.wrappers import (
     FrameStackObservation,
     GrayscaleObservation,
@@ -83,21 +84,21 @@ def make(
     return env
 
 
-def make_opponent(cfg: OpponentSchema) -> Agent[Any, Any]:
+def make_opponent(cfg: OpponentSchema, seed: int) -> Agent[Any, Any]:
     match cfg.agent:
         case OpponentAgent.RANDOM:
-            return RandomMultiAgent()
+            return RandomMultiAgent(np.random.default_rng(seed))
         case OpponentAgent.MCTS:
-            return MCTSAgent(MCTSConfigBuilder().set_simulations(cfg.simulations).build())
+            return MCTSAgent(MCTSConfigBuilder().set_seed(seed).set_simulations(cfg.simulations).build())
 
 
-def make_env(cfg: EnvSchema, *, val: bool) -> SingleAgentEnv[Any, Any]:
+def make_env(cfg: EnvSchema, *, val: bool, opponent_seed: int) -> SingleAgentEnv[Any, Any]:
     """Create the env to train on, or the one to validate on."""
     opponent = cfg.val_opponent if val else cfg.opponent
     env = make(
         cfg.id,
         val=val,
-        opponent=None if opponent is None else make_opponent(opponent),
+        opponent=None if opponent is None else make_opponent(opponent, opponent_seed),
         render_each_n_episodes=cfg.render_each_n_episodes,
     )
     return cast(SingleAgentEnv[Any, Any], env)

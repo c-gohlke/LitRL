@@ -16,8 +16,8 @@ class TestConfig:
         return get_config("sac_cartpole")
 
     def test_make_env(self, config_schema: ConfigSchema[Any]) -> None:
-        env = make_env(config_schema.env, val=False)
-        val_env = make_env(config_schema.env, val=True)
+        env = make_env(config_schema.env, val=False, opponent_seed=0)
+        val_env = make_env(config_schema.env, val=True, opponent_seed=0)
         assert env.render_mode is None
         assert val_env.render_mode == "rgb_array"
 

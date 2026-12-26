@@ -75,5 +75,6 @@ class ConnectFour(ConnectFourRaw, MultiAgentEnv[ConnectFourMaskedObs, ConnectFou
     ) -> None:
         super().reset(seed=seed, options=options)
         self.episode_steps = 0
-        for agent_id in self.possible_agents:
-            self.action_space(agent=agent_id).seed(seed=seed)
+        if seed is not None:
+            for agent_id in self.possible_agents:
+                self.action_space(agent=agent_id).seed(seed=seed)
