@@ -123,6 +123,5 @@ class AppState:
         )  # TODO why needed?
         return GridResponseType(  # type: ignore[no-any-return]
             grid=obs["observation"].tolist(),
-            done=done,
             outcome=float(self.env.rewards[VISITOR]) if done else None,
         )

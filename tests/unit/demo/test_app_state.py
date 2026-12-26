@@ -70,7 +70,6 @@ def test_outcome_is_the_visitors(app_state: AppState, moves: list[int], outcome:
         app_state.step(move)
     response = app_state.observe()
     assert response.outcome == outcome
-    assert response.done is (outcome is not None)
 
 
 def test_restart_clears_the_outcome(app_state: AppState) -> None:
