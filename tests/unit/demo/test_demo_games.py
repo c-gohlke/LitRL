@@ -93,3 +93,16 @@ class TestGames:
             assert client.get("/connect_four/bot_progress", headers=game("alice")).status_code == 200
         assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"] == played.json()["grid"]
         assert client.get("/connect_four/reset", headers=game("alice")).status_code == 200
+
+    @pytest.mark.parametrize("action", [-1, 7])
+    def test_move_outside_the_board_is_refused(self, client: TestClient, action: int) -> None:
+        assert client.post("/connect_four/play", params={"action": action}, headers=game("alice")).status_code == 422
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"][-1] == EMPTY_ROW
+
+    def test_move_in_a_full_column_is_refused(self, client: TestClient) -> None:
+        for _ in range(6):
+            played = client.post("/connect_four/play", params={"action": 0}, headers=game("alice"))
+            assert played.status_code == 200
+        refused = client.post("/connect_four/play", params={"action": 0}, headers=game("alice"))
+        assert refused.status_code == 422
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"] == played.json()["grid"]

@@ -14,8 +14,8 @@ EnvType = MultiAgentEnv[Any, int, Any]
 
 class StochasticActor(Agent[EnvType, int]):
     def __init__(self, actor: Actor) -> None:
+        super().__init__()
         self.actor = actor
-        torch.manual_seed(123)
 
     def get_action(self, env: EnvType) -> int:
         obs = env.observe(env.agent_selection)

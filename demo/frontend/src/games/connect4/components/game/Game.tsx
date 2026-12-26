@@ -90,7 +90,14 @@ async function sendPlay(
       action: column,
     },
   };
-  let res = await gameApi.post(apiUrl + "/connect_four/play", "", config);
+  let res;
+  try {
+    res = await gameApi.post(apiUrl + "/connect_four/play", "", config);
+  } catch (error) {
+    console.warn("the move was refused", error);
+    setPlayerTurn(human_player); // e.g. a full column: the visitor picks another one
+    return;
+  }
   console.log("response post action is", res);
   setGrid(res.data["grid"]);
   setDone(res.data["done"]);

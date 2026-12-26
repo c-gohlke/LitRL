@@ -88,6 +88,8 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         action: int,
         app_state: Annotated[AppState, Depends(dependency=exclusive_game)],
     ) -> GridResponseType:
+        if not app_state.is_legal(action):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"column {action} cannot be played")
         return app_state.step(action)
 
     @app.get(path="/connect_four/observe", response_model=GridResponseType)
