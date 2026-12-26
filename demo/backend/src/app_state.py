@@ -88,7 +88,7 @@ class AppState:
                 # same rollout policy: keep the search tree, only the budget changes
                 self.agent.mcts.cfg.simulations = cpu_config.simulations or DEFAULT_SIMULATIONS
         elif cpu_config.agent_type == AgentType.RANDOM:
-            self.agent = RandomMultiAgent()
+            self.agent = RandomMultiAgent(np.random.default_rng())
         elif cpu_config.agent_type == AgentType.SAC:
             self.agent = best_sac_agent()  # type: ignore[assignment]  # its actions are np.int64
         else:

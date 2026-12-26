@@ -37,10 +37,12 @@ class TestRollout:
 
     @pytest.mark.parametrize("as_player", ["player_0", "player_1"])
     def test_rollout_draw(self, as_player: str) -> None:
-        reward = VanillaRollout().evaluate(FinishedGame(reward=0), as_player=as_player)  # type: ignore[arg-type]
+        rollout = VanillaRollout(rollout_agent=HardcodedRolloutAgent(iter([])))
+        reward = rollout.evaluate(FinishedGame(reward=0), as_player=as_player)  # type: ignore[arg-type]
         assert reward == 0
 
     @pytest.mark.parametrize(("as_player", "expected"), [("player_0", -1), ("player_1", 1)])
     def test_rollout_finished_game(self, as_player: str, expected: float) -> None:
-        reward = VanillaRollout().evaluate(FinishedGame(reward=-1), as_player=as_player)  # type: ignore[arg-type]
+        rollout = VanillaRollout(rollout_agent=HardcodedRolloutAgent(iter([])))
+        reward = rollout.evaluate(FinishedGame(reward=-1), as_player=as_player)  # type: ignore[arg-type]
         assert reward == expected
