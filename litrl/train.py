@@ -28,7 +28,7 @@ def make_trainer(cfg: TrainerSchema, tags: dict[str, str]) -> Trainer:
 
 def run_tags(cfg: ConfigSchema[EnvType]) -> dict[str, str]:
     """Tag the run with the model and the env it trains, next to the tags of the config."""
-    return {"model": cfg.model.id, "env": cfg.env.id, **cfg.tags}
+    return {"model": cfg.model.id.value, "env": cfg.env.id.value, **cfg.tags}
 
 
 def train(cfg: ConfigSchema[EnvType]) -> None:

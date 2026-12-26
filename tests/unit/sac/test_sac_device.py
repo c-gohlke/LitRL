@@ -6,6 +6,7 @@ from lightning import Trainer
 
 from litrl import make_multiagent
 from litrl.common.config import get_config
+from litrl.env.typing import PettingZooId
 from litrl.model.make import make_model
 from litrl.model.sac.agents import SacStochasticAgent
 from litrl.model.sac.masac import MaSac
@@ -49,7 +50,7 @@ def test_self_play_opponent_plays_with_an_actor_on_an_accelerator() -> None:
     opponent = model.get_opponent(model.env)
     assert isinstance(opponent, SacStochasticAgent)
 
-    env = make_multiagent("ConnectFour-v3")
+    env = make_multiagent(PettingZooId.CONNECT_FOUR)
     env.reset(seed=123)
     action = opponent.get_action(env)
     assert env.observe(env.agent_selection)["action_mask"][action] == 1

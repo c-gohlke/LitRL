@@ -137,7 +137,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         env_id: GymId | PettingZooId,
         hf_client: Annotated[HuggingFaceClient, Depends(dependency=get_hf_client)],
     ) -> StreamingResponse:
-        return stream_mp4(mp4_path=hf_client.mp4_paths[env_id])
+        return stream_mp4(mp4_path=hf_client.mp4_paths[env_id.value])
 
     @app.exception_handler(exc_class_or_status_code=RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:

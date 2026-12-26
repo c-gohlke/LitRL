@@ -10,6 +10,7 @@ from litrl.algo.mcts import agent as mcts_agent_module
 from litrl.algo.mcts.agent import MCTSAgent
 from litrl.algo.mcts.mcts import MCTS
 from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
+from litrl.env.typing import PettingZooId
 
 N_GAMES = 4
 SIMULATIONS = 20
@@ -44,7 +45,7 @@ def play_game(env: Any, rng: np.random.Generator) -> int:
 
 def test_mcts_opponent_builds_one_tree_per_game(trees_built: list[MCTS]) -> None:
     opponent = MCTSAgent(MCTSConfigBuilder().set_seed(SEED).set_simulations(SIMULATIONS).build())
-    env = make(id="ConnectFour-v3", opponent=opponent)
+    env = make(id=PettingZooId.CONNECT_FOUR, opponent=opponent)
     env.reset(seed=123)
     trees_built.clear()
     rng = np.random.default_rng(123)
@@ -56,7 +57,7 @@ def test_mcts_opponent_builds_one_tree_per_game(trees_built: list[MCTS]) -> None
 
 def test_followed_tree_keeps_the_search_below_the_played_moves() -> None:
     opponent = MCTSAgent(MCTSConfigBuilder().set_seed(SEED).set_simulations(SIMULATIONS).build())
-    env = make(id="ConnectFour-v3", opponent=opponent)
+    env = make(id=PettingZooId.CONNECT_FOUR, opponent=opponent)
     board: Any = env.unwrapped
     _, info = env.reset(seed=123)
     if opponent.mcts is None:  # the learner moves first: let the opponent answer once so that it has a tree

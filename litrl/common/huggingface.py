@@ -17,6 +17,7 @@ from litrl.common.hub_upload import (
     RunUploader,
     TrainingRun,
 )
+from litrl.schema.callback import CheckpointMode
 
 if TYPE_CHECKING:
     from lightning import Trainer
@@ -33,7 +34,7 @@ class NoBufferFoundWarning(Warning):
 class HuggingfaceCallback(ModelCheckpoint):
     def __init__(  # noqa: PLR0913
         self,
-        mode: Literal["min", "max"] = "max",
+        mode: CheckpointMode = CheckpointMode.MAX,
         monitor: Literal["val_reward"] = "val_reward",
         local_path: Path | None = None,
         *,
@@ -43,7 +44,7 @@ class HuggingfaceCallback(ModelCheckpoint):
         **kwargs: Any,
     ) -> None:
         super().__init__(
-            mode=mode,
+            mode=mode.value,
             monitor=monitor,
             dirpath=local_path,
             filename="{val_reward:.2f}__{epoch}__{step}",

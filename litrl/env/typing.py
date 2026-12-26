@@ -1,17 +1,15 @@
 from __future__ import annotations
 
 from abc import ABC
+from enum import StrEnum
 from typing import (
     TYPE_CHECKING,
     Any,
     Generic,
-    List,
     Literal,
     Protocol,
     TypeVar,
     Union,
-    cast,
-    get_args,
     runtime_checkable,
 )
 
@@ -24,8 +22,23 @@ if TYPE_CHECKING:
 
 
 ConfigEnvId = Literal["cartpole", "lunar_lander", "breakout", "connect_four"]
-PettingZooId = Literal["ConnectFour-v3"]
-GymId = Literal["CartPole-v1", "BreakoutNoFrameskip-v4", "LunarLander-v2"]
+
+
+# The env ids are `StrEnum`s: MLflow logs `str()` of a config value as the run's parameter, here the name itself.
+class PettingZooId(StrEnum):
+    """A two-player environment, by its name in configs, MLflow and the model repository."""
+
+    CONNECT_FOUR = "ConnectFour-v3"
+
+
+class GymId(StrEnum):
+    """A single-player environment, by its name in configs, MLflow and the model repository."""
+
+    CARTPOLE = "CartPole-v1"
+    BREAKOUT = "BreakoutNoFrameskip-v4"
+    LUNAR_LANDER = "LunarLander-v2"
+
+
 EnvId = ConfigEnvId
 ActType = TypeVar("ActType")
 ObsType = TypeVar("ObsType")
@@ -35,8 +48,6 @@ ObsType_co = TypeVar("ObsType_co", covariant=True)
 ObsShape = TypeVar("ObsShape")
 MaskShape = TypeVar("MaskShape")
 AgentID = TypeVar("AgentID")
-PETTINGZOO_IDS = cast(List[PettingZooId], get_args(PettingZooId))
-GYM_IDS = cast(List[GymId], get_args(GymId))
 
 
 class MaskedObs(TypedDict, Generic[ObsType, MaskType]):

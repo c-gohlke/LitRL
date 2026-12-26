@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Literal
 
 
 class ModelId(Enum):
@@ -10,4 +9,9 @@ class ModelId(Enum):
     MASAC = "MaSac"
 
 
-ConfigModelId = Literal["sac", "masac", "alphago"]
+class ConfigModelId(Enum):
+    """A model, by its `model.id` in a config."""
+
+    SAC = "sac"
+    MASAC = "masac"
+    ALPHAGO = "alphago"

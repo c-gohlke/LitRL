@@ -11,6 +11,7 @@ import pytest
 
 from litrl import make_multiagent
 from litrl.env.connect_four import Board, ConnectFour, flatten_board
+from litrl.env.typing import PettingZooId
 
 
 def set_state(env: ConnectFour, board: Board) -> None:
@@ -29,7 +30,7 @@ def set_state(env: ConnectFour, board: Board) -> None:
 def connect_four(
     request: pytest.FixtureRequest,
 ) -> Generator[ConnectFour, None, None]:
-    connect_four = make_multiagent(id="ConnectFour-v3")
+    connect_four = make_multiagent(id=PettingZooId.CONNECT_FOUR)
     connect_four.reset(seed=123)
     board: Board | str | None = getattr(request, "param", None)
     if board is not None:

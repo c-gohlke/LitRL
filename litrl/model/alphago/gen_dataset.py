@@ -15,6 +15,7 @@ from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 from litrl.common.agent import RandomMultiAgent
 from litrl.common.huggingface import DATASET_REPO_TYPE
 from litrl.env.make import make_multiagent
+from litrl.env.typing import PettingZooId
 from litrl.model.alphago.experience import Experience
 
 
@@ -51,7 +52,7 @@ def gen_dataset(buffer_size: int, *, seed: int) -> Experience:
     """Play `buffer_size` random moves and record the MCTS statistics of each position; `seed` fixes the dataset."""
     mcts_agent = MCTSAgent(MCTSConfigBuilder().set_seed(seed).build())
     random_agent = RandomMultiAgent[Any, Any, Any, Any](np.random.default_rng(seed + 1))
-    env = make_multiagent("ConnectFour-v3")
+    env = make_multiagent(PettingZooId.CONNECT_FOUR)
     env.reset(seed=seed)
 
     actions = list(range(7))

@@ -1,23 +1,19 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import pytest
 
 from litrl.common.load import MODELS, best_run_id, load
+from litrl.env.typing import GymId, PettingZooId
 from litrl.model.typing import ModelId
-
-if TYPE_CHECKING:
-    from litrl.env.typing import GymId, PettingZooId
 
 
 @pytest.mark.parametrize(
     ("env", "model"),
     [
-        ("CartPole-v1", ModelId.SAC),
-        ("LunarLander-v2", ModelId.SAC),
-        ("ConnectFour-v3", ModelId.MASAC),
-        ("ConnectFour-v3", ModelId.ALPHAGO),
+        (GymId.CARTPOLE, ModelId.SAC),
+        (GymId.LUNAR_LANDER, ModelId.SAC),
+        (PettingZooId.CONNECT_FOUR, ModelId.MASAC),
+        (PettingZooId.CONNECT_FOUR, ModelId.ALPHAGO),
     ],
 )
 def test_best_published_run_loads(env: GymId | PettingZooId, model: ModelId) -> None:
