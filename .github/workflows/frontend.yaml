@@ -7,6 +7,9 @@ on:
       - "demo/frontend/**"
       - ".github/workflows/frontend.yaml"
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: "Test the demo frontend"
@@ -15,9 +18,11 @@ jobs:
       run:
         working-directory: demo/frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: set up node 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           # the version the frontend's Dockerfile runs
           node-version: "20.10.0"
