@@ -29,7 +29,7 @@ model:
     buffer:
       batch_size: 256
       max_size: 1000000
-    update_opponent_score: 0.5
+    update_opponent_score: 0.3
 
 trainer:
   log_every_n_steps: 500

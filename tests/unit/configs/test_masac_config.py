@@ -5,7 +5,7 @@ from litrl.common.config import ConfigId, get_config
 from litrl.model.make import make_model
 from litrl.schema.model import AlphaGoConfigSchema, MultiagentConfigSchema, SacConfigSchema
 
-UPDATE_OPPONENT_SCORE = 0.5
+UPDATE_OPPONENT_SCORE = 0.3
 
 
 def test_masac_config_is_accepted() -> None:
