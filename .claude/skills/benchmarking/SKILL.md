@@ -69,6 +69,19 @@ MLFLOW_ALLOW_FILE_STORE=true uv run mlflow ui --backend-store-uri "$HOME/mlflow"
 
 Report a comparison as mean and spread over seeds per variant, with the budget and the run ids, and say whether you compared the final or the best `val_reward`.
 
+## Judge a comparison
+
+A difference counts only when it holds on converged curves and is larger than the spread between seeds.
+
+- **Train until the curves flatten.** Compare the mean of the last epochs, not a window in the middle of the climb.
+  MASAC on Connect Four at 15 epochs showed a threshold change ahead by 0.2 on each of three seeds; at 35 epochs the gap was gone.
+  If the curves still rise at the end of the budget, say so and don't call a winner.
+- **Count the validation games.** One point of `val_reward` is the mean of `model.cfg.val_episodes` games.
+  With 20 games of a win/loss outcome a point moves by about ±0.2 on its own; raise `val_episodes` or average over epochs.
+- **Check the mechanism, not only the score.** When a change is meant to trigger something (an opponent switch, a schedule),
+  read the logged metrics of both variants to see when it triggered. The baseline may do it too, only later.
+- **Plot the per-epoch mean over seeds for each variant.** A PR description can carry the curve as a `mermaid` `xychart-beta` block built from the logged values.
+
 ## Traps
 
 1. **The default budget is 500 epochs of 5000 steps.** At roughly 5 to 6 minutes per epoch for SAC on a laptop CPU that is about two days. Set `trainer.max_epochs` on purpose.
@@ -78,3 +91,7 @@ Report a comparison as mean and spread over seeds per variant, with the budget a
 5. **Param filters compare strings.** ``params.`cfg/lr` = '1e-4'`` matches nothing; the stored value is `'0.0001'`. Look the exact string up in the `params.*` columns of an unfiltered `search_runs` first.
 6. **Killed and live runs look the same.** Both have status `RUNNING` and no end time. Filter on `attributes.status = 'FINISHED'`, or check that the process is alive before reading a `RUNNING` run as in progress.
 7. **`metrics.val_reward` in `search_runs` is the last value, not the best.** Use `get_metric_history` for the best value or the curve. The checkpoint file name carries the best value.
+8. **A seed does not pin a run.** Two runs with the same config and seed give different curves. Treat every run as an independent sample: more seeds add samples, but runs of two variants with the same seed are not a matched pair.
+9. **A run cannot be extended.** Only the best checkpoint is saved, and loading it restores neither the replay buffer nor the MASAC training opponent. For a longer budget, start again from scratch with a larger `trainer.max_epochs`.
+10. **Parallel runs share the CPU.** Six MASAC Connect Four runs side by side take about 3.4 minutes per epoch each on a laptop. Time the first epochs before giving an ETA.
+11. **A sleeping laptop pauses the runs.** They resume on wake, with nothing in the logs to show the gap. Keep the machine on power and start long runs under `caffeinate -i`.
