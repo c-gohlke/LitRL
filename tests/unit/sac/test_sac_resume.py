@@ -73,3 +73,22 @@ def test_resumed_masac_run_keeps_its_self_play_opponent(tmp_path: Path) -> None:
     assert isinstance(opponent, SacStochasticAgent)
     for name, weights in opponent._actor.state_dict().items():
         assert torch.equal(weights, opponent_weights[name])
+
+
+def test_resumed_masac_run_keeps_its_running_training_reward(tmp_path: Path) -> None:
+    cfg = get_config("masac_connect_four", overrides=OVERRIDES)
+    first = make_model(cfg)
+    assert isinstance(first, MaSac)
+    for reward in (1.0, 1.0, -1.0):
+        first.train_reward_metric.update(torch.tensor(reward))
+    checkpoint = fit(first, tmp_path.joinpath("first"), max_epochs=1)
+    episodes_seen = first.train_reward_metric._num_vals_seen
+    assert episodes_seen >= 3
+
+    resumed = make_model(cfg)
+    assert isinstance(resumed, MaSac)
+    # The checkpoint is of the last epoch: the resumed run restores it and plays no further episode.
+    fit(resumed, tmp_path.joinpath("resumed"), max_epochs=1, ckpt_path=checkpoint)
+
+    assert resumed.train_reward_metric._num_vals_seen == episodes_seen
+    assert resumed.train_reward_metric.compute() == first.train_reward_metric.compute()
