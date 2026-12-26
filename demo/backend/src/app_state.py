@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from functools import cache
+from threading import Lock
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -39,6 +40,7 @@ class AppState:
     def __init__(self) -> None:
         self.env = make_multiagent(id="ConnectFour-v3", render_mode="rgb_array")
         self.env.reset(seed=123)
+        self.lock = Lock()  # held while a move or a restart changes the game
 
         self.cpu_config: CpuConfig = CpuConfig(agent_type=AgentType.MCTS, simulations=500)
         self.set_agent(self.cpu_config)  # TODO in properties setter.
