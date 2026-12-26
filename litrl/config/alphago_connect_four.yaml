@@ -7,9 +7,7 @@ env:
   id: ConnectFour-v3
   opponent:
     agent: random
-  val_opponent:
-    agent: mcts
-    simulations: 500
+  val_opponent: null # validation plays model.cfg.val_opponents
   render_each_n_episodes: 1
 
 model:
@@ -18,11 +16,15 @@ model:
     seed: 123
     network: mlp # dense layers on the flattened observation
     lr: 1.0e-4
-    warm_start_steps: 10000
+    warm_start_steps: 10000 # steps of the generated MCTS dataset
     hidden_size: 64
     n_hidden_layers: 1 # hidden-to-hidden layers, as in SAC
     dataset: null # path of an MCTS dataset in the HF_DATASET_REPO repository; null generates one
     val_episodes: 10 # games per validation for each (actor or critic, opponent) pair
+    val_opponents:
+    - agent: mcts
+      simulations: 10
+    - agent: random
     buffer:
       batch_size: 256
       max_size: 1000000

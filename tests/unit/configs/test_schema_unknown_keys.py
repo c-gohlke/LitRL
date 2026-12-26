@@ -14,7 +14,7 @@ SIMULATIONS = 500
         "trainer.logger.experiment=test",
         "trainer.callbacks=[{mode: max, monitor: val_reward, patience: 3}]",
         "env.render_fps=30",
-        "env.val_opponent.depth=3",
+        "env.opponent.depth=3",
     ],
 )
 def test_unknown_key_is_rejected(override: str) -> None:
@@ -24,7 +24,7 @@ def test_unknown_key_is_rejected(override: str) -> None:
 
 
 def test_declared_keys_reach_the_schema() -> None:
-    config = get_config("alphago_connect_four", overrides=["env.render_each_n_episodes=4"])
+    config = get_config("masac_connect_four", overrides=["env.render_each_n_episodes=4"])
     callback = config.trainer.callbacks[0]
     assert (callback.mode, callback.monitor) == ("max", "val_reward")
     assert config.env.render_each_n_episodes == 4

@@ -2,6 +2,7 @@ from typing import Any
 
 import pytest
 import torch
+from pydantic import ValidationError
 
 from litrl.common.config import get_config
 from litrl.model.alphago.model import AlphaGo
@@ -33,6 +34,24 @@ class TestAlphaGo:
 def test_alphago_config_sets_the_validation_episodes() -> None:
     cfg = get_config("alphago_connect_four").model.cfg
     assert cfg.val_episodes == DEFAULT_VAL_EPISODES
+
+
+@pytest.mark.parametrize("setting", ["warm_start_steps", "val_opponents"])
+def test_alphago_setting_cannot_be_left_empty(setting: str) -> None:
+    with pytest.raises(ValidationError):
+        get_config("alphago_connect_four", overrides=[f"model.cfg.{setting}=null"])
+
+
+def test_validation_opponents_come_from_the_config() -> None:
+    model = make_model(get_config("alphago_connect_four"))
+    assert isinstance(model, AlphaGo)
+    assert list(model.opponents) == ["mcts_10", "random"]
+
+    overrides = ["model.cfg.val_opponents=[{agent: mcts, simulations: 3}]"]
+    model = make_model(get_config("alphago_connect_four", overrides=overrides))
+    assert isinstance(model, AlphaGo)
+    assert list(model.opponents) == ["mcts_3"]
+    assert str(model.opponents["mcts_3"]).startswith("MCTSAgent|simulations=3,")
 
 
 def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.MonkeyPatch) -> None:
