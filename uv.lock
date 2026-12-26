@@ -1571,7 +1571,7 @@ wheels = [
 
 [[package]]
 name = "litrl"
-version = "0.0.45"
+version = "0.0.46"
 source = { editable = "." }
 dependencies = [
     { name = "gitpython", marker = "sys_platform == 'darwin' or sys_platform == 'linux'" },
