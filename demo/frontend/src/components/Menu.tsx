@@ -47,7 +47,7 @@ const Menu: React.FC = () => {
         <IonList id="inbox-list">
           <IonListHeader>LitRL Demo</IonListHeader>
           <IonNote>
-            <a href="https://github.com/c-gohlke/LightningRL">Github</a>
+            <a href="https://github.com/c-gohlke/LitRL">Github</a>
           </IonNote>
           {appPages.map((appPage, index) => {
             return (
