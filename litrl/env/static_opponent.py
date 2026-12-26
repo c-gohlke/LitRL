@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.env import Env
 from litrl.env.typing import ActType, MultiAgentEnv, ObsType
+
+if TYPE_CHECKING:
+    from litrl.common.agent import Agent
 
 
 class StaticOpponentEnv(Env[ObsType, ActType]):
@@ -28,8 +30,22 @@ class StaticOpponentEnv(Env[ObsType, ActType]):
             env.observation_space("player_0")["observation"],
             render_each_n_episodes,
         )
-        self.opponent: Agent[Any, Any] = opponent if opponent is not None else RandomMultiAgent()
+        self._opponent = opponent
         self._agent_started: bool
+
+    @property
+    def opponent(self) -> Agent[Any, Any]:
+        if self._opponent is None:
+            msg = (
+                f"{self.__class__.__name__} has no opponent: set `env.opponent` or `env.val_opponent` in the config, "
+                "pass `opponent=` to `make`, or assign `opponent` before the first reset."
+            )
+            raise ValueError(msg)
+        return self._opponent
+
+    @opponent.setter
+    def opponent(self, opponent: Agent[Any, Any]) -> None:
+        self._opponent = opponent
 
     @property
     def _opponent_name(self) -> str:

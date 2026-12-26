@@ -13,6 +13,7 @@ from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
 
 N_GAMES = 4
 SIMULATIONS = 20
+SEED = 123
 
 
 @pytest.fixture()
@@ -42,7 +43,7 @@ def play_game(env: Any, rng: np.random.Generator) -> int:
 
 
 def test_mcts_opponent_builds_one_tree_per_game(trees_built: list[MCTS]) -> None:
-    opponent = MCTSAgent(MCTSConfigBuilder().set_simulations(SIMULATIONS).build())
+    opponent = MCTSAgent(MCTSConfigBuilder().set_seed(SEED).set_simulations(SIMULATIONS).build())
     env = make(id="ConnectFour-v3", opponent=opponent)
     env.reset(seed=123)
     trees_built.clear()
@@ -54,7 +55,7 @@ def test_mcts_opponent_builds_one_tree_per_game(trees_built: list[MCTS]) -> None
 
 
 def test_followed_tree_keeps_the_search_below_the_played_moves() -> None:
-    opponent = MCTSAgent(MCTSConfigBuilder().set_simulations(SIMULATIONS).build())
+    opponent = MCTSAgent(MCTSConfigBuilder().set_seed(SEED).set_simulations(SIMULATIONS).build())
     env = make(id="ConnectFour-v3", opponent=opponent)
     board: Any = env.unwrapped
     _, info = env.reset(seed=123)

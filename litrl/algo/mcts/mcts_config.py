@@ -32,7 +32,7 @@ class MCTSConfig:
 
 class MCTSConfigBuilder:
     def __init__(self) -> None:
-        self._seed = 123
+        self._seed: int | None = None
         self._simulations = 50
         self._selection_strategy: SelectionStrategy = VanillaSelection()
         self._evaluation_strategy: EvaluationStrategy | None = None
@@ -58,6 +58,9 @@ class MCTSConfigBuilder:
 
     def build(self) -> MCTSConfig:
         if self._evaluation_strategy is None:
+            if self._seed is None:
+                msg = "The random rollouts need a seed: call `set_seed`, or `set_evaluation_strategy`."
+                raise ValueError(msg)
             self._evaluation_strategy = VanillaRollout(
                 rollout_agent=RandomMultiAgent[Any, Any, MctsActionType, Any](np.random.default_rng(seed=self._seed)),
             )

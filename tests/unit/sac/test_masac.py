@@ -21,8 +21,8 @@ def masac_with_actor() -> MaSac:
     return model
 
 
-def test_update_actor_replaces_default_opponent_then_updates_it() -> None:
-    env: Any = make("ConnectFour-v3")
+def test_update_actor_replaces_random_opponent_then_updates_it() -> None:
+    env: Any = make("ConnectFour-v3", opponent=RandomMultiAgent(np.random.default_rng(0)))
     model = masac_with_actor()
     assert isinstance(model.get_opponent(env), RandomMultiAgent)
 

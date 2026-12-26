@@ -16,6 +16,8 @@ from litrl.common.agent import RandomMultiAgent
 if TYPE_CHECKING:
     from litrl.env.connect_four import ConnectFour
 
+SEED = 123
+
 
 def assert_equals(a: dict[str, Any], b: dict[str, Any]) -> None:
     """Test recursively that all of the root node's values are equal."""
@@ -51,11 +53,11 @@ class TestReproducibility:
         connect_four: ConnectFour,
         simulations: int = 1,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.get_action()
         assert mcts.root.visits == simulations
-        new_mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+        new_mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
         new_mcts = MCTS(env=connect_four, cfg=new_mcts_config)
         new_mcts.get_action()
 
@@ -69,7 +71,7 @@ class TestReproducibility:
     ) -> None:
         expected_selection = None
         for _ in range(n_runs):
-            mcts_config = MCTSConfigBuilder().set_simulations(simulations).build()
+            mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
             mcts = MCTS(env=connect_four, cfg=mcts_config)
             mcts.get_action()
 

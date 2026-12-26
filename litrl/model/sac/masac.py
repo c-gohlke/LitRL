@@ -38,7 +38,7 @@ class MaSac(Sac[MultiagentConfigSchema[EnvType]]):
             logger.info("Updating the opponent")
             opponent.update(deepcopy(self.actor))
             return
-        # Any other opponent (the default is a random one) cannot take the actor, so it is replaced.
+        # Any other opponent cannot take the actor, so it is replaced.
         logger.info(f"replacing opponent {opponent} with a SAC agent")
         env.opponent = SacStochasticAgent(deepcopy(self.actor))
 
