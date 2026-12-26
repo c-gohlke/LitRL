@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.61"
+version = "0.0.64"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -127,6 +127,7 @@ directory = "reports/junit/report.html"
 strict = true
 namespace_packages = true
 explicit_package_bases = true
+mypy_path = ["demo/backend"]  # the backend imports its own modules as `src.*`
 exclude = ["build", ".venv", "node_modules"]
 disallow_untyped_calls = false
 disallow_untyped_decorators = false
