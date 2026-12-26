@@ -71,6 +71,12 @@ def test_run_score_is_added_to_the_models_runs(uploader: RunUploader) -> None:
     assert committed(uploader) == {"path": MODEL_RESULTS, "results": {"older-run": 5.0, "some-run": 6.0}}
 
 
+def test_new_run_is_listed_after_the_published_ones(uploader: RunUploader, published: dict[str, Path]) -> None:
+    published[MODEL_RESULTS].write_text("z-run: 5.0\na-run: 5.0\n")
+    uploader.add_model_results(5.0)
+    assert list(committed(uploader)["results"]) == ["z-run", "a-run", "some-run"]
+
+
 def test_downloaded_results_are_not_modified(uploader: RunUploader, published: dict[str, Path]) -> None:
     before = {name: path.read_text() for name, path in published.items()}
     uploader.add_env_results(6.0)

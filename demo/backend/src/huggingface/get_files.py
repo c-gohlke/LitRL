@@ -6,6 +6,8 @@ from pathlib import Path
 import yaml
 from huggingface_hub import HfApi
 
+from litrl.common.load import best_run_id
+from litrl.model.typing import ModelId
 from src.constants import MODEL_REPO_TYPE, RUN_VIDEO
 
 
@@ -24,16 +26,7 @@ def get_best(env: str) -> Path:
     with Path(local_env_results_path).open() as f:
         env_results = yaml.safe_load(f)
     best_model_type = max(env_results, key=lambda model: env_results[model])
-    model_results_path = f"models/{env}/{best_model_type}/results.yaml"
-    local_model_results_path = hf_api.hf_hub_download(
-        repo_id=os.environ["HF_MODEL_REPO"],
-        repo_type=MODEL_REPO_TYPE,
-        filename=model_results_path,
-    )
-    with Path(local_model_results_path).open() as f:
-        model_results = yaml.safe_load(f)
-
-    best_model = max(model_results, key=lambda model: model_results[model])
+    best_model = best_run_id(env, ModelId(best_model_type))  # type: ignore[arg-type]  # the env is a folder name
     return Path(
         hf_api.hf_hub_download(
             repo_id=os.environ["HF_MODEL_REPO"],
