@@ -14,8 +14,11 @@ def get_mp4_paths(environments: list[str]) -> dict[str, Path]:
 
 
 def pick_video(files: list[str], run_dir: str) -> str:
-    """Pick the video of a run: its first video by name, so the choice does not depend on the listing order."""
-    videos = sorted(file for file in files if file.startswith(f"{run_dir}/") and Path(file).suffix == ".mp4")
+    """Pick the video of a run: the first by name of those the upload put at the top of the run's folder.
+
+    Those are the videos of the best epoch; the run's MLflow artifacts below hold one per epoch.
+    """
+    videos = sorted(file for file in files if Path(file).parent == Path(run_dir) and Path(file).suffix == ".mp4")
     if len(videos) == 0:
         msg = f"No video found in {run_dir}"
         raise FileNotFoundError(msg)
