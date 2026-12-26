@@ -6,7 +6,7 @@ import numpy as np
 
 from litrl.algo.mcts.edge import Edge
 from litrl.algo.mcts.mcts import MCTS
-from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
+from litrl.algo.mcts.mcts_config import MCTSConfig
 from litrl.algo.mcts.node import ChildNode, Node, Root
 from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.algo.mcts.typing import MctsActionType
@@ -53,11 +53,15 @@ class TestReproducibility:
         connect_four: ConnectFour,
         simulations: int = 1,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
+        mcts_config = MCTSConfig(
+            simulations=simulations, evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(SEED)))
+        )
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         mcts.get_action()
         assert mcts.root.visits == simulations
-        new_mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
+        new_mcts_config = MCTSConfig(
+            simulations=simulations, evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(SEED)))
+        )
         new_mcts = MCTS(env=connect_four, cfg=new_mcts_config)
         new_mcts.get_action()
 
@@ -71,7 +75,10 @@ class TestReproducibility:
     ) -> None:
         expected_selection = None
         for _ in range(n_runs):
-            mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
+            mcts_config = MCTSConfig(
+                simulations=simulations,
+                evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(SEED))),
+            )
             mcts = MCTS(env=connect_four, cfg=mcts_config)
             mcts.get_action()
 
