@@ -9,6 +9,7 @@ from src import app as backend
 from src import app_state
 
 from litrl.common.config import get_config
+from litrl.common.observation import process_obs
 from litrl.model.make import make_model
 from litrl.model.sac.agents import SacDeterministicAgent
 from litrl.model.sac.masac import MaSac
@@ -64,6 +65,7 @@ class TestGames:
         assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"][-1] == EMPTY_ROW
 
     def test_progress_is_reported_for_a_search_with_the_default_budget(self, client: TestClient) -> None:
+        client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
         assert (
             client.post("/connect_four/bot_play", json={"agent_type": "mcts"}, headers=game("alice")).status_code == 200
         )
@@ -76,10 +78,13 @@ class TestGames:
         assert isinstance(model, MaSac)
         monkeypatch.setattr(app_state, "best_sac_agent", lambda: SacDeterministicAgent(model.actor))
 
+        client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+        obs = backend._games["alice"].env.observe("player_1")
+        expected = model.actor.greedy_action(process_obs(obs["observation"], torch.device("cpu")), obs["action_mask"])
+
         played = client.post("/connect_four/bot_play", json={"agent_type": "sac"}, headers=game("alice"))
 
         assert played.status_code == 200
-        expected = model.actor.greedy_action(torch.zeros((1, 84)), None)
         assert played.json()["action"] == expected
 
     def test_game_cannot_be_restarted_or_played_while_the_bot_is_thinking(self, client: TestClient) -> None:
@@ -100,9 +105,46 @@ class TestGames:
         assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"][-1] == EMPTY_ROW
 
     def test_move_in_a_full_column_is_refused(self, client: TestClient) -> None:
-        for _ in range(6):
+        for _ in range(3):
             played = client.post("/connect_four/play", params={"action": 0}, headers=game("alice"))
             assert played.status_code == 200
+            backend._games["alice"].step(0)  # the bot's reply, in the same column
+        full = client.get("/connect_four/observe", headers=game("alice")).json()["grid"]
+        assert all(row[0] != [0, 0] for row in full)
         refused = client.post("/connect_four/play", params={"action": 0}, headers=game("alice"))
         assert refused.status_code == 422
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"] == full
+
+    def test_human_cannot_move_twice_in_a_row(self, client: TestClient) -> None:
+        played = client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+        assert played.status_code == 200
+        assert client.post("/connect_four/play", params={"action": 4}, headers=game("alice")).status_code == 409
         assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"] == played.json()["grid"]
+
+    def test_bot_cannot_move_on_the_humans_turn(self, client: TestClient) -> None:
+        refused = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
+        assert refused.status_code == 409
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"][-1] == EMPTY_ROW
+
+        client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+        bot_played = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
+        assert bot_played.status_code == 200
+        refused = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
+        assert refused.status_code == 409
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["grid"] == bot_played.json()["grid"]
+
+    def test_human_and_bot_alternate(self, client: TestClient) -> None:
+        for discs in (1, 3, 5):
+            played = client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+            assert played.status_code == 200
+            assert sum(map(sum, sum(played.json()["grid"], []))) == discs
+            bot_played = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
+            assert bot_played.status_code == 200
+            assert sum(map(sum, sum(bot_played.json()["grid"], []))) == discs + 1
+
+    def test_human_opens_again_after_a_restart(self, client: TestClient) -> None:
+        client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+        assert client.get("/connect_four/reset", headers=game("alice")).status_code == 200
+        refused = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
+        assert refused.status_code == 409
+        assert client.post("/connect_four/play", params={"action": 3}, headers=game("alice")).status_code == 200
