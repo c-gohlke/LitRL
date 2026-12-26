@@ -25,7 +25,6 @@ class MCTSConfig:
     expansion_strategy: ExpansionStrategy
     recommend_strategy: RecommendStrategy
     simulations: int
-    seed: int
 
     def __str__(self) -> str:
         return f"simulations={self.simulations}, evaluation_strategy={self.evaluation_strategy!s}"
@@ -63,7 +62,6 @@ class MCTSConfigBuilder:
                 rollout_agent=RandomMultiAgent[Any, Any, MctsActionType, Any](np.random.default_rng(seed=self._seed)),
             )
         return MCTSConfig(
-            seed=self._seed,
             simulations=self._simulations,
             selection_strategy=self._selection_strategy,
             evaluation_strategy=self._evaluation_strategy,

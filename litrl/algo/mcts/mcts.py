@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 from litrl.algo.mcts.node import Root
 
 if TYPE_CHECKING:
@@ -20,7 +18,6 @@ class MCTS:
     ) -> None:
         cfg = cfg if cfg is not None else MCTSConfigBuilder().build()
         self.cfg = cfg
-        self._np_random = np.random.default_rng(seed=cfg.seed)
         self.root = Root(env)
         self.cfg.expansion_strategy.expand(self.root.env, self.root)
 
