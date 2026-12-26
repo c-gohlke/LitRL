@@ -148,3 +148,22 @@ class TestGames:
         refused = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
         assert refused.status_code == 409
         assert client.post("/connect_four/play", params={"action": 3}, headers=game("alice")).status_code == 200
+
+    def test_responses_say_whose_turn_it_is(self, client: TestClient) -> None:
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["turn"] == "human"
+        played = client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+        assert played.json()["turn"] == "bot"
+        assert client.get("/connect_four/observe", headers=game("alice")).json()["turn"] == "bot"
+        bot_played = client.post("/connect_four/bot_play", json={"agent_type": "random"}, headers=game("alice"))
+        assert bot_played.json()["turn"] == "human"
+
+        client.post("/connect_four/play", params={"action": 3}, headers=game("alice"))
+        assert client.get("/connect_four/reset", headers=game("alice")).json()["turn"] == "human"
+
+    def test_nobody_is_to_move_once_the_game_is_over(self, client: TestClient) -> None:
+        for _ in range(3):
+            client.post("/connect_four/play", params={"action": 0}, headers=game("alice"))
+            backend._games["alice"].step(1)  # the bot's reply, in the next column
+        won = client.post("/connect_four/play", params={"action": 0}, headers=game("alice")).json()
+        assert won["outcome"] == 1
+        assert won["turn"] is None

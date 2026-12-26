@@ -112,6 +112,7 @@ def create_app() -> FastAPI:  # noqa: C901 # TODO move to routes
         return BotResponseType(
             grid=response.grid,
             outcome=response.outcome,
+            turn=response.turn,
             action=action,
         )
 
