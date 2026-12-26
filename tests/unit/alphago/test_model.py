@@ -5,10 +5,10 @@ import torch
 from pydantic import ValidationError
 
 from litrl.common.config import get_config
+from litrl.env.env import Env
 from litrl.model.alphago.model import AlphaGo
 from litrl.model.make import make_model
 from litrl.schema.config import ConfigSchema
-from litrl.wrappers.validation_wrapper import RecordCustomVideo
 
 LEARNING_RATE = 0.0123
 DEFAULT_VAL_EPISODES = 10
@@ -60,20 +60,21 @@ def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.M
     assert isinstance(model, AlphaGo)
     logged: dict[str, float] = {}
     monkeypatch.setattr(model, "log", lambda name, value, **_: logged.update({name: float(value)}))
-    games_before = model.val_env.get_wrapper_attr("episode_id")
+    val_env: Any = model.val_env
+    games_before = val_env.episode_id
     videos: list[str] = []
-    start_recording = RecordCustomVideo.start_recording
+    start_recording = Env.start_recording
 
-    def count_recording(self: RecordCustomVideo, video_name: str) -> None:
+    def count_recording(self: Env[Any, Any], video_name: str) -> None:
         videos.append(video_name)
         start_recording(self, video_name)
 
-    monkeypatch.setattr(RecordCustomVideo, "start_recording", count_recording)
+    monkeypatch.setattr(Env, "start_recording", count_recording)
 
     model.validation_step(None)
 
     pairings = len(model.opponents) * 2  # the actor and the critic each meet every opponent
-    assert model.val_env.get_wrapper_attr("episode_id") - games_before == pairings * VAL_EPISODES
+    assert val_env.episode_id - games_before == pairings * VAL_EPISODES
     assert len(videos) == len(set(videos)) == pairings
     assert -1 <= logged["val_reward"] <= 1
 
@@ -83,11 +84,12 @@ def test_validation_plays_both_seats_in_the_same_order_every_epoch(monkeypatch: 
     assert isinstance(model, AlphaGo)
     monkeypatch.setattr(model, "log", lambda *args, **kwargs: None)
     seats: list[bool] = []
-    reset = model.val_env.reset
+    val_env: Any = model.val_env
+    reset = val_env.reset
 
     def record_seat(**kwargs: Any) -> Any:
         result = reset(**kwargs)
-        seats.append(model.val_env.get_wrapper_attr("_agent_started"))
+        seats.append(val_env._agent_started)
         return result
 
     monkeypatch.setattr(model.val_env, "reset", record_seat)

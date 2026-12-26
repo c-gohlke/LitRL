@@ -18,7 +18,7 @@ from typing import (
 from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
-    from gymnasium.spaces import Space
+    from gymnasium.spaces import Dict, Space
     from pettingzoo.utils import agent_selector
     from typing_extensions import Self
 
@@ -63,10 +63,6 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
     def unwrapped(self) -> Self:
         ...
 
-    def get_wrapper_attr(self, attribute: str) -> Any:
-        del attribute
-        raise NotImplementedError
-
     @property
     def observation_space(self) -> Space[ObsType_co]:
         ...
@@ -99,14 +95,6 @@ class SingleAgentEnv(Protocol, Generic[ObsType_co, ActType]):
         ...
 
 
-class OpponentEnv(
-    SingleAgentEnv[ObsType_co, ActType],
-    Protocol,
-    Generic[ObsType_co, ActType],
-):
-    """Describes an SingleAgentEnv environment that was wrapped by the StaticOpponent wrapper."""
-
-
 class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
     """PettingZoo environments are not very mature yet and yield unexpected bugs.
 
@@ -123,6 +111,7 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
     _agent_selector: agent_selector
     episode_steps: int  # TODO update properly
     render_mode: str | None
+    metadata: dict[str, Any]
 
     def step(self, action: ActType) -> None:
         del action
@@ -136,6 +125,10 @@ class MultiAgentEnv(ABC, Generic[ObsType_co, ActType, AgentID]):
         raise NotImplementedError
 
     def action_space(self, agent: AgentID) -> Space[ActType]:
+        del agent
+        raise NotImplementedError
+
+    def observation_space(self, agent: AgentID) -> Dict:
         del agent
         raise NotImplementedError
 

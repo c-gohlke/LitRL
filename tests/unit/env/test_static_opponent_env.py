@@ -36,7 +36,7 @@ def test_playing_without_an_opponent_is_refused() -> None:
 
 def test_an_opponent_set_after_construction_plays() -> None:
     env = make("ConnectFour-v3")
-    env.get_wrapper_attr("set_opponent")(RandomMultiAgent(np.random.default_rng(0)))
+    env.opponent = RandomMultiAgent(np.random.default_rng(0))  # type: ignore[attr-defined]  # `make` returns the base env type
     obs, _ = env.reset(seed=0)
     next_obs, *_ = env.step(0)
     assert next_obs.sum() == obs.sum() + 2  # the agent's piece and the opponent's

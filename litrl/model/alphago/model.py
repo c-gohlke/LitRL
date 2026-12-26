@@ -15,6 +15,7 @@ from torchrl.data.replay_buffers.replay_buffers import TensorDictReplayBuffer
 from litrl.common.dummy_loader import DummyLoader
 from litrl.common.huggingface import DATASET_REPO_TYPE
 from litrl.env.make import make_env, make_opponent
+from litrl.env.static_opponent import StaticOpponentEnv
 from litrl.env.typing import SingleAgentEnv
 from litrl.model.alphago.actor import Actor
 from litrl.model.alphago.critic import Critic
@@ -142,7 +143,7 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
         del batch
         rewards = {"actor": 0.0, "critic": 0.0}
         for opponent_name, opponent in self.opponents.items():
-            self.val_env.get_wrapper_attr("set_opponent")(opponent)
+            cast(StaticOpponentEnv[Any, Any], self.val_env).opponent = opponent
             # eval actor
             agents = {"actor": self.actor, "critic": self.critic}
             for agent_name, agent in agents.items():
@@ -159,7 +160,7 @@ class AlphaGo(LitRLModule[AlphaGoConfigSchema[EnvType]]):
                     )
                     terminated, truncated = False, False
                     while not (terminated or truncated):
-                        # gymnasium 1.x wrappers no longer forward attributes, agents need the raw env
+                        # Agents read the two-player env, where the player to move is known.
                         action = agent.get_action(self.val_env.unwrapped)  # type: ignore[operator]
                         _, _, terminated, truncated, info = self.val_env.step(action)
                     pairing_reward += float(info["episode"]["r"]) / self.cfg.val_episodes

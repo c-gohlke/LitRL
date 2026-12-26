@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litrl"
-version = "0.0.64"
+version = "0.0.66"
 authors = [
   { name="Clement Gohlke"},
 ]
@@ -115,8 +115,7 @@ pythonpath = [
 filterwarnings = [
   "ignore:::.*mlflow",
   "ignore::DeprecationWarning",
-  "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning",
-  "ignore::UserWarning:gymnasium.wrappers.monitoring.video_recorder"
+  "ignore::lightning.fabric.utilities.warnings.PossibleUserWarning"
 ]
 
 [tool.coverage.html]
