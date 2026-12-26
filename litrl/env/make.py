@@ -17,7 +17,7 @@ from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.connect_four import ConnectFour
 from litrl.env.typing import GYM_IDS, PETTINGZOO_IDS, GymId, PettingZooId, SingleAgentEnv
 from litrl.schema.agent import OpponentAgent
-from litrl.wrappers import ClipRewardWrapper, StaticOpponentWrapper, ValidationWrapper
+from litrl.wrappers import StaticOpponentWrapper, ValidationWrapper
 
 if TYPE_CHECKING:
     from litrl.schema.agent import OpponentSchema
@@ -72,11 +72,8 @@ def make(
             opponent=opponent,
         )
     elif id == "LunarLander-v2":
-        env = ClipRewardWrapper(
-            # Gymnasium 1.x only ships v3; "LunarLander-v2" stays as the LitRL id (configs, model repo paths).
-            env=gym.make(id="LunarLander-v3", render_mode=render_mode, **kwargs),
-            min_reward=-1,
-        )
+        # Gymnasium 1.x only ships v3; "LunarLander-v2" stays as the LitRL id (configs, model repo paths).
+        env = gym.make(id="LunarLander-v3", render_mode=render_mode, **kwargs)
     else:
         message = f"Unsupported environment: {id}"
         raise ValueError(message)
