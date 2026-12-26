@@ -1,0 +1,23 @@
+.endscreen {
+  position: absolute;
+  inset: 0;
+  z-index: 2; /* above the clickable columns */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.6);
+}
+
+.endscreen-card {
+  padding: 24px 40px;
+  border-radius: 16px;
+  text-align: center;
+  background: var(--ion-card-background, #ffffff);
+  color: var(--ion-text-color, #000000);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+}
+
+.endscreen-card h2 {
+  margin-top: 0;
+  font-weight: bold;
+}
