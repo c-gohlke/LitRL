@@ -1,7 +1,10 @@
+import numpy as np
 import pytest
 
 from litrl.algo.mcts.mcts import MCTS
-from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
+from litrl.algo.mcts.mcts_config import MCTSConfig
+from litrl.algo.mcts.rollout import VanillaRollout
+from litrl.common.agent import RandomMultiAgent
 from litrl.env.connect_four import ConnectFour
 
 SEED = 123
@@ -19,7 +22,9 @@ class TestPlayGoodActions:
         simulations: int,
         expected_action: int,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
+        mcts_config = MCTSConfig(
+            simulations=simulations, evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(SEED)))
+        )
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         action = mcts.get_action()
         assert mcts.root.edges[action].reward_sum == mcts.root.edges[action].visits
@@ -36,7 +41,9 @@ class TestPlayGoodActions:
         simulations: int,
         expected_action: int,
     ) -> None:
-        mcts_config = MCTSConfigBuilder().set_seed(SEED).set_simulations(simulations).build()
+        mcts_config = MCTSConfig(
+            simulations=simulations, evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(SEED)))
+        )
         mcts = MCTS(env=connect_four, cfg=mcts_config)
         action = mcts.get_action()
         assert action == expected_action

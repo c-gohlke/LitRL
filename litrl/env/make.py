@@ -8,7 +8,8 @@ from gymnasium.wrappers import FrameStackObservation, GrayscaleObservation, Resi
 from loguru import logger
 
 from litrl.algo.mcts.agent import MCTSAgent
-from litrl.algo.mcts.mcts_config import MCTSConfigBuilder
+from litrl.algo.mcts.mcts_config import MCTSConfig
+from litrl.algo.mcts.rollout import VanillaRollout
 from litrl.common.agent import Agent, RandomMultiAgent
 from litrl.env.connect_four import ConnectFour
 from litrl.env.env import Env, GymEnv
@@ -77,7 +78,12 @@ def make_opponent(cfg: OpponentSchema, seed: int) -> Agent[Any, Any]:
         case OpponentAgent.RANDOM:
             return RandomMultiAgent(np.random.default_rng(seed))
         case OpponentAgent.MCTS:
-            return MCTSAgent(MCTSConfigBuilder().set_seed(seed).set_simulations(cfg.simulations).build())
+            return MCTSAgent(
+                MCTSConfig(
+                    simulations=cfg.simulations,
+                    evaluation_strategy=VanillaRollout(RandomMultiAgent(np.random.default_rng(seed))),
+                ),
+            )
 
 
 def make_env(cfg: EnvSchema, *, val: bool, opponent_seed: int) -> SingleAgentEnv[Any, Any]:
