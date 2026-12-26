@@ -15,6 +15,9 @@ demo.
   to an in-code default.
 - **Verify, then claim.** Reproduce a bug with a test before fixing it. In the PR, separate what was run from what
   was not.
+- **Show that it improves.** A change to a config value or to an algorithm comes with evidence that the results get
+  better: in the PR, a screenshot of the validation curve before the change next to one after it, from runs that
+  differ only in that change (see the `benchmarking` skill). Without that evidence the PR stays a draft.
 
 ## Layout
 
