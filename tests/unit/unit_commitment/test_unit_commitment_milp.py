@@ -43,7 +43,7 @@ def two_generators(
 
 def test_plan_balances_the_demand_at_the_lowest_cost() -> None:
     results = UnitCommitmentMILP.optimize(
-        two_generators(demand=[[100, 0], [120, 0], [50, 0]], hours_since_switch=[-2, -1], network=AMPLE_LINE)
+        two_generators(demand=[[100, 0], [120, 0], [30, 0]], hours_since_switch=[-2, -1], network=AMPLE_LINE)
     )
 
     # The cheap generator runs all three hours and produces at least 50 MW; the other one covers the 20 MW above
