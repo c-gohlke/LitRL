@@ -68,8 +68,19 @@ five linters on every push, so push early and let it do the full run. A PR is re
 
 ## Pull requests
 
-The description opens with what the reviewer needs to decide: the context, the why and the problem it fixes, in a few
-bullets. Relevant but non-critical information (what was run and what was not, configs to reproduce a run, logs,
+What is still open goes at the very top, in a GitHub alert of its own: a choice the reviewer has to make, a limit they
+should know of, what is missing before the PR leaves draft. These are not bullets of the summary under a label such as
+"To decide" or "Draft until". Leave the alert out when nothing is open:
+
+````markdown
+> [!IMPORTANT]
+> **Open before merge**
+> - The line capacities are my choice. Say so if you want others.
+> - The screenshots of the dashboard are missing. The PR stays a draft until they are here.
+````
+
+Below it, the description gives what the reviewer needs to decide: the context, the why and the problem it fixes, in a
+few bullets. Relevant but non-critical information (what was run and what was not, configs to reproduce a run, logs,
 follow-ups) goes below in foldable `<details>` sections, one per topic, each with a `<summary>` that names its content:
 
 ````markdown
