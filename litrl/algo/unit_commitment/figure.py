@@ -6,23 +6,31 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.colors import sample_colorscale
 
+from litrl.env.unit_commitment import DEMAND_COLOR, GENERATOR_COLORS
+
 if TYPE_CHECKING:
     from litrl.algo.unit_commitment.interface import Results, UnitCommitmentInput
 
 COST_COLORS = [[0.0, "#fbd3bd"], [0.5, "#f47230"], [1.0, "#8f3a0d"]]  # from the plan's lowest marginal cost up
 LOADING_COLORS = [[0.0, "#b6d5f8"], [0.5, "#338ced"], [1.0, "#0e3d7e"]]  # from an empty line to a full one
+CAPACITY_COLOR = "#d0d0d0"
 TEXT_COLOR = "#191919"
-FIGURE_WIDTH = 960
-FIGURE_HEIGHT = 780
-LABEL_DISTANCE = 1.45  # of a bus label from the centre, where the buses sit at 1
+FIGURE_WIDTH = 1100
+FIGURE_HEIGHT = 930
+# Of the gauge of a bus from the centre, where the buses sit at 1: further to the side than up or down, as it is wide.
+GAUGE_DISTANCE = np.array([1.75, 1.6])
+GAUGE_WIDTH = 0.8  # of the gauge of the largest generator, in the unit of the axes
+GAUGE_HEIGHT = 0.1
+GAUGE_KEY = "Gauge of a bus: grey = capacity, colour = output, dotted = minimum output, dark tick = demand"
 
 
 def network_figure(unit_commitment_input: UnitCommitmentInput, results: Results, hour: int) -> go.Figure:
     """Draw the network in one hour of the plan.
 
-    Each bus shows what it produces and demands, and its imbalance: what it has above or below its demand. The
-    number in it is what one more MW costs there in $/MWh, and colours it between the lowest and the highest of the
-    plan. Each line shows what it carries, coloured by how full it is.
+    Each bus has a gauge: how much of its capacity the generator produces, its minimum output, and the demand of
+    the bus on the same scale. Under it stands the imbalance of the bus, what it has above or below its demand. The
+    number in a bus is what one more MW costs there in $/MWh, and colours it between the lowest and the highest of
+    the plan. Each line shows what it carries, coloured by how full it is.
     """
     network = unit_commitment_input.network
     # The buses are drawn evenly around a circle, the first one at the top.
@@ -115,25 +123,78 @@ def network_figure(unit_commitment_input: UnitCommitmentInput, results: Results,
         },
         hoverinfo="skip",
     )
+    min_output, max_output = unit_commitment_input.min_output, unit_commitment_input.max_output
+    per_mw = GAUGE_WIDTH / np.nanmax(max_output)
     for bus in range(network.n_buses):
-        lines = [f"<b>Bus {bus}</b>", f"produces {produced[bus]:.0f} MW", f"demands {demand[bus]:.0f} MW"]
-        if not np.isclose(imbalance[bus], 0):
-            lines.append(f"imbalance {imbalance[bus]:+.0f} MW")
-        figure.add_annotation(
-            x=LABEL_DISTANCE * x[bus],
-            y=LABEL_DISTANCE * y[bus],
-            text="<br>".join(lines),
-            showarrow=False,
-            font={"color": TEXT_COLOR},
+        left, middle = GAUGE_DISTANCE[0] * x[bus] - GAUGE_WIDTH / 2, GAUGE_DISTANCE[1] * y[bus]
+        bottom, top = middle - GAUGE_HEIGHT / 2, middle + GAUGE_HEIGHT / 2
+        has_generator = not np.isnan(max_output[bus])
+        if has_generator:
+            for reach, color in ((max_output[bus], CAPACITY_COLOR), (produced[bus], GENERATOR_COLORS[bus])):
+                figure.add_shape(
+                    type="rect",
+                    x0=left,
+                    x1=left + reach * per_mw,
+                    y0=bottom,
+                    y1=top,
+                    fillcolor=color,
+                    line={"width": 0},
+                )
+            minimum = left + min_output[bus] * per_mw
+            figure.add_shape(
+                type="line",
+                x0=minimum,
+                x1=minimum,
+                y0=bottom,
+                y1=top,
+                line={"color": "white", "width": 2, "dash": "dot"},
+            )
+        demanded = left + demand[bus] * per_mw
+        figure.add_shape(
+            type="line",
+            x0=demanded,
+            x1=demanded,
+            y0=bottom - GAUGE_HEIGHT / 2,
+            y1=top + GAUGE_HEIGHT / 2,
+            line={"color": DEMAND_COLOR, "width": 3},
         )
-    figure.update_xaxes(visible=False, range=[-1.9, 1.9])
-    figure.update_yaxes(visible=False, range=[-1.5, 1.7], scaleanchor="x")
+        below = [f"produces {produced[bus]:.0f} of {max_output[bus]:.0f} MW"] if has_generator else []
+        if not np.isclose(imbalance[bus], 0):
+            below.append(f"imbalance {imbalance[bus]:+.0f} MW")
+        labels = (
+            (left, top + 5 * GAUGE_HEIGHT / 2, "left", "bottom", f"<b>Bus {bus}</b>"),
+            (demanded, top + GAUGE_HEIGHT / 2, "center", "bottom", f"demand {demand[bus]:.0f} MW"),
+            (left, bottom - GAUGE_HEIGHT / 4, "left", "top", "<br>".join(below)),
+        )
+        for label_x, label_y, xanchor, yanchor, text in labels:
+            figure.add_annotation(
+                x=label_x,
+                y=label_y,
+                xanchor=xanchor,
+                yanchor=yanchor,
+                text=text,
+                showarrow=False,
+                font={"color": TEXT_COLOR},
+            )
+    figure.add_annotation(
+        x=0,
+        y=1,
+        xref="paper",
+        yref="paper",
+        xanchor="left",
+        yanchor="bottom",
+        text=GAUGE_KEY,
+        showarrow=False,
+        font={"color": TEXT_COLOR, "size": 11},
+    )
+    figure.update_xaxes(visible=False, range=[-2.35, 2.35])
+    figure.update_yaxes(visible=False, range=[-2.1, 2.3], scaleanchor="x")
     figure.update_layout(
         title_text=f"Hour {hour}",
         template="plotly_white",
         showlegend=False,
         width=FIGURE_WIDTH,
         height=FIGURE_HEIGHT,
-        margin={"l": 20, "r": 20, "t": 50, "b": 20},
+        margin={"l": 20, "r": 20, "t": 70, "b": 20},
     )
     return figure

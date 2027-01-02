@@ -5,7 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 from litrl.algo.unit_commitment.agent import MILPAgent
-from litrl.algo.unit_commitment.figure import network_figure
+from litrl.algo.unit_commitment.figure import GAUGE_KEY, GAUGE_WIDTH, network_figure
 from litrl.algo.unit_commitment.interface import Network, UnitCommitmentInput
 from litrl.algo.unit_commitment.unit_commitment import UnitCommitmentMILP
 from litrl.env.make import make
@@ -149,7 +149,7 @@ def test_bus_behind_a_full_line_is_short() -> None:
     assert results.marginal_cost == pytest.approx(np.array([[10, 1000]]))
 
 
-def test_network_figure_labels_the_buses_and_the_line() -> None:
+def test_network_figure_labels_the_buses_and_the_line_and_draws_a_gauge_per_bus() -> None:
     network = Network(capacity=np.array([[0.0, 60.0], [60.0, 0.0]]))
     unit_commitment_input = two_generators(demand=[[0, 120]], hours_since_switch=[-2, -1], network=network)
     results = UnitCommitmentMILP.optimize(unit_commitment_input)
@@ -159,9 +159,19 @@ def test_network_figure_labels_the_buses_and_the_line() -> None:
     texts = [annotation.text for annotation in figure.layout.annotations if annotation.text]
     assert texts == [
         "60 / 60 MW",
-        "<b>Bus 0</b><br>produces 60 MW<br>demands 0 MW",
-        "<b>Bus 1</b><br>produces 50 MW<br>demands 120 MW<br>imbalance -10 MW",
+        "<b>Bus 0</b>",
+        "demand 0 MW",
+        "produces 60 of 100 MW",
+        "<b>Bus 1</b>",
+        "demand 120 MW",
+        "produces 50 of 50 MW<br>imbalance -10 MW",
+        GAUGE_KEY,
     ]
+    # Per bus: the capacity, the output, the minimum output and the demand, from the left end of the gauge.
+    shapes = figure.layout.shapes
+    reach = [shape.x1 - shapes[4 * (index // 4)].x0 for index, shape in enumerate(shapes)]
+    per_mw = GAUGE_WIDTH / 100
+    assert reach == pytest.approx(np.array([100, 60, 50, 0, 50, 50, 10, 120]) * per_mw)
     assert [list(trace.text) for trace in figure.data if trace.mode == "markers+text"] == [["10", "1000"]]
     assert figure.layout.title.text == "Hour 0"
 

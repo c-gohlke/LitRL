@@ -4,8 +4,10 @@ import pytest
 
 from litrl.env.unit_commitment import COST_COMPONENTS, HORIZON, IMBALANCE_COST
 from scripts.unit_commitment.dashboard import (
+    bus_figure,
     cost_figure,
     dispatch_figure,
+    energy_figure,
     load_day,
     load_network_figure,
     run_options,
@@ -33,11 +35,32 @@ def test_logged_day_is_read_back_and_drawn(tmp_path: Path) -> None:
     assert sum(sum(trace.y) for trace in cost.data) == pytest.approx(env.costs.sum())
     # The network of the plan shows what was played: hour 12, the first bus.
     annotations = load_network_figure(run_id, hour=12).layout.annotations
-    bus_labels = [annotation.text for annotation in annotations if annotation.text.startswith("<b>Bus")]
-    assert bus_labels[0] == (
-        f"<b>Bus 0</b><br>produces {env.outputs[12, 0]:.0f} MW<br>demands {env.demand[12, 0]:.0f} MW"
-    )
-    assert len(bus_labels) == env.n_buses
+    texts = [annotation.text for annotation in annotations]
+    assert f"produces {env.outputs[12, 0]:.0f} of {env.max_output[0]:.0f} MW" in texts
+    assert f"demand {env.demand[12, 0]:.0f} MW" in texts
+    assert len([text for text in texts if text.startswith("<b>Bus")]) == env.n_buses
+
+
+def test_each_bus_shows_the_output_of_its_generator_and_its_demand() -> None:
+    # Two hours: the baseload bus produces what the other two buses demand.
+    generators = ["Baseload", "Mid-merit", "Peaker"]
+    day = {
+        "generators": generators,
+        "demand": [[100.0, 80.0, 20.0], [100.0, 60.0, 40.0]],
+        "outputs": [[200.0, 0.0, 0.0], [170.0, 0.0, 30.0]],
+    }
+
+    per_hour = bus_figure(day)
+    assert [trace.name for trace in per_hour.data] == [
+        name for generator in generators for name in (generator, "Demand of the bus")
+    ]
+    assert [list(trace.y) for trace in per_hour.data] == [[200, 170], [100, 100], [0, 0], [80, 60], [0, 30], [20, 40]]
+    # One panel per bus.
+    assert [trace.xaxis for trace in per_hour.data] == ["x", "x", "x2", "x2", "x3", "x3"]
+
+    over_the_day = energy_figure(day)
+    assert [list(trace.y) for trace in over_the_day.data] == [[370], [0], [30], [200, 140, 60]]
+    assert over_the_day.data[3].name == "Demanded at the bus"
 
 
 def test_energy_imbalance_is_what_the_day_was_charged() -> None:

@@ -11,6 +11,7 @@ import numpy as np
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, dcc, html
 from dash.exceptions import PreventUpdate
+from plotly.subplots import make_subplots
 
 from litrl.env.typing import GymId
 from litrl.env.unit_commitment import COST_COLORS, DEMAND_COLOR, GENERATOR_COLORS, HORIZON, IMBALANCE_COST
@@ -78,6 +79,71 @@ def dispatch_figure(day: Day) -> go.Figure:
     return figure
 
 
+def bus_figure(day: Day) -> go.Figure:
+    """Plot, for each bus, the output of its generator under the demand of the bus."""
+    outputs, demand = np.array(day["outputs"]), np.array(day["demand"])
+    hours = np.arange(len(outputs))
+    titles = [f"Bus {bus}<br>{name}" for bus, name in enumerate(day["generators"])]
+    figure = make_subplots(rows=1, cols=len(titles), shared_yaxes=True, subplot_titles=titles)
+    figure.update_annotations(font_size=11)
+    for bus, name in enumerate(day["generators"]):
+        figure.add_bar(x=hours, y=outputs[:, bus], name=name, marker_color=GENERATOR_COLORS[bus], row=1, col=bus + 1)
+        figure.add_scatter(
+            x=hours,
+            y=demand[:, bus],
+            name="Demand of the bus",
+            mode="lines",
+            line={"color": DEMAND_COLOR, "width": 2, "shape": "hvh"},
+            legendgroup="demand",
+            legendrank=1001,  # after the generators, which have the default rank of 1000
+            showlegend=bus == 0,
+            row=1,
+            col=bus + 1,
+        )
+    figure.update_xaxes(title_text="Hour", dtick=8, tickangle=0)
+    figure.update_yaxes(title_text="Power (MW)", col=1)
+    figure.update_layout(
+        title="Output of each generator and demand of its bus",
+        template="plotly_white",
+        margin={**MARGIN, "t": 90},
+        legend={"traceorder": "normal"},
+    )
+    return figure
+
+
+def energy_figure(day: Day) -> go.Figure:
+    """Plot the energy each bus produces and demands over the day."""
+    produced, demanded = np.sum(day["outputs"], axis=0), np.sum(day["demand"], axis=0)
+    buses = [f"Bus {bus} · {name}" for bus, name in enumerate(day["generators"])]
+    figure = go.Figure()
+    for bus, name in enumerate(day["generators"]):
+        figure.add_bar(
+            x=[buses[bus]],
+            y=[produced[bus]],
+            name=f"Produced by {name}",
+            marker_color=GENERATOR_COLORS[bus],
+            offsetgroup="produced",
+            text=[f"{produced[bus]:,.0f}"],
+        )
+    figure.add_bar(
+        x=buses,
+        y=demanded,
+        name="Demanded at the bus",
+        marker_color=DEMAND_COLOR,
+        offsetgroup="demanded",
+        text=[f"{energy:,.0f}" for energy in demanded],
+    )
+    figure.update_traces(textposition="outside")
+    figure.update_layout(
+        title="Energy produced and demanded at each bus over the day",
+        yaxis_title="Energy (MWh)",
+        template="plotly_white",
+        margin=MARGIN,
+        legend={"traceorder": "normal"},
+    )
+    return figure
+
+
 def cost_figure(day: Day) -> go.Figure:
     """Plot the cost of each hour by component."""
     costs = np.array(day["costs"])
@@ -125,6 +191,8 @@ def layout() -> html.Div:
             ),
             html.Div(id="totals", style={"display": "flex", "gap": "12px", "flexWrap": "wrap", "margin": "16px 0"}),
             dcc.Graph(id="dispatch"),
+            dcc.Graph(id="bus"),
+            dcc.Graph(id="energy"),
             dcc.Graph(id="cost"),
             html.H2("Network in one hour of the MILP's plan for the day"),
             html.Label("Hour", htmlFor="hour"),
@@ -144,10 +212,12 @@ def make_app(save_dir: Path) -> Dash:
     @app.callback(
         Output("totals", "children"),
         Output("dispatch", "figure"),
+        Output("bus", "figure"),
+        Output("energy", "figure"),
         Output("cost", "figure"),
         Input("run", "value"),
     )
-    def show_run(run_id: str | None) -> tuple[list[html.Div], go.Figure, go.Figure]:
+    def show_run(run_id: str | None) -> tuple[list[html.Div], go.Figure, go.Figure, go.Figure, go.Figure]:
         if run_id is None:
             raise PreventUpdate
         day = load_day(run_id)
@@ -161,7 +231,7 @@ def make_app(save_dir: Path) -> Dash:
             )
             for name, value in totals(day).items()
         ]
-        return tiles, dispatch_figure(day), cost_figure(day)
+        return tiles, dispatch_figure(day), bus_figure(day), energy_figure(day), cost_figure(day)
 
     @app.callback(Output("network", "figure"), Input("run", "value"), Input("hour", "value"))
     def show_network(run_id: str | None, hour: int) -> go.Figure:
