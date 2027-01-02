@@ -100,7 +100,7 @@ def bus_figure(day: Day) -> go.Figure:
             row=1,
             col=bus + 1,
         )
-    figure.update_xaxes(title_text="Hour", dtick=4)
+    figure.update_xaxes(title_text="Hour", dtick=8, tickangle=0)
     figure.update_yaxes(title_text="Power (MW)", col=1)
     figure.update_layout(
         title="Output of each generator and demand of its bus",
