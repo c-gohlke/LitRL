@@ -30,7 +30,10 @@ RUNS = [
         ConfigId.EXPERT_ITERATION_CONNECT_FOUR,
         [
             "model.cfg.warm_start_steps=20",
+            "model.cfg.dataset_simulations=5",
             "model.cfg.self_play_games=2",  # an epoch's games fit in the buffer
+            "model.cfg.self_play_simulations=5",
+            "model.cfg.val_self_play_games=2",
             "model.cfg.buffer.batch_size=4",
             "model.cfg.buffer.max_size=100",
             "model.cfg.val_episodes=2",

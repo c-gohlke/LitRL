@@ -8,6 +8,7 @@ import yaml
 from loguru import logger
 
 from litrl.schema.config import ConfigSchema
+from litrl.schema.unit_commitment import UnitCommitmentEnvSchema
 
 CONFIG_DIR = Path(__file__).parents[1].joinpath("config")  # shipped inside the package
 
@@ -47,3 +48,9 @@ def get_config(name: ConfigId, overrides: list[str] | None = None) -> ConfigSche
     cfg = ConfigSchema[Any](**fields)
     logger.info(f"config is \n{yaml.safe_dump(cfg.model_dump(mode='json'))}")
     return cfg
+
+
+def get_unit_commitment_config() -> UnitCommitmentEnvSchema:
+    """Read `litrl/config/env/unit_commitment.yaml`."""
+    with CONFIG_DIR.joinpath("env", "unit_commitment.yaml").open() as file:
+        return UnitCommitmentEnvSchema(**yaml.safe_load(file))

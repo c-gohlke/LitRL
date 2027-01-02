@@ -36,6 +36,7 @@ demo.
 ```text
 litrl/           the library
 litrl/config/    one complete YAML config per run (<model>_<env>.yaml), shipped in the wheel
+litrl/config/env/  the settings of an env that no run config trains on (unit_commitment.yaml)
 litrl/schema/    pydantic schemas of the configs; unknown keys are rejected
 demo/backend/    FastAPI service; imports its own modules as `src.*`
 demo/frontend/   Ionic/React app
@@ -67,8 +68,19 @@ five linters on every push, so push early and let it do the full run. A PR is re
 
 ## Pull requests
 
-The description opens with what the reviewer needs to decide: the context, the why and the problem it fixes, in a few
-bullets. Relevant but non-critical information (what was run and what was not, configs to reproduce a run, logs,
+What is still open goes at the very top, in a GitHub alert of its own: a choice the reviewer has to make, a limit they
+should know of, what is missing before the PR leaves draft. These are not bullets of the summary under a label such as
+"To decide" or "Draft until". Leave the alert out when nothing is open:
+
+````markdown
+> [!IMPORTANT]
+> **Open before merge**
+> - The line capacities are my choice. Say so if you want others.
+> - The screenshots of the dashboard are missing. The PR stays a draft until they are here.
+````
+
+Below it, the description gives what the reviewer needs to decide: the context, the why and the problem it fixes, in a
+few bullets. Relevant but non-critical information (what was run and what was not, configs to reproduce a run, logs,
 follow-ups) goes below in foldable `<details>` sections, one per topic, each with a `<summary>` that names its content:
 
 ````markdown
@@ -97,6 +109,9 @@ follow-ups) goes below in foldable `<details>` sections, one per topic, each wit
 - **Tests.** Assert on outputs, not only that nothing raised. Don't add a test for a trivial change. Test file
   basenames are unique across the repo: test directories are not packages, so a duplicate breaks collection for the
   whole suite.
+- **Test duration.** A test takes at most 15 seconds in CI, whose Pytest run prints the 30 slowest. CI is several
+  times slower than a workstation. A test that trains Expert Iteration sets the search sizes it does not assert on
+  (`dataset_simulations`, `self_play_games`, `self_play_simulations`, `val_self_play_games`) to a few.
 
 ## Comments and docstrings
 

@@ -14,6 +14,10 @@ from litrl.schema.callback import CheckpointMode, Metric
 
 OVERRIDES = [
     "model.cfg.warm_start_steps=20",
+    "model.cfg.dataset_simulations=2",
+    "model.cfg.self_play_games=1",
+    "model.cfg.self_play_simulations=2",
+    "model.cfg.val_self_play_games=1",
     "model.cfg.buffer.batch_size=4",
     "model.cfg.val_episodes=1",
     "model.cfg.val_opponents=[{agent: random, every_n_epochs: 1}]",

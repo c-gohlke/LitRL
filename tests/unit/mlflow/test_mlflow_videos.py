@@ -39,7 +39,15 @@ def test_expert_iteration_validation_videos_are_logged_to_the_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("HF_DATASET_REPO", raising=False)  # generate a tiny dataset, download nothing
-    overrides = ["model.cfg.warm_start_steps=4", "model.cfg.buffer.batch_size=4"]
+    overrides = [
+        "model.cfg.warm_start_steps=4",
+        "model.cfg.buffer.batch_size=4",
+        "model.cfg.dataset_simulations=2",
+        "model.cfg.self_play_games=1",
+        "model.cfg.self_play_simulations=2",
+        "model.cfg.val_self_play_games=1",
+        f"model.cfg.val_episodes={VAL_EPISODES}",
+    ]
     model = make_model(get_config(ConfigId.EXPERT_ITERATION_CONNECT_FOUR, overrides=overrides))
     mlflow_logger = LitRLLogger(save_dir=str(tmp_path.joinpath("mlruns")))
     trainer = Trainer(

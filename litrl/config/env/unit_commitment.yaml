@@ -1,0 +1,122 @@
+# The unit commitment env, as `litrl.env.make` builds it.
+
+id: UnitCommitment-v0
+n_buses: 10
+# One generator per bus: bus i holds generator i.
+generators:
+  - name: Baseload 1
+    min_output: 150.0  # MW
+    max_output: 300.0  # MW
+    marginal_cost: 20.0  # $/MWh
+    no_load_cost: 500.0  # $ per hour on
+    startup_cost: 5000.0  # $
+    min_up: 6  # hours
+    min_down: 4  # hours
+  - name: Mid-merit 1
+    min_output: 80.0  # MW
+    max_output: 200.0  # MW
+    marginal_cost: 35.0  # $/MWh
+    no_load_cost: 300.0  # $ per hour on
+    startup_cost: 1500.0  # $
+    min_up: 3  # hours
+    min_down: 2  # hours
+  - name: Peaker 1
+    min_output: 20.0  # MW
+    max_output: 100.0  # MW
+    marginal_cost: 80.0  # $/MWh
+    no_load_cost: 100.0  # $ per hour on
+    startup_cost: 200.0  # $
+    min_up: 1  # hours
+    min_down: 1  # hours
+  - name: Baseload 2
+    min_output: 200.0  # MW
+    max_output: 400.0  # MW
+    marginal_cost: 18.0  # $/MWh
+    no_load_cost: 600.0  # $ per hour on
+    startup_cost: 6000.0  # $
+    min_up: 8  # hours
+    min_down: 6  # hours
+  - name: Mid-merit 2
+    min_output: 60.0  # MW
+    max_output: 150.0  # MW
+    marginal_cost: 40.0  # $/MWh
+    no_load_cost: 250.0  # $ per hour on
+    startup_cost: 1200.0  # $
+    min_up: 3  # hours
+    min_down: 2  # hours
+  - name: Peaker 2
+    min_output: 15.0  # MW
+    max_output: 80.0  # MW
+    marginal_cost: 90.0  # $/MWh
+    no_load_cost: 80.0  # $ per hour on
+    startup_cost: 150.0  # $
+    min_up: 1  # hours
+    min_down: 1  # hours
+  - name: Baseload 3
+    min_output: 120.0  # MW
+    max_output: 250.0  # MW
+    marginal_cost: 24.0  # $/MWh
+    no_load_cost: 450.0  # $ per hour on
+    startup_cost: 4000.0  # $
+    min_up: 6  # hours
+    min_down: 4  # hours
+  - name: Mid-merit 3
+    min_output: 100.0  # MW
+    max_output: 220.0  # MW
+    marginal_cost: 32.0  # $/MWh
+    no_load_cost: 320.0  # $ per hour on
+    startup_cost: 1800.0  # $
+    min_up: 4  # hours
+    min_down: 3  # hours
+  - name: Peaker 3
+    min_output: 10.0  # MW
+    max_output: 60.0  # MW
+    marginal_cost: 110.0  # $/MWh
+    no_load_cost: 60.0  # $ per hour on
+    startup_cost: 100.0  # $
+    min_up: 1  # hours
+    min_down: 1  # hours
+  - name: Mid-merit 4
+    min_output: 50.0  # MW
+    max_output: 120.0  # MW
+    marginal_cost: 45.0  # $/MWh
+    no_load_cost: 200.0  # $ per hour on
+    startup_cost: 1000.0  # $
+    min_up: 2  # hours
+    min_down: 2  # hours
+# The lines join the buses in a ring. A positive flow goes from the sender of a line to its receiver, a negative one
+# from the receiver to the sender, either way up to `capacity` MW.
+lines:
+  - sender: 0
+    receiver: 1
+    capacity: 150.0
+  - sender: 1
+    receiver: 2
+    capacity: 100.0
+  - sender: 2
+    receiver: 3
+    capacity: 150.0
+  - sender: 3
+    receiver: 4
+    capacity: 150.0
+  - sender: 4
+    receiver: 5
+    capacity: 100.0
+  - sender: 5
+    receiver: 6
+    capacity: 150.0
+  - sender: 6
+    receiver: 7
+    capacity: 150.0
+  - sender: 7
+    receiver: 8
+    capacity: 100.0
+  - sender: 8
+    receiver: 9
+    capacity: 100.0
+  - sender: 9
+    receiver: 0
+    capacity: 150.0
+# The days the env plays, written by `scripts/unit_commitment/scenarios.py`: each one can be served without imbalance
+# by these generators on these lines, so write the file again after a change to them.
+scenarios: unit_commitment_scenarios.parquet

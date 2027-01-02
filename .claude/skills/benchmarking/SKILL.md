@@ -1,6 +1,6 @@
 ---
 name: benchmarking
-description: Use when asked to benchmark, retrain or compare LitRL models (e.g. "benchmark SAC on CartPole", "compare these two configs", "how does lr affect LunarLander"). Covers what to check before a run, how to launch runs, how to read the time spent on self-play, training and validation, how to watch and report on them while they train, how to read the results back from MLflow by filtering on the config, and the traps that make results wrong or incomparable.
+description: Use when asked to benchmark, retrain or compare LitRL models (e.g. "benchmark SAC on CartPole", "compare these two configs", "how does lr affect LunarLander"). Covers what to check before a run, how to launch runs, how to read the time spent on self-play, training and validation, how to watch and report on them while they train, how to read the results back from MLflow by filtering on the config, and the traps that make results wrong or incomparable. Also use when asked to run, log or look at a unit commitment day (e.g. "run the MILP agent on a day", "show me the unit commitment run", "open the dashboard").
 ---
 
 # Benchmarking LitRL models
@@ -167,6 +167,41 @@ MLFLOW_ALLOW_FILE_STORE=true uv run mlflow ui --backend-store-uri "$HOME/mlflow"
 ```
 
 Report a comparison as mean and spread over seeds per variant, with the budget and the run ids, and say whether you compared the final or the best `val_reward`.
+
+## Unit commitment days
+
+A unit commitment day is not a training run: there is no config in `litrl/config/` for it and `python -m litrl` does not
+play it. Two scripts log a day and show it.
+
+```bash
+uv sync --locked --extra dashboard
+uv run python -m scripts.unit_commitment.run --seed 1 --save-dir ~/mlflow
+uv run python -m scripts.unit_commitment.dashboard --save-dir ~/mlflow --port 8050
+```
+
+- **`run`** plays one day with the MILP agent and logs it as one MLflow run. The seed picks the day among the env's
+  scenarios: the same seed is the same day, so compare agents over the same set of seeds.
+- **What a run holds**: `tags.env = 'UnitCommitment-v0'` and `tags.agent`; `params.seed`; the day's cost in $ as
+  `cost/Total`, `cost/Fuel`, `cost/Start-up` and `cost/Imbalance`; the artifact `unit_commitment/day.json` with the
+  demand of each bus (MW), the output of each generator (MW) and the cost by component ($) for each hour; the artifact
+  `unit_commitment/network.json` with one plotly figure per hour (`hours`), the network in that hour of the plan the
+  MILP makes before the first hour.
+- **Read it back** by the tag. A filter on a metric with a slash needs backticks: ``metrics.`cost/Total` < 200000``.
+
+  ```python
+  runs = mlflow.search_runs(search_all_experiments=True, filter_string="tags.env = 'UnitCommitment-v0'")
+  print(runs[["run_id", "tags.agent", "params.seed", "metrics.cost/Total"]])
+  day = mlflow.artifacts.load_dict(f"runs:/{runs['run_id'][0]}/unit_commitment/day.json")
+  ```
+
+- **`dashboard`** is a Dash app that lists these runs, the one started last first, and draws the chosen one: the totals
+  of the day, the output of each generator under the demand, the cost of each hour by component, and the network in the
+  hour chosen with a slider: what each bus produces and demands, its imbalance, and what each line carries. It lists the runs
+  again when the page is reloaded, so a day logged while it runs shows up without a restart.
+- **To show a day, log it and open the dashboard**; don't draw the figures by hand. Use a scratch `--save-dir` for a day
+  that is only a test, so the shared store holds the days that are meant to be compared.
+- **The dashboard listens on `127.0.0.1`.** A browser on another machine needs the port forwarded
+  (`ssh -L 8050:127.0.0.1:8050 <host>`), as for the MLflow UI.
 
 ## Judge a comparison
 

@@ -16,6 +16,10 @@ from litrl.schema.config import ConfigSchema
 LEARNING_RATE = 0.0123
 DEFAULT_VAL_EPISODES = 25
 VAL_EPISODES = 3
+SMALL_OPPONENTS = (
+    "model.cfg.val_opponents=[{agent: random, every_n_epochs: 1}, "
+    "{agent: mcts, every_n_epochs: 10, simulations: 3, exploration: 1.0}]"
+)
 
 
 class TestExpertIteration:
@@ -76,7 +80,7 @@ def test_validation_opponents_come_from_the_config() -> None:
 
 
 def test_validation_plays_the_configured_games_per_pairing(monkeypatch: pytest.MonkeyPatch) -> None:
-    overrides = [f"model.cfg.val_episodes={VAL_EPISODES}"]
+    overrides = [f"model.cfg.val_episodes={VAL_EPISODES}", "model.cfg.val_self_play_games=0", SMALL_OPPONENTS]
     model = make_model(get_config(ConfigId.EXPERT_ITERATION_CONNECT_FOUR, overrides=overrides))
     assert isinstance(model, ExpertIteration)
     monkeypatch.setattr(ExpertIteration, "current_epoch", 9)  # an epoch that plays every opponent
@@ -128,7 +132,8 @@ def test_validation_logs_the_losses_on_self_play_games_it_does_not_store(monkeyp
 
 
 def test_validation_alternates_the_seats_in_every_pairing_and_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
-    model = make_model(get_config(ConfigId.EXPERT_ITERATION_CONNECT_FOUR, overrides=["model.cfg.val_episodes=6"]))
+    overrides = ["model.cfg.val_episodes=6", "model.cfg.val_self_play_games=0", SMALL_OPPONENTS]
+    model = make_model(get_config(ConfigId.EXPERT_ITERATION_CONNECT_FOUR, overrides=overrides))
     assert isinstance(model, ExpertIteration)
     monkeypatch.setattr(ExpertIteration, "current_epoch", 9)  # an epoch that plays every opponent
     monkeypatch.setattr(model, "log", lambda *args, **kwargs: None)
@@ -184,7 +189,11 @@ def test_validation_logs_the_reward_in_each_seat_and_the_mean_reward(monkeypatch
 def test_mean_rewards_are_logged_only_when_every_opponent_played(monkeypatch: pytest.MonkeyPatch) -> None:
     random_opponent = "{agent: random, every_n_epochs: 1}"
     mcts_opponent = "{agent: mcts, every_n_epochs: 3, simulations: 3, exploration: 1.0}"
-    overrides = ["model.cfg.val_episodes=2", f"model.cfg.val_opponents=[{random_opponent}, {mcts_opponent}]"]
+    overrides = [
+        "model.cfg.val_episodes=2",
+        "model.cfg.val_self_play_games=0",
+        f"model.cfg.val_opponents=[{random_opponent}, {mcts_opponent}]",
+    ]
     model = make_model(get_config(ConfigId.EXPERT_ITERATION_CONNECT_FOUR, overrides=overrides))
     assert isinstance(model, ExpertIteration)
     val_env: Any = model.val_env

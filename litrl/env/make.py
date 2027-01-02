@@ -220,7 +220,7 @@ def make(
             env = FrameStackObservation(env, stack_size=4)
             env.metadata = {**env.metadata, "render_fps": ATARI_CONSOLE_FPS // ATARI_FRAME_SKIP}
         case GymId.UNIT_COMMITMENT:
-            env = UnitCommitment(render_mode=render_mode)
+            env = UnitCommitment.from_config(render_mode)
     return GymEnv(env)
 
 

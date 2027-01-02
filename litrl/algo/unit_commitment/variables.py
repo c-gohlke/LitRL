@@ -19,7 +19,9 @@ class Variables:
     startup: cp.Variable | cp.Constant  # whether the generator switches on at the start of the hour
     shutdown: cp.Variable | cp.Constant  # whether the generator switches off at the start of the hour
     output: cp.Variable  # MW
-    lost_load: cp.Variable  # (hours, buses), MW
+    # (hours, buses), MW. The imbalance of a bus is what it has above its demand (surplus) or below it (shortage).
+    surplus: cp.Variable
+    shortage: cp.Variable
     line_flow: cp.Variable  # (hours, lines), MW on each line of the network
 
     @classmethod
@@ -31,7 +33,8 @@ class Variables:
             startup=cp.Variable(shape, boolean=True, name="startup"),
             shutdown=cp.Variable(shape, boolean=True, name="shutdown"),
             output=cp.Variable(shape, nonneg=True, name="output"),
-            lost_load=cp.Variable((horizon, network.n_buses), nonneg=True, name="lost_load"),
+            surplus=cp.Variable((horizon, network.n_buses), nonneg=True, name="surplus"),
+            shortage=cp.Variable((horizon, network.n_buses), nonneg=True, name="shortage"),
             line_flow=cp.Variable((horizon, network.n_lines), nonneg=True, name="line_flow"),
         )
 

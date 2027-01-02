@@ -19,7 +19,7 @@ class Costs:
 
     fuel: cp.Expression  # (hours, generators), a fixed part per hour on and a part per MWh produced
     startup: cp.Expression  # (hours, generators)
-    lost_load: cp.Expression  # (hours, buses)
+    imbalance: cp.Expression  # (hours, buses)
 
     @classmethod
     def from_variables(cls: type[Self], variables: Variables, unit_commitment_input: UnitCommitmentInput) -> Self:
@@ -27,8 +27,8 @@ class Costs:
             fuel=cp.multiply(variables.commitment, unit_commitment_input.no_load_cost[np.newaxis, :])
             + cp.multiply(variables.output, unit_commitment_input.marginal_cost[np.newaxis, :]),
             startup=cp.multiply(variables.startup, unit_commitment_input.startup_cost[np.newaxis, :]),
-            lost_load=unit_commitment_input.lost_load_cost * variables.lost_load,
+            imbalance=unit_commitment_input.imbalance_cost * (variables.surplus + variables.shortage),
         )
 
     def minimize(self) -> cp.Minimize:
-        return cp.Minimize(cp.sum(self.fuel) + cp.sum(self.startup) + cp.sum(self.lost_load))
+        return cp.Minimize(cp.sum(self.fuel) + cp.sum(self.startup) + cp.sum(self.imbalance))

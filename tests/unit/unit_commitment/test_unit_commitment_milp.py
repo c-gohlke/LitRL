@@ -36,12 +36,12 @@ def two_generators(
         startup_cost=np.array([1000.0, 30.0] + [0.0] * buses_without_generator),
         min_up=np.array([3, 1] + [1] * buses_without_generator),
         min_down=np.array([2, 1] + [1] * buses_without_generator),
-        lost_load_cost=1000.0,
+        imbalance_cost=1000.0,
         network=network,
     )
 
 
-def test_plan_serves_the_demand_at_the_lowest_cost() -> None:
+def test_plan_balances_the_demand_at_the_lowest_cost() -> None:
     results = UnitCommitmentMILP.optimize(
         two_generators(demand=[[100, 0], [120, 0], [30, 0]], hours_since_switch=[-2, -1], network=AMPLE_LINE)
     )
@@ -50,30 +50,30 @@ def test_plan_serves_the_demand_at_the_lowest_cost() -> None:
     # its capacity in the second hour.
     assert results.commitment.tolist() == [[True, False], [True, True], [True, False]]
     assert results.output == pytest.approx(np.array([[100, 0], [100, 20], [50, 0]]))
-    assert results.lost_load == pytest.approx(np.zeros((3, 2)))
+    # In the third hour the cheap generator still runs, and its 50 MW are 20 MW more than is demanded.
+    assert results.imbalance.sum(axis=1) == pytest.approx(np.array([0, 0, 20]))
     assert results.costs.fuel.value == pytest.approx(np.array([[1100, 0], [1100, 1020], [600, 0]]))
     assert results.costs.startup.value == pytest.approx(np.array([[1000, 0], [0, 30], [0, 0]]))
-    assert results.costs.lost_load.value == pytest.approx(np.zeros((3, 2)))
-    # In the second hour one more MW comes from the expensive generator; in the third the cheap one already
-    # produces more than is demanded.
-    assert results.marginal_cost[1:] == pytest.approx(np.array([[50, 50], [0, 0]]))
-    assert results.objective_value == pytest.approx(4850)
+    assert results.costs.imbalance.value.sum(axis=1) == pytest.approx(np.array([0, 0, 20_000]))
+    # In the second hour one more MW comes from the expensive generator; in the third it takes 1 MW off the surplus.
+    assert results.marginal_cost[1:] == pytest.approx(np.array([[50, 50], [-1000, -1000]]))
+    assert results.objective_value == pytest.approx(4850 + 20_000)
 
 
-def test_load_is_lost_when_serving_it_costs_more() -> None:
+def test_demand_stays_unserved_when_serving_it_costs_more() -> None:
     results = UnitCommitmentMILP.optimize(
-        two_generators(demand=[[1, 0]], hours_since_switch=[-2, -1], network=AMPLE_LINE)
+        two_generators(demand=[[10, 0]], hours_since_switch=[-2, -1], network=AMPLE_LINE)
     )
 
-    # Starting the small generator costs 30 + 20 + 50 * 10, losing 1 MW costs 1000.
-    assert results.commitment.tolist() == [[True, False]] or results.commitment.tolist() == [[False, True]]
+    # Starting the small generator for its 10 MW costs 30 + 20 + 50 * 10, a shortage of 10 MW costs 10,000.
+    assert results.commitment.tolist() == [[False, True]]
     assert results.objective_value == pytest.approx(30 + 20 + 50 * 10)
 
     results = UnitCommitmentMILP.optimize(
         two_generators(demand=[[0.1, 0]], hours_since_switch=[-2, -1], network=AMPLE_LINE)
     )
     assert not results.commitment.any()
-    assert results.lost_load == pytest.approx(np.array([[0.1, 0]]))
+    assert results.imbalance == pytest.approx(np.array([[-0.1, 0]]))
     assert results.objective_value == pytest.approx(100)
 
 
@@ -118,7 +118,7 @@ def test_line_at_capacity_moves_production_behind_it() -> None:
 
     assert results.output == pytest.approx(np.array([[60, 40]]))
     assert results.line_flow == pytest.approx(np.array([[[0, 60], [-60, 0]]]))
-    assert results.lost_load == pytest.approx(np.zeros((1, 2)))
+    assert results.imbalance == pytest.approx(np.zeros((1, 2)))
     # Behind the full line, one more MW comes from the expensive generator.
     assert results.marginal_cost == pytest.approx(np.array([[10, 50]]))
     assert results.objective_value == pytest.approx((1000 + 100 + 60 * 10) + (30 + 20 + 40 * 50))
@@ -137,15 +137,15 @@ def test_power_takes_every_path_to_the_demand() -> None:
     assert results.line_flow == pytest.approx(np.array([[[0, 40, 30], [-40, 0, -30], [-30, 30, 0]]]))
 
 
-def test_load_behind_a_full_line_is_lost() -> None:
+def test_bus_behind_a_full_line_is_short() -> None:
     # Of the 120 MW demanded at bus 1, the line brings 60 MW and the generator there produces its 50 MW.
     network = Network(capacity=np.array([[0.0, 60.0], [60.0, 0.0]]))
     results = UnitCommitmentMILP.optimize(
         two_generators(demand=[[0, 120]], hours_since_switch=[-2, -1], network=network)
     )
 
-    assert results.lost_load == pytest.approx(np.array([[0, 10]]))
-    assert results.costs.lost_load.value == pytest.approx(np.array([[0, 10_000]]))
+    assert results.imbalance == pytest.approx(np.array([[0, -10]]))
+    assert results.costs.imbalance.value == pytest.approx(np.array([[0, 10_000]]))
     assert results.marginal_cost == pytest.approx(np.array([[10, 1000]]))
 
 
@@ -182,7 +182,7 @@ def test_network_figure_labels_the_buses_and_the_line() -> None:
     assert texts == [
         "60 / 60 MW",
         "<b>Bus 0</b><br>produces 60 MW<br>demands 0 MW",
-        "<b>Bus 1</b><br>produces 50 MW<br>demands 120 MW<br>loses 10 MW",
+        "<b>Bus 1</b><br>produces 50 MW<br>demands 120 MW<br>imbalance -10 MW",
     ]
     assert [list(trace.text) for trace in figure.data if trace.mode == "markers+text"] == [["10", "1000"]]
     assert figure.layout.title.text == "Hour 0"

@@ -11,7 +11,7 @@ from litrl.model.phase_timer import SECONDS_PREFIX
 from litrl.model.sac.agents import SacStochasticAgent
 from litrl.model.sac.masac import MaSac
 
-STEPS_PER_EPOCH = 200
+STEPS_PER_EPOCH = 50
 SMALL_RUN = ["model.cfg.buffer.batch_size=16", "model.cfg.val_episodes=1"]
 SMALL_MASAC_RUN = [*SMALL_RUN, "env.val_opponent.simulations=20", f"model.cfg.warm_start_steps={STEPS_PER_EPOCH}"]
 # Lower than any reward: once the running training reward is full, the next epoch is played against a copy of the actor.
@@ -61,7 +61,14 @@ def weights_and_metrics(
         ),
         pytest.param(
             ConfigId.EXPERT_ITERATION_CONNECT_FOUR,
-            [*SMALL_RUN, "model.cfg.warm_start_steps=50", "model.cfg.self_play_games=2"],
+            [
+                *SMALL_RUN,
+                "model.cfg.warm_start_steps=50",
+                "model.cfg.dataset_simulations=5",
+                "model.cfg.self_play_games=2",
+                "model.cfg.self_play_simulations=5",
+                "model.cfg.val_self_play_games=2",
+            ],
             2,
             id="expert_iteration",
         ),

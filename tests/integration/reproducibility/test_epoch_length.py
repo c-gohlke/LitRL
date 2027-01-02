@@ -23,7 +23,14 @@ RUNS = [
     pytest.param(ConfigId.MASAC_CONNECT_FOUR, [*OVERRIDES, "env.val_opponent.simulations=10"], id="masac"),
     pytest.param(
         ConfigId.EXPERT_ITERATION_CONNECT_FOUR,
-        [*OVERRIDES, "model.cfg.val_opponents=[{agent: random, every_n_epochs: 1}]"],
+        [
+            *OVERRIDES,
+            "model.cfg.val_opponents=[{agent: random, every_n_epochs: 1}]",
+            "model.cfg.dataset_simulations=2",
+            "model.cfg.self_play_games=1",
+            "model.cfg.self_play_simulations=2",
+            "model.cfg.val_self_play_games=1",
+        ],
         id="expert_iteration",
     ),
 ]

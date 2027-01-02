@@ -39,7 +39,7 @@ class UnitCommitmentMILP:
 
     @staticmethod
     def _network(variables: Variables, unit_commitment_input: UnitCommitmentInput) -> dict[str, cp.Constraint]:
-        """Serve the demand of each bus with what is produced there and what the lines bring."""
+        """Balance the demand of each bus with what is produced there and what the lines bring."""
         demand, network, line_flow = unit_commitment_input.demand, unit_commitment_input.network, variables.line_flow
         lines = np.arange(network.n_lines)
         # One row per line: +1 at the bus it leaves, -1 at the bus it reaches.
@@ -48,8 +48,8 @@ class UnitCommitmentMILP:
         incidence[lines, network.receivers] = -1
         leaving = line_flow @ sp.csr_matrix(incidence)  # (hours, buses)
         return {
-            "lost_load": variables.lost_load >= demand - variables.output + leaving,
-            "lost_load_within_demand": variables.lost_load <= demand,
+            "imbalance": variables.surplus - variables.shortage == variables.output - leaving - demand,
+            "shortage_within_demand": variables.shortage <= demand,
             "line_capacity": line_flow <= network.capacity[network.senders, network.receivers][np.newaxis, :],
         }
 
@@ -122,9 +122,9 @@ class UnitCommitmentMILP:
         constraints = cls._get_constraints(variables, unit_commitment_input)
         costs = Costs.from_variables(variables, unit_commitment_input)
         cp.Problem(costs.minimize(), constraints=list(constraints.values())).solve(solver=cp.HIGHS)
-        # One more MW demanded can also be lost, which the limit on the lost load prices separately.
+        # One more MW demanded can also be a shortage, which the limit on the shortage prices separately.
         marginal_cost: npt.NDArray[np.float64] = (
-            constraints["lost_load"].dual_value - constraints["lost_load_within_demand"].dual_value
+            constraints["imbalance"].dual_value - constraints["shortage_within_demand"].dual_value
         )
         return marginal_cost
 
@@ -154,7 +154,7 @@ class UnitCommitmentMILP:
         return Results(
             commitment=variables.commitment.value > 0.5,  # noqa: PLR2004  # the solver returns 0 or 1 up to a tolerance
             output=variables.output.value,
-            lost_load=variables.lost_load.value,
+            imbalance=variables.surplus.value - variables.shortage.value,
             line_flow=cls._flow_between_buses(variables, unit_commitment_input),
             marginal_cost=cls._marginal_cost(variables, unit_commitment_input),
             costs=costs,
