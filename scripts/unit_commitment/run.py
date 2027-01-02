@@ -15,7 +15,7 @@ from litrl.algo.unit_commitment.figure import network_figure
 from litrl.algo.unit_commitment.interface import UnitCommitmentInput
 from litrl.algo.unit_commitment.unit_commitment import UnitCommitmentMILP
 from litrl.env.typing import GymId
-from litrl.env.unit_commitment import COST_COMPONENTS, GENERATORS, UnitCommitment
+from litrl.env.unit_commitment import COST_COMPONENTS, UnitCommitment
 
 if TYPE_CHECKING:
     import plotly.graph_objects as go
@@ -49,7 +49,7 @@ def log_day(env: UnitCommitment, network: list[go.Figure], seed: int, save_dir: 
             mlflow.log_metric(f"cost/{name}", env.costs[:, component].sum())
         mlflow.log_dict(
             {
-                "generators": GENERATORS,
+                "generators": env.generators,
                 "cost_components": COST_COMPONENTS,
                 "demand": env.demand[: len(env.outputs)].tolist(),  # MW, (hours, buses)
                 "outputs": env.outputs.tolist(),  # MW, (hours, generators)

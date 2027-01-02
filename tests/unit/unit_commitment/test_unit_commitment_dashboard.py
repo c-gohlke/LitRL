@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from litrl.env.unit_commitment import COST_COMPONENTS, GENERATORS, HORIZON, IMBALANCE_COST, MAX_OUTPUT
+from litrl.env.unit_commitment import COST_COMPONENTS, HORIZON, IMBALANCE_COST
 from scripts.unit_commitment.dashboard import (
     bus_figure,
     cost_figure,
@@ -28,7 +28,7 @@ def test_logged_day_is_read_back_and_drawn(tmp_path: Path) -> None:
     assert day["demand"] == env.demand[:HORIZON].tolist()
     assert totals(day)["Total cost"] == f"{env.costs.sum():,.0f} $"
     dispatch = dispatch_figure(day)
-    assert [trace.name for trace in dispatch.data] == [*GENERATORS, "Demand"]
+    assert [trace.name for trace in dispatch.data] == [*env.generators, "Demand"]
     assert list(dispatch.data[0].y) == pytest.approx(env.outputs[:, 0])
     cost = cost_figure(day)
     assert [trace.name for trace in cost.data] == list(COST_COMPONENTS)
@@ -36,22 +36,23 @@ def test_logged_day_is_read_back_and_drawn(tmp_path: Path) -> None:
     # The network of the plan shows what was played: hour 12, the first bus.
     annotations = load_network_figure(run_id, hour=12).layout.annotations
     texts = [annotation.text for annotation in annotations]
-    assert f"produces {env.outputs[12, 0]:.0f} of {MAX_OUTPUT[0]:.0f} MW" in texts
+    assert f"produces {env.outputs[12, 0]:.0f} of {env.max_output[0]:.0f} MW" in texts
     assert f"demand {env.demand[12, 0]:.0f} MW" in texts
-    assert len([text for text in texts if text.startswith("<b>Bus")]) == len(GENERATORS)
+    assert len([text for text in texts if text.startswith("<b>Bus")]) == env.n_buses
 
 
 def test_each_bus_shows_the_output_of_its_generator_and_its_demand() -> None:
     # Two hours: the baseload bus produces what the other two buses demand.
+    generators = ["Baseload", "Mid-merit", "Peaker"]
     day = {
-        "generators": list(GENERATORS),
+        "generators": generators,
         "demand": [[100.0, 80.0, 20.0], [100.0, 60.0, 40.0]],
         "outputs": [[200.0, 0.0, 0.0], [170.0, 0.0, 30.0]],
     }
 
     per_hour = bus_figure(day)
     assert [trace.name for trace in per_hour.data] == [
-        name for generator in GENERATORS for name in (generator, "Demand of the bus")
+        name for generator in generators for name in (generator, "Demand of the bus")
     ]
     assert [list(trace.y) for trace in per_hour.data] == [[200, 170], [100, 100], [0, 0], [80, 60], [0, 30], [20, 40]]
     # One panel per bus.

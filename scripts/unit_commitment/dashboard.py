@@ -74,7 +74,7 @@ def dispatch_figure(day: Day) -> go.Figure:
         barmode="stack",
         template="plotly_white",
         margin=MARGIN,
-        legend=LEGEND,
+        legend={"traceorder": "normal"},
     )
     return figure
 
@@ -83,8 +83,9 @@ def bus_figure(day: Day) -> go.Figure:
     """Plot, for each bus, the output of its generator under the demand of the bus."""
     outputs, demand = np.array(day["outputs"]), np.array(day["demand"])
     hours = np.arange(len(outputs))
-    titles = [f"Bus {bus} · {name}" for bus, name in enumerate(day["generators"])]
+    titles = [f"Bus {bus}<br>{name}" for bus, name in enumerate(day["generators"])]
     figure = make_subplots(rows=1, cols=len(titles), shared_yaxes=True, subplot_titles=titles)
+    figure.update_annotations(font_size=11)
     for bus, name in enumerate(day["generators"]):
         figure.add_bar(x=hours, y=outputs[:, bus], name=name, marker_color=GENERATOR_COLORS[bus], row=1, col=bus + 1)
         figure.add_scatter(
@@ -104,8 +105,8 @@ def bus_figure(day: Day) -> go.Figure:
     figure.update_layout(
         title="Output of each generator and demand of its bus",
         template="plotly_white",
-        margin={**MARGIN, "t": 120},
-        legend={**LEGEND, "y": 1.12},
+        margin={**MARGIN, "t": 90},
+        legend={"traceorder": "normal"},
     )
     return figure
 
@@ -138,7 +139,7 @@ def energy_figure(day: Day) -> go.Figure:
         yaxis_title="Energy (MWh)",
         template="plotly_white",
         margin=MARGIN,
-        legend=LEGEND,
+        legend={"traceorder": "normal"},
     )
     return figure
 

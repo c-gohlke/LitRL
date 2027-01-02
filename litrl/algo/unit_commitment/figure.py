@@ -15,12 +15,12 @@ COST_COLORS = [[0.0, "#fbd3bd"], [0.5, "#f47230"], [1.0, "#8f3a0d"]]  # from the
 LOADING_COLORS = [[0.0, "#b6d5f8"], [0.5, "#338ced"], [1.0, "#0e3d7e"]]  # from an empty line to a full one
 CAPACITY_COLOR = "#d0d0d0"
 TEXT_COLOR = "#191919"
-FIGURE_WIDTH = 860
-FIGURE_HEIGHT = 700
+FIGURE_WIDTH = 1100
+FIGURE_HEIGHT = 930
 # Of the gauge of a bus from the centre, where the buses sit at 1: further to the side than up or down, as it is wide.
-GAUGE_DISTANCE = np.array([2.2, 1.9])
-GAUGE_WIDTH = 1.1  # of the gauge of the largest generator, in the unit of the axes
-GAUGE_HEIGHT = 0.14
+GAUGE_DISTANCE = np.array([1.75, 1.6])
+GAUGE_WIDTH = 0.8  # of the gauge of the largest generator, in the unit of the axes
+GAUGE_HEIGHT = 0.1
 GAUGE_KEY = "Gauge of a bus: grey = capacity, colour = output, dotted = minimum output, dark tick = demand"
 
 
@@ -187,8 +187,8 @@ def network_figure(unit_commitment_input: UnitCommitmentInput, results: Results,
         showarrow=False,
         font={"color": TEXT_COLOR, "size": 11},
     )
-    figure.update_xaxes(visible=False, range=[-3.0, 3.0])
-    figure.update_yaxes(visible=False, range=[-2.6, 2.8], scaleanchor="x")
+    figure.update_xaxes(visible=False, range=[-2.35, 2.35])
+    figure.update_yaxes(visible=False, range=[-2.1, 2.3], scaleanchor="x")
     figure.update_layout(
         title_text=f"Hour {hour}",
         template="plotly_white",

@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 
 from litrl.common.agent import RandomMultiAgent
+from litrl.common.config import get_unit_commitment_config
 from litrl.env.make import make
 from litrl.env.typing import GymId, PettingZooId
-from litrl.env.unit_commitment import MAX_OUTPUT
 
 
 @pytest.mark.parametrize(
@@ -29,8 +29,9 @@ def test_validation_env_declares_its_frame_rate(env_id: Any, fps: int) -> None:
 def test_unit_commitment_video_plays_at_the_declared_frame_rate() -> None:
     env = make(GymId.UNIT_COMMITMENT, val=True)
     env.reset(seed=0, options={"record": True})
+    generators = get_unit_commitment_config().generators
     all_on_without_flows = np.zeros_like(env.action_space.sample())
-    all_on_without_flows[: len(MAX_OUTPUT)] = MAX_OUTPUT
+    all_on_without_flows[: len(generators)] = [generator.max_output for generator in generators]
     env.step(all_on_without_flows)
     env.stop_recording()
     (video,) = Path(env.video_folder).glob("*.mp4")

@@ -16,30 +16,32 @@ from loguru import logger
 from litrl.algo.unit_commitment.interface import UnitCommitmentInput
 from litrl.algo.unit_commitment.unit_commitment import UnitCommitmentMILP
 from litrl.common.config import CONFIG_DIR, get_unit_commitment_config
-from litrl.env.unit_commitment import FLOW_TOLERANCE, HORIZON, MAX_OUTPUT, UnitCommitment
+from litrl.env.unit_commitment import FLOW_TOLERANCE, HORIZON, UnitCommitment
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from litrl.schema.unit_commitment import LineSchema
+    from litrl.schema.unit_commitment import GeneratorSchema, UnitCommitmentEnvSchema
 
 # $/MWh. At this price a plan has an imbalance only when no schedule of the generators avoids it.
 UNAVOIDABLE_IMBALANCE_COST = 1e6
 
 
-def draw_demand(rng: np.random.Generator) -> npt.NDArray[np.float64]:
+def draw_demand(rng: np.random.Generator, generators: Sequence[GeneratorSchema]) -> npt.NDArray[np.float64]:
     """Draw the demand of a day in MW, (hours, buses), with one more hour than the horizon."""
     hours = np.arange(HORIZON + 1)
-    daily_shape = 350 - 130 * np.cos(2 * np.pi * (hours - 4) / 24)
-    total_demand = daily_shape * rng.uniform(0.9, 1.15)
+    max_output = np.array([generator.max_output for generator in generators])
+    # The share of what the generators can produce together that is demanded in each hour.
+    daily_shape = (350 - 130 * np.cos(2 * np.pi * (hours - 4) / 24)) / 600
+    total_demand = daily_shape * rng.uniform(0.9, 1.15) * max_output.sum()
     # Each generator sits at its own bus, which demands no more than the generator can produce.
-    demand: npt.NDArray[np.float64] = total_demand[:, np.newaxis] * MAX_OUTPUT / MAX_OUTPUT.sum()
+    demand: npt.NDArray[np.float64] = total_demand[:, np.newaxis] * max_output / max_output.sum()
     return demand
 
 
-def is_servable(demand: npt.NDArray[np.float64], lines: Sequence[LineSchema]) -> bool:
+def is_servable(demand: npt.NDArray[np.float64], config: UnitCommitmentEnvSchema) -> bool:
     """Tell whether the generators can serve the `demand` of a day in every hour and at every bus, without imbalance."""
-    env = UnitCommitment(lines, demand[np.newaxis])
+    env = UnitCommitment(config, demand[np.newaxis])
     env.reset()
     plan = UnitCommitmentMILP.optimize(
         replace(UnitCommitmentInput.from_env(env), imbalance_cost=UNAVOIDABLE_IMBALANCE_COST),
@@ -68,9 +70,9 @@ if __name__ == "__main__":
     servable: list[npt.NDArray[np.float64]] = []
     drawn = 0
     while len(servable) < args.scenarios:
-        day = draw_demand(generator)
+        day = draw_demand(generator, config.generators)
         drawn += 1
-        if is_servable(day, config.lines):
+        if is_servable(day, config):
             servable.append(day)
     write_scenarios(np.stack(servable), args.path)
     logger.info(

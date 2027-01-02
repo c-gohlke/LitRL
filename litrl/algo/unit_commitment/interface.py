@@ -8,17 +8,7 @@ import numpy.typing as npt
 from pydantic import ConfigDict, model_validator
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from litrl.env.unit_commitment import (
-    HORIZON,
-    IMBALANCE_COST,
-    MARGINAL_COST,
-    MAX_OUTPUT,
-    MIN_DOWN,
-    MIN_OUTPUT,
-    MIN_UP,
-    NO_LOAD_COST,
-    STARTUP_COST,
-)
+from litrl.env.unit_commitment import HORIZON, IMBALANCE_COST
 
 if TYPE_CHECKING:
     from typing_extensions import Self
@@ -99,20 +89,19 @@ class UnitCommitmentInput:
     @classmethod
     def from_env(cls: type[Self], env: UnitCommitment) -> Self:
         """Read the hours of the day that are left to play."""
-        n_buses = len(MAX_OUTPUT)
-        capacity = np.zeros((n_buses, n_buses))
+        capacity = np.zeros((env.n_buses, env.n_buses))
         for sender, receiver, line_capacity in zip(env.senders, env.receivers, env.line_capacity, strict=True):
             capacity[sender, receiver] = capacity[receiver, sender] = line_capacity
         return cls(
             demand=env.demand[env.hour : HORIZON],
             hours_since_switch=env.hours_since_switch,
-            min_output=MIN_OUTPUT,
-            max_output=MAX_OUTPUT,
-            marginal_cost=MARGINAL_COST,
-            no_load_cost=NO_LOAD_COST,
-            startup_cost=STARTUP_COST,
-            min_up=MIN_UP,
-            min_down=MIN_DOWN,
+            min_output=env.min_output,
+            max_output=env.max_output,
+            marginal_cost=env.marginal_cost,
+            no_load_cost=env.no_load_cost,
+            startup_cost=env.startup_cost,
+            min_up=env.min_up,
+            min_down=env.min_down,
             imbalance_cost=IMBALANCE_COST,
             network=Network(capacity=capacity),
         )
